@@ -31,6 +31,19 @@
       --bronze: #8c6239;
     }
 
+    html.dark {
+      --bg-paper: #0f1620;
+      --bg-surface: #16202e;
+      --bg-card: #1a2636;
+      --border: #28374b;
+      --border-strong: #34475f;
+      --ink: #f5f2eb;
+      --ink-muted: #b4bcc8;
+      --lapis: #4d88bd;
+      --lapis-hover: #3a72a5;
+      --bronze: #d2a36a;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -46,6 +59,7 @@
       font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     h1, h2, h3, .font-editorial {
@@ -72,13 +86,25 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Progress hairline */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+      height: 2px;
+      background: var(--bronze);
+      transform-origin: right;
+      transform: scaleX(0);
+      z-index: 70;
+    }
+
     /* Header */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
       border-bottom: 1px solid var(--border);
-      background: rgba(251, 249, 245, 0.96);
+      background: var(--bg-paper);
       backdrop-filter: blur(8px);
     }
 
@@ -146,11 +172,11 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      background: #ffffff;
+      background: var(--bg-card);
       color: var(--ink);
       border: 1px solid var(--border-strong);
       border-radius: 6px;
-      padding: 0.6rem 1.15rem;
+      padding: 0.55rem 1rem;
       font-size: 0.8125rem;
       font-weight: 500;
       cursor: pointer;
@@ -169,7 +195,8 @@
       width: 40px;
       height: 40px;
       border: 1px solid var(--border);
-      background: #ffffff;
+      background: var(--bg-card);
+      color: var(--ink);
       border-radius: 6px;
       cursor: pointer;
     }
@@ -197,16 +224,16 @@
 
     /* Sections */
     .section {
-      padding: 4.25rem 0;
+      padding: 4rem 0;
       border-bottom: 1px solid var(--border);
     }
 
     .section-white {
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     .section-surface {
-      background: rgba(243, 239, 230, 0.55);
+      background: var(--bg-surface);
     }
 
     .section-header {
@@ -241,6 +268,17 @@
     }
 
     /* Hero */
+    .study-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
     .hero-grid {
       display: grid;
       grid-template-columns: 7fr 5fr;
@@ -252,7 +290,6 @@
       font-size: clamp(2.15rem, 4vw, 3.25rem);
       font-weight: 700;
       line-height: 1.3;
-      margin-top: 0.75rem;
       text-wrap: balance;
     }
 
@@ -262,14 +299,11 @@
       margin: 1.5rem 0;
     }
 
-    .hero-quote {
-      margin: 1.5rem 0 0;
+    .quote-box {
+      margin-top: 1.5rem;
       padding: 1rem 0;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
-      font-family: 'Amiri', serif;
-      font-size: 1.35rem;
-      line-height: 1.75;
     }
 
     .portrait-frame {
@@ -313,7 +347,7 @@
       grid-template-columns: repeat(4, 1fr);
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
       overflow: hidden;
     }
 
@@ -356,7 +390,7 @@
       padding: 0.3rem;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     .tab-btn {
@@ -382,10 +416,35 @@
       max-width: 100%;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #ffffff;
+      background: var(--bg-card);
       padding: 0.55rem 0.85rem;
       font-size: 0.85rem;
       color: var(--ink);
+    }
+
+    /* Waveform */
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 28px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transform-origin: bottom;
+    }
+
+    .wave-bar.active {
+      background: var(--lapis);
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
     }
 
     /* Grids & Cards */
@@ -420,8 +479,13 @@
     .card {
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
       padding: 1.35rem;
+      transition: transform 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
     }
 
     .card-paper {
@@ -429,6 +493,11 @@
       border-radius: 8px;
       background: var(--bg-paper);
       padding: 1.35rem;
+      transition: transform 0.18s ease;
+    }
+
+    .card-paper:hover {
+      transform: translateY(-2px);
     }
 
     .media-thumb {
@@ -436,7 +505,7 @@
       aspect-ratio: 16 / 9;
       border-radius: 6px;
       overflow: hidden;
-      background: #ebe6df;
+      background: var(--bg-surface);
       margin-bottom: 1rem;
     }
 
@@ -471,19 +540,19 @@
       cursor: pointer;
       width: 100%;
       text-align: right;
+      color: var(--ink);
       transition: background 0.15s ease;
     }
 
     .book-plate:hover {
-      background: #ede6d8;
+      opacity: 0.92;
     }
 
-    /* Audio Console */
     .audio-console {
       margin-top: 2rem;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
       padding: 1.5rem;
     }
 
@@ -491,7 +560,7 @@
       margin-top: 1.5rem;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     .audio-row {
@@ -503,11 +572,10 @@
       border-bottom: none;
     }
 
-    /* Accordion */
     .qa-item {
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--bg-card);
       margin-bottom: 0.75rem;
       overflow: hidden;
     }
@@ -516,6 +584,7 @@
       width: 100%;
       border: none;
       background: transparent;
+      color: var(--ink);
       padding: 1.15rem 1.25rem;
       text-align: right;
       display: flex;
@@ -527,7 +596,7 @@
 
     .qa-body {
       border-top: 1px solid var(--border);
-      background: rgba(251, 249, 245, 0.7);
+      background: var(--bg-paper);
       padding: 1rem 1.25rem;
       font-size: 0.9rem;
     }
@@ -537,7 +606,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.68);
       display: none;
       align-items: center;
       justify-content: center;
@@ -559,9 +628,33 @@
       padding: 1.5rem;
     }
 
+    /* Floating Mini Player */
+    .mini-player {
+      position: fixed;
+      bottom: 0.85rem;
+      inset-inline: 0.85rem;
+      max-width: 640px;
+      margin: 0 auto;
+      z-index: 50;
+      background: #1c1917;
+      color: #ffffff;
+      border: 1px solid #3f3a36;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .mini-player.visible {
+      display: flex;
+    }
+
     /* Footer */
     .site-footer {
-      background: var(--ink);
+      background: #141210;
       color: #d6d3d1;
       padding: 3rem 0 2rem;
     }
@@ -604,6 +697,8 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
   <!-- Top Bar -->
   <header class="site-header">
     <div class="container">
@@ -636,10 +731,17 @@
     <!-- Hero -->
     <section class="section">
       <div class="container">
+        <div class="study-bar">
+          <p class="kicker">الأرشيف العلمي والتبليغي · المحرق — مملكة البحرين</p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" id="openGlobalSearchBtn">بحث شامل في الأرشيف</button>
+            <button type="button" class="btn-secondary" id="themeToggleBtn">مطالعة ليلية</button>
+          </div>
+        </div>
+
         <div class="hero-grid">
           <div style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              <p class="kicker">الأرشيف العلمي والتبليغي · المحرق — مملكة البحرين</p>
               <h1 class="hero-title">سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني</h1>
               <div class="divider"></div>
               <p style="color:var(--ink-muted);max-width:40rem;">
@@ -647,10 +749,21 @@
                 الممتدة لأكثر من خمسة عقود بين حوزات النجف الأشرف وقم ومشهد والبحرين في
                 التأليف المعرفي، وإحياء المنبر الحسيني وخطب الجمعة، وتأسيس المراكز القرآنية والعلمية.
               </p>
-              <blockquote class="hero-quote">
-                «الانتماء الصادق لمدرسة أهل البيت عليهم السلام تكليف أخلاقي وعلمي يُترجم بالصدق والأمانة وحسن التعايش وصيانة كرامة الإنسان.»
-              </blockquote>
+
+              <div class="quote-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                  <span class="kicker">مختارات من فكر سماحته</span>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button type="button" id="copyQuoteBtn" class="btn-secondary" style="padding:0.25rem 0.6rem;font-size:0.72rem;">نسخ</button>
+                    <button type="button" id="prevQuoteBtn" class="btn-secondary" style="padding:0.25rem 0.6rem;font-size:0.72rem;">→</button>
+                    <button type="button" id="nextQuoteBtn" class="btn-secondary" style="padding:0.25rem 0.6rem;font-size:0.72rem;">←</button>
+                  </div>
+                </div>
+                <blockquote id="heroQuoteText" class="font-editorial" style="font-size:1.35rem;line-height:1.75;margin:0.5rem 0 0;"></blockquote>
+                <div id="heroQuoteSrc" style="font-size:0.75rem;color:var(--ink-muted);margin-top:0.35rem;"></div>
+              </div>
             </div>
+
             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:2rem;">
               <a href="#books" class="btn-primary">تصفح المكتبة والمؤلفات</a>
               <a href="#biography" class="btn-secondary">قراءة السيرة الذاتية</a>
@@ -701,8 +814,10 @@
             <p class="kicker">القسم الأول · التوثيق التاريخي</p>
             <h2 class="section-title">٠١. السيرة الذاتية والمسيرة العلمية</h2>
           </div>
-          <p class="section-desc">محطات التحصيل الحوزوي والتبليغ والمنفى والعودة، استناداً إلى المصادر التاريخية والتراجم الموثقة.</p>
+          <p class="section-desc">رحلة علمية وتبليغية امتدت من المحرق إلى النجف وقم ومشهد وأوروبا وشرق أفريقيا.</p>
         </div>
+
+        <div class="tabs" id="journeyTabs" style="margin-top:1.5rem;width:100%;justify-content:space-between;"></div>
 
         <div class="two-col">
           <div>
@@ -789,10 +904,16 @@
           <a href="https://www.google.com/search?q=%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-secondary">استعراض الفهرس الكامل في قوقل ↗</a>
         </div>
         <div class="toolbar">
-          <div class="tabs" id="bookTabs"></div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <div class="tabs" id="bookTabs"></div>
+            <div class="tabs">
+              <button type="button" class="tab-btn active" id="bookViewGrid">شبكة</button>
+              <button type="button" class="tab-btn" id="bookViewList">فهرس</button>
+            </div>
+          </div>
           <input type="search" id="bookSearch" class="search-input" placeholder="ابحث باسم الكتاب أو الموضوع..." />
         </div>
-        <div class="grid-4" id="bookGrid"></div>
+        <div id="bookGrid"></div>
       </div>
     </section>
 
@@ -821,11 +942,12 @@
             <p class="kicker">القسم السابع · مستلهم من سلسلة «١٠٠ سؤال وجواب» والحوارات الفكرية</p>
             <h2 class="section-title">٠٧. السؤال والجواب والاستفتاءات التربوية</h2>
           </div>
-          <p class="section-desc">إجابات مؤصلة عن أبرز القضايا الفكرية والأخلاقية والأسرية، مع إمكانية توجيه سؤال جديد.</p>
+          <p class="section-desc">إجابات مؤصلة عن أبرز القضايا الفكرية والأخلاقية والأسرية، مع إمكانية البحث وتوجيه سؤال جديد.</p>
         </div>
         <div class="two-col">
           <div>
-            <div class="tabs" id="qaTabs" style="margin-bottom:1.25rem;"></div>
+            <div class="tabs" id="qaTabs" style="margin-bottom:0.75rem;"></div>
+            <input type="search" id="qaSearch" class="search-input" style="width:100%;margin-bottom:1.25rem;" placeholder="ابحث داخل الأسئلة والأجوبة..." />
             <div id="qaList"></div>
           </div>
           <div id="qa-form">
@@ -896,12 +1018,35 @@
     </div>
   </footer>
 
+  <!-- Floating Mini Player -->
+  <div class="mini-player" id="miniPlayer">
+    <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+      <button type="button" id="miniPlayBtn" class="btn-primary" style="padding:0.35rem 0.65rem;">إيقاف</button>
+      <a href="#audio" id="miniTrackTitle" class="font-editorial" style="font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></a>
+    </div>
+    <button type="button" id="miniDismissBtn" style="border:none;background:none;color:#d6d3d1;cursor:pointer;font-size:1rem;">✕</button>
+  </div>
+
   <!-- Shared Modal -->
   <div class="modal-backdrop" id="sharedModal" role="dialog" aria-modal="true">
     <div class="modal-box" id="sharedModalContent"></div>
   </div>
 
   <script>
+    const QUOTES = [
+      { text: '«الانتماء الصادق لمدرسة أهل البيت عليهم السلام تكليف أخلاقي وعلمي يُترجم بالصدق والأمانة وحسن التعايش وصيانة كرامة الإنسان.»', src: 'من كتاب: إن كنت شيعياً فهذه رسالتك' },
+      { text: '«الاختلاف في الرأي أو الاجتهاد لا يبرر القطيعة أو التسقيط؛ فمدرسة القرآن علّمتنا أن نجادل بالتي هي أحسن وأن نجمع الكلمة على التقوى.»', src: 'من كتاب: الاختلاف وثقافة التعايش' },
+      { text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»', src: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' }
+    ];
+
+    const JOURNEY = [
+      { city: 'المحرق', year: '١٩٦٠م', stage: 'early' },
+      { city: 'النجف الأشرف', year: '١٩٧٤م', stage: 'early' },
+      { city: 'قم ومشهد', year: '١٩٨٠م', stage: 'exile' },
+      { city: 'الدنمارك والمهجر', year: '١٩٩٠م', stage: 'exile' },
+      { city: 'العودة وعراد', year: '٢٠٠١م', stage: 'return' }
+    ];
+
     const BIO_STAGES = [
       {
         id: 'early',
@@ -1010,22 +1155,90 @@
     ];
 
     const QA_LIST = [
-      { cat: 'الشباب والأسرة', q: 'كيف يحافظ الشاب المؤمن على ثباته الديني في ظل الانفتاح الرقمي؟', a: 'يقوم الثبات على ثلاث ركائز: تحصين العقل بالمعرفة الموثوقة، والصحبة الصالحة والارتباط بالمساجد والمراكز القرآنية، وتنظيم الوقت بمشروع نافع في الدراسة أو العمل التطوعي.', ref: 'من مضامين: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
-      { cat: 'الأخلاق والآداب', q: 'ما هو الحد الفاصل بين النقد الموضوعي وظاهرة التسقيط؟', a: 'النقد الموضوعي يتناول الفكرة أو السلوك بميزان العلم والأدب بهدف الإصلاح مع صيانة كرامة الشخص، أما التسقيط فهو استهداف الشخصية بالتجريح والتشهير وهو من الكبائر.', ref: 'من مضامين: التسقيط.. معصية كبيرة وظاهرة خطيرة' },
-      { cat: 'الشباب والأسرة', q: 'ما هي القواعد الأساسية لبناء حياة زوجية مستقرة وسعيدة؟', a: 'تقوم على المودة والرحمة والتغافل عن الهفوات الصغيرة، واعتماد الحوار الهادئ عند الاختلاف، وغرس أجواء الذكر والرفق داخل البيت.', ref: 'من مضامين: سعادة الحياة الزوجية وتربية الأطفال' },
-      { cat: 'العقيدة والفكر', q: 'كيف ينبغي للمسلم التعامل مع الاختلافات الفكرية داخل المجتمع؟', a: 'بالحوار بالتي هي أحسن، والتركيز على الجوامع الكبرى، والتمييز بين الثوابت العلمية وأسلوب التعايش السلمي الذي يحفظ وحدة الصف.', ref: 'من مضامين: الاختلاف وثقافة التعايش' },
-      { cat: 'المنبر والشعائر', q: 'ما أبرز الضوابط التي ينبغي أن يلتزم بها خطيب المنبر الحسيني؟', a: 'الإخلاص والقدوة السلوكية، والتثبت العلمي والتاريخي في النقل، ومخاطبة عقول الأجيال بلغة واعية تربط كربلاء بالتحديات المعاصرة.', ref: 'من مضامين: ميثاق في عشر ركائز لصناعة الخطاب الحسيني' }
+      { id: 'q1', cat: 'الشباب والأسرة', q: 'كيف يحافظ الشاب المؤمن على ثباته الديني في ظل الانفتاح الرقمي؟', a: 'يقوم الثبات على ثلاث ركائز: تحصين العقل بالمعرفة الموثوقة، والصحبة الصالحة والارتباط بالمساجد والمراكز القرآنية، وتنظيم الوقت بمشروع نافع في الدراسة أو العمل التطوعي.', ref: 'من مضامين: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
+      { id: 'q2', cat: 'الأخلاق والآداب', q: 'ما هو الحد الفاصل بين النقد الموضوعي وظاهرة التسقيط؟', a: 'النقد الموضوعي يتناول الفكرة أو السلوك بميزان العلم والأدب بهدف الإصلاح مع صيانة كرامة الشخص، أما التسقيط فهو استهداف الشخصية بالتجريح والتشهير وهو من الكبائر.', ref: 'من مضامين: التسقيط.. معصية كبيرة وظاهرة خطيرة' },
+      { id: 'q3', cat: 'الشباب والأسرة', q: 'ما هي القواعد الأساسية لبناء حياة زوجية مستقرة وسعيدة؟', a: 'تقوم على المودة والرحمة والتغافل عن الهفوات الصغيرة، واعتماد الحوار الهادئ عند الاختلاف، وغرس أجواء الذكر والرفق داخل البيت.', ref: 'من مضامين: سعادة الحياة الزوجية وتربية الأطفال' },
+      { id: 'q4', cat: 'العقيدة والفكر', q: 'كيف ينبغي للمسلم التعامل مع الاختلافات الفكرية داخل المجتمع؟', a: 'بالحوار بالتي هي أحسن، والتركيز على الجوامع الكبرى، والتمييز بين الثوابت العلمية وأسلوب التعايش السلمي الذي يحفظ وحدة الصف.', ref: 'من مضامين: الاختلاف وثقافة التعايش' },
+      { id: 'q5', cat: 'المنبر والشعائر', q: 'ما أبرز الضوابط التي ينبغي أن يلتزم بها خطيب المنبر الحسيني؟', a: 'الإخلاص والقدوة السلوكية، والتثبت العلمي والتاريخي في النقل، ومخاطبة عقول الأجيال بلغة واعية تربط كربلاء بالتحديات المعاصرة.', ref: 'من مضامين: ميثاق في عشر ركائز لصناعة الخطاب الحسيني' }
     ];
+
+    // Reading progress bar
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+      document.getElementById('scrollProgress').style.transform = `scaleX(${Math.min(1, Math.max(0, pct))})`;
+    });
+
+    // Study mode toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      themeBtn.textContent = dark ? 'الوضع النهاري' : 'مطالعة ليلية';
+    });
 
     // Mobile drawer
     document.getElementById('mobileMenuBtn').addEventListener('click', () => {
       document.getElementById('mobileDrawer').classList.toggle('open');
     });
 
-    // Biography
+    // Hero Quote Carousel
+    let qIdx = 0;
+    function renderQuote() {
+      document.getElementById('heroQuoteText').textContent = QUOTES[qIdx].text;
+      document.getElementById('heroQuoteSrc').textContent = QUOTES[qIdx].src;
+    }
+    document.getElementById('prevQuoteBtn').addEventListener('click', () => {
+      qIdx = (qIdx - 1 + QUOTES.length) % QUOTES.length;
+      renderQuote();
+    });
+    document.getElementById('nextQuoteBtn').addEventListener('click', () => {
+      qIdx = (qIdx + 1) % QUOTES.length;
+      renderQuote();
+    });
+    document.getElementById('copyQuoteBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(QUOTES[qIdx].text);
+      const btn = document.getElementById('copyQuoteBtn');
+      btn.textContent = 'تم النسخ';
+      setTimeout(() => { btn.textContent = 'نسخ'; }, 1500);
+    });
+    renderQuote();
+
+    // Global Search Modal
+    document.getElementById('openGlobalSearchBtn').addEventListener('click', () => {
+      openModal(`
+        <h3 class="font-editorial" style="font-size:1.45rem;">البحث الشامل في الأرشيف</h3>
+        <input id="globalSearchInput" type="search" class="search-input" style="width:100%;margin-top:0.75rem;" placeholder="ابحث في الكتب، الصوتيات، المرئيات، الخطب، والأسئلة..." />
+        <div id="globalSearchRes" style="margin-top:1rem;"></div>
+      `);
+      const input = document.getElementById('globalSearchInput');
+      const resBox = document.getElementById('globalSearchRes');
+      input.focus();
+      input.addEventListener('input', () => {
+        const q = input.value.trim();
+        if (!q) { resBox.innerHTML = ''; return; }
+        const matches = [
+          ...BOOKS.filter(b => b.title.includes(q) || b.desc.includes(q)).map(b => ({ t: b.title, k: 'كتاب', h: '#books' })),
+          ...AUDIO.filter(a => a.title.includes(q) || a.sum.includes(q)).map(a => ({ t: a.title, k: 'صوتية', h: '#audio' })),
+          ...VIDEOS.filter(v => v.title.includes(q) || v.desc.includes(q)).map(v => ({ t: v.title, k: 'مرئية', h: '#media' })),
+          ...SERMONS.filter(s => s.title.includes(q) || s.text.includes(q)).map(s => ({ t: s.title, k: 'خطبة جمعة', h: '#friday-sermons' })),
+          ...QA_LIST.filter(x => x.q.includes(q) || x.a.includes(q)).map(x => ({ t: x.q, k: 'سؤال وجواب', h: '#qa' }))
+        ].slice(0, 10);
+        resBox.innerHTML = matches.length
+          ? matches.map(m => `<a href="${m.h}" onclick="document.getElementById('sharedModal').classList.remove('open')" style="display:block;padding:0.65rem 0;border-bottom:1px solid var(--border);"><span class="kicker">${m.k}</span><div class="font-editorial" style="font-size:1.1rem;font-weight:700;">${m.t}</div></a>`).join('')
+          : '<p style="font-size:0.85rem;color:var(--ink-muted);">لا توجد نتائج مطابقة.</p>';
+      });
+    });
+
+    // Biography + Journey Track
     let activeBio = BIO_STAGES[0].id;
     let bioSide = 'mentors';
     function renderBio() {
+      const jTabs = document.getElementById('journeyTabs');
+      jTabs.innerHTML = JOURNEY.map(j =>
+        `<button type="button" class="tab-btn tabular-nums ${j.stage === activeBio ? 'active' : ''}" data-jstage="${j.stage}">📍 ${j.city} (${j.year})</button>`
+      ).join('');
+      jTabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeBio = b.dataset.jstage; renderBio(); }));
+
       const tabs = document.getElementById('bioTabs');
       tabs.innerHTML = BIO_STAGES.map(s =>
         `<button type="button" class="tab-btn tabular-nums ${s.id === activeBio ? 'active' : ''}" data-bio="${s.id}">${s.period}</button>`
@@ -1071,13 +1284,14 @@
     });
     renderBio();
 
-    // Audio
+    // Audio + Waveform + Mini Player + Bookmarks
     let activeAudioCat = 'الكل';
     let audioSearchTerm = '';
     let currentTrack = AUDIO[0];
     let isPlaying = false;
     let elapsed = 0;
     let timerId = null;
+    let favAudio = [];
 
     function fmtTime(s) {
       const m = Math.floor(s / 60);
@@ -1085,7 +1299,37 @@
       return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
     }
 
+    function updateMiniPlayer() {
+      const mp = document.getElementById('miniPlayer');
+      if (isPlaying) {
+        mp.classList.add('visible');
+        document.getElementById('miniTrackTitle').textContent = currentTrack.title;
+        document.getElementById('miniPlayBtn').textContent = 'إيقاف';
+      } else {
+        mp.classList.remove('visible');
+      }
+    }
+    document.getElementById('miniPlayBtn').addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (!isPlaying && timerId) clearInterval(timerId);
+      renderAudioPlayer();
+      renderAudioList();
+      updateMiniPlayer();
+    });
+    document.getElementById('miniDismissBtn').addEventListener('click', () => {
+      isPlaying = false;
+      if (timerId) clearInterval(timerId);
+      renderAudioPlayer();
+      renderAudioList();
+      updateMiniPlayer();
+    });
+
     function renderAudioPlayer() {
+      const waveHeights = [40, 70, 50, 90, 60, 95, 45, 78, 86, 52, 88, 64, 48, 76];
+      const waveHtml = waveHeights.map((h, i) =>
+        `<span class="wave-bar ${isPlaying ? 'active' : ''}" style="height:${h}%;animation-delay:${(i%5)*0.12}s;"></span>`
+      ).join('');
+
       document.getElementById('audioPlayerBox').innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
           <div style="flex:1;min-width:240px;">
@@ -1093,9 +1337,12 @@
             <h3 class="font-editorial" style="font-size:1.5rem;margin-top:0.25rem;">${currentTrack.title}</h3>
             <p style="font-size:0.85rem;color:var(--ink-muted);margin:0.35rem 0 0;">${currentTrack.sum}</p>
           </div>
-          <div style="display:flex;gap:0.5rem;align-items:center;">
-            <button type="button" id="playToggleBtn" class="btn-primary">${isPlaying ? 'إيقاف مؤقت' : 'تشغيل المحاضرة'}</button>
-            <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">صوت الشيعة ↗</a>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.65rem;">
+            <div class="wave-bars">${waveHtml}</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <button type="button" id="playToggleBtn" class="btn-primary">${isPlaying ? 'إيقاف مؤقت' : 'تشغيل المحاضرة'}</button>
+              <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" class="btn-secondary">صوت الشيعة ↗</a>
+            </div>
           </div>
         </div>
         <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.75rem;">
@@ -1112,10 +1359,12 @@
             elapsed++;
             if (elapsed >= currentTrack.durSec) { isPlaying = false; elapsed = 0; clearInterval(timerId); }
             renderAudioPlayer();
+            updateMiniPlayer();
           }, 1000);
         }
         renderAudioPlayer();
         renderAudioList();
+        updateMiniPlayer();
       });
       document.getElementById('audioSeek').addEventListener('input', (e) => {
         elapsed = Number(e.target.value);
@@ -1145,10 +1394,21 @@
               </div>
               <h4 class="font-editorial" style="font-size:1.25rem;margin:0.2rem 0 0;">${a.title}</h4>
             </div>
-            <button type="button" class="btn-secondary" data-playid="${a.id}">${currentTrack.id === a.id && isPlaying ? 'قيد التشغيل' : 'تشغيل'}</button>
+            <div style="display:flex;gap:0.45rem;">
+              <button type="button" class="btn-secondary" data-fav="${a.id}">${favAudio.includes(a.id) ? '★ محفوظة' : '☆ حفظ'}</button>
+              <button type="button" class="btn-secondary" data-playid="${a.id}">${currentTrack.id === a.id && isPlaying ? 'قيد التشغيل' : 'تشغيل'}</button>
+            </div>
           </div>
         </div>
       `).join('');
+
+      document.querySelectorAll('[data-fav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.fav;
+          favAudio = favAudio.includes(id) ? favAudio.filter(x => x !== id) : [...favAudio, id];
+          renderAudioList();
+        });
+      });
 
       document.querySelectorAll('[data-playid]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1160,9 +1420,11 @@
             elapsed++;
             if (elapsed >= currentTrack.durSec) { isPlaying = false; elapsed = 0; clearInterval(timerId); }
             renderAudioPlayer();
+            updateMiniPlayer();
           }, 1000);
           renderAudioPlayer();
           renderAudioList();
+          updateMiniPlayer();
         });
       });
     }
@@ -1241,16 +1503,35 @@
             <div class="kicker">${s.num} · ${s.mosque} · ${s.date}</div>
             <h3 class="font-editorial" style="font-size:1.65rem;margin-top:0.25rem;">${s.title}</h3>
             <div class="divider"></div>
-            <p class="font-editorial" style="font-size:1.15rem;line-height:1.95;">${s.text}</p>
+            <p class="font-editorial" id="sermonModalText" style="font-size:1.15rem;line-height:1.95;">${s.text}</p>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+              <button type="button" class="btn-secondary" onclick="document.getElementById('sermonModalText').style.fontSize='1.35rem'">تكبير الخط أ+</button>
+              <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText(document.getElementById('sermonModalText').textContent);this.textContent='تم النسخ'">نسخ النص</button>
+            </div>
           `);
         });
       });
     }
     renderSermons();
 
-    // Books
+    // Books + Grid/List switch
     let activeBookCat = 'الكل';
     let bookSearchTerm = '';
+    let bookView = 'grid';
+
+    document.getElementById('bookViewGrid').addEventListener('click', () => {
+      bookView = 'grid';
+      document.getElementById('bookViewGrid').classList.add('active');
+      document.getElementById('bookViewList').classList.remove('active');
+      renderBooks();
+    });
+    document.getElementById('bookViewList').addEventListener('click', () => {
+      bookView = 'list';
+      document.getElementById('bookViewList').classList.add('active');
+      document.getElementById('bookViewGrid').classList.remove('active');
+      renderBooks();
+    });
+
     function renderBooks() {
       const cats = ['الكل', 'الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب'];
       document.getElementById('bookTabs').innerHTML = cats.map(c =>
@@ -1264,26 +1545,43 @@
         (activeBookCat === 'الكل' || b.cat === activeBookCat) &&
         (!bookSearchTerm || b.title.includes(bookSearchTerm) || b.desc.includes(bookSearchTerm))
       );
-      document.getElementById('bookGrid').innerHTML = list.map((b, i) => `
-        <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <button type="button" class="book-plate" data-book="${i}">
-              <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--bronze);border-bottom:1px solid var(--border-strong);padding-bottom:0.4rem;">
-                <span>${String(i+1).padStart(2,'0')}</span>
-                <span>${b.cat}</span>
-              </div>
-              <div class="font-editorial" style="font-size:1.25rem;font-weight:700;line-height:1.45;">${b.title}</div>
-              <div style="font-size:0.7rem;color:var(--ink-muted);border-top:1px solid var(--border-strong);padding-top:0.4rem;">الشيخ عبدالعظيم المهتدي</div>
-            </button>
-            <div style="font-size:0.75rem;color:var(--bronze);margin-top:0.75rem;">${b.info}</div>
-            <p style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.35rem;">${b.desc}</p>
+
+      const container = document.getElementById('bookGrid');
+      if (bookView === 'grid') {
+        container.className = 'grid-4';
+        container.innerHTML = list.map((b, i) => `
+          <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <button type="button" class="book-plate" data-book="${i}">
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--bronze);border-bottom:1px solid var(--border-strong);padding-bottom:0.4rem;">
+                  <span>${String(i+1).padStart(2,'0')}</span>
+                  <span>${b.cat}</span>
+                </div>
+                <div class="font-editorial" style="font-size:1.25rem;font-weight:700;line-height:1.45;">${b.title}</div>
+                <div style="font-size:0.7rem;color:var(--ink-muted);border-top:1px solid var(--border-strong);padding-top:0.4rem;">الشيخ عبدالعظيم المهتدي</div>
+              </button>
+              <div style="font-size:0.75rem;color:var(--bronze);margin-top:0.75rem;">${b.info}</div>
+              <p style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.35rem;">${b.desc}</p>
+            </div>
+            <div style="margin-top:0.85rem;padding-top:0.65rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:0.78rem;">
+              <button type="button" data-book="${i}" style="border:none;background:none;color:var(--lapis);font-weight:600;cursor:pointer;padding:0;">التفاصيل</button>
+              <a href="https://www.google.com/search?q=${encodeURIComponent(b.title + ' المهتدي البحراني')}" target="_blank" rel="noopener noreferrer" style="color:var(--ink-muted);">قوقل ↗</a>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        container.className = 'audio-list';
+        container.innerHTML = list.map((b, i) => `
+          <div class="audio-row" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+            <div style="flex:1;min-width:240px;">
+              <div class="kicker tabular-nums">${String(i+1).padStart(2,'0')} · ${b.cat} · ${b.info}</div>
+              <h3 class="font-editorial" style="font-size:1.25rem;">${b.title}</h3>
+              <p style="font-size:0.8rem;color:var(--ink-muted);margin:0.2rem 0 0;">${b.desc}</p>
+            </div>
+            <button type="button" class="btn-secondary" data-book="${i}">بطاقة الكتاب</button>
           </div>
-          <div style="margin-top:0.85rem;padding-top:0.65rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:0.78rem;">
-            <button type="button" data-book="${i}" style="border:none;background:none;color:var(--lapis);font-weight:600;cursor:pointer;padding:0;">التفاصيل</button>
-            <a href="https://www.google.com/search?q=${encodeURIComponent(b.title + ' المهتدي البحراني')}" target="_blank" rel="noopener noreferrer" style="color:var(--ink-muted);">قوقل ↗</a>
-          </div>
-        </article>
-      `).join('');
+        `).join('');
+      }
 
       document.querySelectorAll('[data-book]').forEach(el => {
         el.addEventListener('click', () => {
@@ -1293,8 +1591,9 @@
             <h3 class="font-editorial" style="font-size:1.65rem;margin-top:0.25rem;">${b.title}</h3>
             <div class="divider"></div>
             <p style="line-height:1.85;">${b.desc}</p>
-            <div style="margin-top:1.25rem;">
+            <div style="margin-top:1.25rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
               <a href="https://www.google.com/search?q=${encodeURIComponent(b.title + ' المهتدي البحراني')}" target="_blank" rel="noopener noreferrer" class="btn-primary">البحث عن الكتاب في قوقل ↗</a>
+              <button type="button" class="btn-secondary" onclick="navigator.clipboard?.writeText('${b.title} — الشيخ عبدالعظيم المهتدي البحراني');this.textContent='تم نسخ التوثيق'">نسخ التوثيق</button>
             </div>
           `);
         });
@@ -1338,18 +1637,30 @@
         el.addEventListener('click', () => {
           const g = list[Number(el.dataset.gal)];
           openModal(`
-            <div class="kicker">${g.fig} · ${g.loc}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="kicker">${g.fig} · ${g.loc}</div>
+              <button type="button" class="btn-secondary" id="zoomImgBtn" style="padding:0.25rem 0.65rem;">تكبير اللوحة</button>
+            </div>
             <h3 class="font-editorial" style="font-size:1.5rem;margin-top:0.25rem;">${g.title}</h3>
-            <img src="${g.img}" alt="${g.title}" style="width:100%;border-radius:6px;margin-top:1rem;" onerror="this.style.display='none'" />
+            <div style="overflow:hidden;border-radius:6px;margin-top:0.75rem;">
+              <img id="modalGalImg" src="${g.img}" alt="${g.title}" style="width:100%;transition:transform 0.3s ease;" onerror="this.style.display='none'" />
+            </div>
             <p style="font-size:0.875rem;color:var(--ink-muted);margin-top:0.75rem;">${g.cap}</p>
           `);
+          let zoomed = false;
+          document.getElementById('zoomImgBtn').addEventListener('click', (e) => {
+            zoomed = !zoomed;
+            document.getElementById('modalGalImg').style.transform = zoomed ? 'scale(1.3)' : 'scale(1)';
+            e.target.textContent = zoomed ? 'تصغير اللوحة' : 'تكبير اللوحة';
+          });
         });
       });
     }
     renderGallery();
 
-    // Q&A
+    // Q&A + Search + Helpful
     let activeQACat = 'الكل';
+    let qaSearchTerm = '';
     function renderQA() {
       const cats = ['الكل', 'الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
       document.getElementById('qaTabs').innerHTML = cats.map(c =>
@@ -1359,7 +1670,10 @@
         btn.addEventListener('click', () => { activeQACat = btn.dataset.qc; renderQA(); });
       });
 
-      const list = QA_LIST.filter(q => activeQACat === 'الكل' || q.cat === activeQACat);
+      const list = QA_LIST.filter(q =>
+        (activeQACat === 'الكل' || q.cat === activeQACat) &&
+        (!qaSearchTerm || q.q.includes(qaSearchTerm) || q.a.includes(qaSearchTerm))
+      );
       document.getElementById('qaList').innerHTML = list.map((item, i) => `
         <div class="qa-item">
           <button type="button" class="qa-trigger" data-qidx="${i}">
@@ -1371,7 +1685,13 @@
           </button>
           <div class="qa-body" style="display:${i === 0 ? 'block' : 'none'};">
             <p style="margin:0;">${item.a}</p>
-            <div style="margin-top:0.5rem;font-size:0.75rem;color:var(--bronze);font-weight:600;">${item.ref}</div>
+            <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <div style="font-size:0.75rem;color:var(--bronze);font-weight:600;">${item.ref}</div>
+              <div style="display:flex;gap:0.4rem;">
+                <button type="button" class="btn-secondary" style="padding:0.2rem 0.6rem;font-size:0.72rem;" onclick="this.textContent='أفادني (١)'">أفادني</button>
+                <button type="button" class="btn-secondary" style="padding:0.2rem 0.6rem;font-size:0.72rem;" onclick="navigator.clipboard?.writeText('${item.a.replace(/'/g, '')}');this.textContent='تم النسخ'">نسخ</button>
+              </div>
+            </div>
           </div>
         </div>
       `).join('');
@@ -1383,6 +1703,10 @@
         });
       });
     }
+    document.getElementById('qaSearch').addEventListener('input', (e) => {
+      qaSearchTerm = e.target.value.trim();
+      renderQA();
+    });
     renderQA();
 
     // User Question Submission
