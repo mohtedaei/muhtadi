@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-amiri), Georgia, serif;
+  --font-sans: var(--font-ibm-plex-arabic), system-ui, sans-serif;
+}
+
+:root {
+  --bg-paper: #fbf9f5;
+  --bg-surface: #f3efe6;
+  --bg-card: #ffffff;
+  --border-hairline: #e4dec9;
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --accent-lapis: #1b3b5a;
+  --accent-bronze: #8c6239;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-ibm-plex-arabic), system-ui, sans-serif;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .font-editorial {
+  font-family: var(--font-amiri), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
