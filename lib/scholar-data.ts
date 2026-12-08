@@ -1,6 +1,6 @@
 import type { StaticImageData } from 'next/image';
 import heroLibraryImg from '@/src/assets/images/hero_scholar_library_1796559518756.jpg';
-import scholarPortraitImg from '@/src/assets/images/scholar_portrait_archive_1796559518009.jpg';
+import scholarPortraitImg from '@/src/assets/images/scholar_portrait_library_1796741169610.jpg';
 import bahrainMosqueImg from '@/src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg';
 import manuscriptBooksImg from '@/src/assets/images/islamic_manuscript_books_1796559520194.jpg';
 import minbarSermonImg from '@/src/assets/images/minbar_friday_sermon_1796559519730.jpg';
