@@ -11,6 +11,8 @@ import {
   MENTORS,
 } from '@/lib/scholar-data';
 import scholarRooftopImg from '@/src/assets/images/scholar_rooftop_restored_1796743146982.jpg';
+import scholarReadingImg from '@/src/assets/images/scholar_reading_restored_1796769825888.jpg';
+import scholarWritingImg from '@/src/assets/images/scholar_writing_cleanbox_1796770433858.jpg';
 
 const JOURNEY_STATIONS = [
   {
@@ -31,7 +33,7 @@ const JOURNEY_STATIONS = [
     city: 'قم ومشهد',
     year: '١٩٨٠م',
     stageId: 'exile-tabligh',
-    image: ARCHIVE_IMAGES.najafSeminary,
+    image: scholarReadingImg,
     caption: 'حوزتا قم المقدسة ومشهد — دروس البحث الخارج والعقائد والمعارف',
   },
   {
@@ -45,7 +47,7 @@ const JOURNEY_STATIONS = [
     city: 'عراد والعودة',
     year: '٢٠٠١م',
     stageId: 'return-institutions',
-    image: ARCHIVE_IMAGES.heroLibrary,
+    image: scholarWritingImg,
     caption: 'العودة إلى البحرين وتأسيس حوزة خاتم الأنبياء ومكتبة غريب الطف',
   },
 ];
@@ -232,7 +234,7 @@ export default function BiographySection() {
 
             {/* Dynamic Station Photograph */}
             <figure className="mt-6 overflow-hidden rounded-lg border border-[#D6CBB4] bg-[#0F2336] p-3 text-[#F8F4EC]">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeStation.city}
@@ -248,7 +250,7 @@ export default function BiographySection() {
                       fill
                       referrerPolicy="no-referrer"
                       sizes="(max-width: 1024px) 100vw, 55vw"
-                      className="object-cover"
+                      className="object-cover object-top"
                     />
                   </motion.div>
                 </AnimatePresence>
