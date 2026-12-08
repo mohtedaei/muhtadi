@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
@@ -22,27 +22,33 @@ import youthPortraitImg from '@/src/assets/images/scholar_youth_library_17967425
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
-const HERO_SHOWCASES = [
+const HERO_SHOWCASES: {
+  id: string;
+  label: string;
+  caption: string;
+  image: StaticImageData | string;
+  isPortrait: boolean;
+}[] = [
   {
     id: 'portrait',
     label: 'البورتريه الأرشيفي',
     caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق',
+    image: ARCHIVE_IMAGES.scholarPortrait,
+    isPortrait: true,
+  },
+  {
+    id: 'youth-portrait',
+    label: 'بورتريه الشباب',
+    caption: 'صورة أرشيفية من بواكير المسيرة العلمية في النجف الأشرف',
     image: youthPortraitImg,
     isPortrait: true,
   },
   {
-    id: 'library',
-    label: 'المكتبة العلمية',
-    caption: 'مكتبة غريب الطف ومصادر التفسير والتراجم',
-    image: ARCHIVE_IMAGES.heroLibrary,
-    isPortrait: false,
-  },
-  {
-    id: 'mosque',
-    label: 'مساجد المحرق',
-    caption: 'العمارة البحرينية التراثية ومنطلق الخطابة وإمامة الجماعة',
-    image: ARCHIVE_IMAGES.bahrainMosque,
-    isPortrait: false,
+    id: 'early-portrait',
+    label: 'بواكير الطلب',
+    caption: 'صورة أرشيفية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية',
+    image: '/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg',
+    isPortrait: true,
   },
 ];
 
