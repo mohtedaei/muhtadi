@@ -143,7 +143,7 @@ export default function HeroSection() {
             className="flex flex-col justify-between lg:col-span-7"
           >
             <div>
-              <h1 className="font-editorial text-3xl font-bold leading-[1.3] text-[#F8F4EC] [text-wrap:balance] sm:text-5xl lg:text-[3.45rem]">
+              <h1 className="font-editorial text-[1.75rem] font-bold leading-[1.35] text-right text-[#F8F4EC] sm:text-5xl sm:leading-[1.3] sm:[text-wrap:balance] lg:text-[3.45rem]">
                 سماحة العلامة الشيخ{' '}
                 <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
                 البحراني
@@ -309,16 +309,21 @@ export default function HeroSection() {
 
         {/* Interactive 7-Portal Command Dock */}
         <div className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-7">
-          {PORTAL_DOCK.map((portal) => {
+          {PORTAL_DOCK.map((portal, idx) => {
             const Icon = portal.icon;
+            const isLast = idx === PORTAL_DOCK.length - 1;
             return (
               <a
                 key={portal.href}
                 href={portal.href}
-                className="group flex flex-col justify-between rounded-lg border border-[#C89B54]/25 bg-[#12263A]/85 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#C89B54] hover:bg-[#18324B]"
+                className={`group flex rounded-lg border border-[#C89B54]/25 bg-[#12263A]/85 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#C89B54] hover:bg-[#18324B] ${
+                  isLast
+                    ? 'col-span-2 flex-row items-center justify-start gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-between lg:gap-0'
+                    : 'flex-col justify-between'
+                }`}
               >
-                <Icon className="h-4 w-4 text-[#E2B974] transition-transform duration-150 group-hover:scale-110" />
-                <div className="mt-3">
+                <Icon className="h-4 w-4 shrink-0 text-[#E2B974] transition-transform duration-150 group-hover:scale-110" />
+                <div className={isLast ? 'lg:mt-3' : 'mt-3'}>
                   <div className="font-editorial text-base font-bold text-[#F8F4EC]">
                     {portal.title}
                   </div>

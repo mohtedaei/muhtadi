@@ -99,12 +99,15 @@ export default function BiographySection() {
         <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-5">
           {JOURNEY_STATIONS.map((station, idx) => {
             const isSelected = idx === activeStationIdx;
+            const isLast = idx === JOURNEY_STATIONS.length - 1;
             return (
               <button
                 key={station.city}
                 type="button"
                 onClick={() => setActiveStationIdx(idx)}
                 className={`flex cursor-pointer flex-col items-start rounded-lg border p-3 text-right transition-all duration-150 sm:p-3.5 ${
+                  isLast ? 'col-span-2 sm:col-span-1' : ''
+                } ${
                   isSelected
                     ? 'border-[#0F2336] bg-[#0F2336] text-[#F8F4EC] shadow-md'
                     : 'border-[#D6CBB4] bg-[#F7F3EA] text-[#1C1917] hover:border-[#8C6239] hover:bg-white'
