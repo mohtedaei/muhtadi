@@ -22,22 +22,29 @@
       --lapis-deep: #0C1B2A;
       --lapis-nav: #0A1622;
       --lapis-card: #0F2336;
-      --lapis-border: #243B53;
+      --lapis-surface: #12263A;
+      --lapis-btn: #1B3B5A;
       --sandstone: #EFE8DA;
-      --sandstone-card: #FAF6ED;
+      --sandstone-light: #F7F3EA;
+      --sandstone-card: #F8F4EB;
       --ivory: #F5EFE3;
       --parchment: #ECE3D1;
       --studio-dark: #0F1B24;
+      --studio-card: #152431;
       --emerald-deep: #0D211C;
-      --emerald-card: #122C25;
-      --emerald-border: #244C41;
+      --emerald-card: #122B24;
       --obsidian: #101318;
       --obsidian-card: #171B22;
       --gold: #C89B54;
-      --gold-light: #E6BA73;
-      --ink-dark: #1A1815;
-      --ink-muted: #5C5447;
+      --gold-light: #E2B974;
+      --gold-hover: #D9B06D;
+      --ink-dark: #1C1917;
+      --ink-body: #292524;
+      --ink-muted: #44403C;
+      --ink-bronze: #8C6239;
       --ink-cream: #F8F4EC;
+      --ink-cream-muted: #D5CEC0;
+      --border-sand: #D6CBB4;
     }
 
     *, *::before, *::after {
@@ -54,6 +61,7 @@
       color: var(--ink-cream);
       font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
       line-height: 1.75;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -71,10 +79,16 @@
       font-family: inherit;
     }
 
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
     .container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 1.25rem;
+      padding: 0 1.5rem;
     }
 
     .tabular-nums {
@@ -93,27 +107,76 @@
       z-index: 70;
     }
 
+    /* Desktop Floating Section Compass */
+    .compass-rail {
+      position: fixed;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      gap: 0.25rem;
+      border-radius: 12px;
+      border: 1px solid #243B53;
+      background: rgba(10, 22, 34, 0.9);
+      padding: 0.375rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (min-width: 1536px) {
+      .compass-rail {
+        display: flex;
+      }
+    }
+
+    .compass-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      border-radius: 8px;
+      padding: 0.375rem 0.625rem;
+      font-size: 11px;
+      font-weight: 500;
+      color: #C2CFDC;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .compass-link:hover {
+      background: #162C42;
+      color: #FFFFFF;
+    }
+
+    .compass-link.active {
+      background: var(--gold);
+      font-weight: 600;
+      color: var(--lapis-deep);
+    }
+
     /* Header */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      border-bottom: 1px solid #1D354D;
-      background: rgba(10, 22, 34, 0.94);
-      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(200, 155, 84, 0.25);
+      background: rgba(10, 22, 34, 0.95);
+      color: #F6F1E6;
+      backdrop-filter: blur(12px);
     }
 
     .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
-      padding: 0.9rem 0;
+      gap: 2rem;
+      padding: 0.875rem 0;
     }
 
     .brand-link {
-      font-family: 'Amiri', serif;
-      font-size: 1.3rem;
+      font-family: 'Amiri', Georgia, serif;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--ink-cream);
       white-space: nowrap;
@@ -126,18 +189,18 @@
       gap: 1.5rem;
       font-size: 0.875rem;
       font-weight: 500;
-      color: #C2CFDC;
+      color: var(--ink-cream-muted);
     }
 
     .nav-links a {
       padding: 0.25rem 0;
-      border-bottom: 2px solid transparent;
+      border-bottom: 1px solid transparent;
       white-space: nowrap;
       transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .nav-links a:hover {
-      color: var(--gold-light);
+      color: var(--ink-cream);
       border-bottom-color: var(--gold);
     }
 
@@ -147,61 +210,67 @@
       justify-content: center;
       gap: 0.5rem;
       background: var(--gold);
-      color: var(--lapis-deep);
+      color: var(--lapis-nav);
       border: 1px solid var(--gold);
-      border-radius: 8px;
-      padding: 0.6rem 1.25rem;
-      font-size: 0.85rem;
-      font-weight: 700;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease, transform 0.15s ease;
+      transition: background 0.15s ease;
     }
 
     .btn-gold:hover {
-      background: #D8AD66;
+      background: var(--gold-hover);
     }
 
-    .btn-lapis {
+    .btn-gold-lg {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.875rem;
+    }
+
+    .btn-dark-outline {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      background: #152D44;
+      background: rgba(18, 38, 58, 0.8);
       color: var(--ink-cream);
-      border: 1px solid #2A425B;
-      border-radius: 8px;
-      padding: 0.55rem 1.1rem;
-      font-size: 0.82rem;
-      font-weight: 600;
+      border: 1px solid rgba(200, 155, 84, 0.4);
+      border-radius: 6px;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .btn-lapis:hover {
-      background: #1D3B58;
+    .btn-dark-outline:hover {
+      border-color: var(--gold);
+      background: #19344E;
     }
 
-    .btn-sand {
+    .btn-lapis-solid {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      background: var(--sandstone-card);
-      color: var(--ink-dark);
-      border: 1px solid #D8CEBC;
-      border-radius: 8px;
-      padding: 0.5rem 0.95rem;
-      font-size: 0.82rem;
-      font-weight: 600;
+      gap: 0.5rem;
+      background: var(--lapis-btn);
+      color: #FFFFFF;
+      border: 1px solid var(--lapis-btn);
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s ease;
     }
 
-    .btn-sand:hover {
-      background: #EFE8DA;
+    .btn-lapis-solid:hover {
+      background: #142D46;
     }
 
     .mobile-toggle {
@@ -210,16 +279,17 @@
       justify-content: center;
       width: 40px;
       height: 40px;
-      border: 1px solid #243B53;
-      background: #152D44;
-      color: var(--ink-cream);
-      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: transparent;
+      color: #F6F1E6;
+      border-radius: 6px;
       cursor: pointer;
     }
 
     .mobile-drawer {
       display: none;
-      border-top: 1px solid #1D354D;
+      border-top: 1px solid rgba(200, 155, 84, 0.2);
+      background: var(--lapis-nav);
       padding: 1rem 0;
     }
 
@@ -229,66 +299,146 @@
 
     .mobile-drawer a {
       display: block;
-      padding: 0.65rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      color: #DCE5EE;
+      padding: 0.625rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #F6F1E6;
     }
 
     .mobile-drawer a:hover {
-      background: #152D44;
+      background: #13283D;
     }
 
     /* Hero */
     .hero-section {
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at top right, #16304B 0%, #0C1B2A 60%, #07121C 100%);
-      padding: 3.5rem 0 4.5rem;
-      border-bottom: 1px solid #1F354D;
-    }
-
-    .hero-grid {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: 2.5rem;
-      align-items: center;
-    }
-
-    .hero-title {
-      font-size: clamp(2.25rem, 4.3vw, 3.45rem);
-      font-weight: 700;
-      line-height: 1.25;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.25);
+      background: var(--lapis-deep);
       color: var(--ink-cream);
     }
 
-    .quote-deck {
-      margin-top: 1.5rem;
-      border: 1px solid #2A425B;
-      background: rgba(15, 35, 54, 0.85);
-      border-radius: 12px;
-      padding: 1.25rem;
+    .hero-bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
     }
 
-    .showcase-frame {
-      border: 1px solid #2A425B;
-      background: #0F2336;
-      border-radius: 14px;
-      padding: 0.75rem;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    .hero-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.2;
     }
 
-    .showcase-img-wrap {
+    .hero-bg-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to left, #0C1B2A, rgba(12, 27, 42, 0.9), rgba(12, 27, 42, 0.75));
+    }
+
+    .hero-inner {
       position: relative;
-      aspect-ratio: 4 / 5;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #08131E;
+      padding: 3.5rem 0;
     }
 
-    .showcase-img-wrap img {
+    .hero-top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.2);
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 3rem;
+      align-items: stretch;
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 4.1vw, 3.45rem);
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink-cream);
+      text-wrap: balance;
+    }
+
+    .quote-card {
+      margin-top: 1.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: rgba(18, 38, 58, 0.85);
+      padding: 1.25rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .quote-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.2);
+      padding-bottom: 0.75rem;
+    }
+
+    .mini-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: var(--lapis-deep);
+      color: var(--ink-cream);
+      padding: 0 0.625rem;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .mini-icon-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .mini-icon-btn-sq {
+      width: 28px;
+      padding: 0;
+    }
+
+    .showcase-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: rgba(18, 38, 58, 0.8);
+      padding: 0.75rem;
+      height: 100%;
+    }
+
+    .showcase-viewport {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      flex: 1;
+      min-height: 430px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--lapis-nav);
+    }
+
+    .showcase-viewport img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -299,298 +449,418 @@
       position: absolute;
       inset-inline: 0;
       bottom: 0;
-      background: linear-gradient(to top, rgba(7, 15, 24, 0.92), rgba(7, 15, 24, 0.35), transparent);
+      background: linear-gradient(to top, #0A1622, rgba(10, 22, 34, 0.55), transparent);
       padding: 1.25rem;
+      pointer-events: none;
+    }
+
+    .showcase-switcher {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.375rem;
+    }
+
+    .switcher-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      padding: 0.5rem;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--lapis-deep);
+      color: var(--ink-cream-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .switcher-btn:hover {
+      background: #19344E;
+      color: #FFFFFF;
+    }
+
+    .switcher-btn.active {
+      background: var(--gold);
+      color: var(--lapis-nav);
+      font-weight: 600;
     }
 
     .portal-dock {
-      position: relative;
-      z-index: 2;
-      margin-top: 2.75rem;
+      margin-top: 2.5rem;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 0.75rem;
+      gap: 0.625rem;
     }
 
-    .portal-card {
-      border: 1px solid #243B53;
-      background: rgba(15, 35, 54, 0.78);
-      border-radius: 10px;
-      padding: 0.9rem 0.75rem;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    .portal-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.25);
+      background: rgba(18, 38, 58, 0.85);
+      padding: 0.875rem;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .portal-card:hover {
-      transform: translateY(-3px);
+    .portal-tile:hover {
+      transform: translateY(-2px);
       border-color: var(--gold);
-      background: #152D44;
+      background: #18324B;
     }
 
-    /* Section themes */
+    .portal-tile svg {
+      transition: transform 0.15s ease;
+      color: var(--gold-light);
+    }
+
+    .portal-tile:hover svg {
+      transform: scale(1.1);
+    }
+
+    /* Section Wrappers */
     .sec-sand {
+      border-bottom: 1px solid var(--border-sand);
       background: var(--sandstone);
       color: var(--ink-dark);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #D8CEBC;
     }
 
     .sec-studio {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.2);
       background: var(--studio-dark);
       color: var(--ink-cream);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #1E3140;
     }
 
     .sec-ivory {
+      border-bottom: 1px solid var(--border-sand);
       background: var(--ivory);
       color: var(--ink-dark);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #DDD3BF;
     }
 
     .sec-emerald {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.25);
       background: var(--emerald-deep);
-      color: #F2F7F4;
+      color: var(--ink-cream);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #1D3E34;
     }
 
     .sec-parchment {
+      border-bottom: 1px solid var(--border-sand);
       background: var(--parchment);
       color: var(--ink-dark);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #D4C8B2;
     }
 
     .sec-obsidian {
+      border-bottom: 1px solid rgba(200, 155, 84, 0.2);
       background: var(--obsidian);
-      color: #F4F1EA;
+      color: var(--ink-cream);
       padding: 4.5rem 0;
-      border-bottom: 1px solid #232832;
     }
 
-    .sec-header {
+    .sec-header-sand {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
       gap: 1rem;
+      border-bottom: 1px solid var(--border-sand);
       padding-bottom: 1.5rem;
-      border-bottom: 1px solid currentColor;
-      border-bottom-color: rgba(140, 125, 100, 0.25);
     }
 
-    .kicker-gold {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold-light);
-      margin: 0;
-    }
-
-    .kicker-bronze {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #8A5D24;
-      margin: 0;
+    .sec-header-dark {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.2);
+      padding-bottom: 1.5rem;
     }
 
     .sec-title {
-      font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+      margin-top: 0.375rem;
+      font-size: clamp(1.85rem, 3vw, 2.35rem);
       font-weight: 700;
-      margin-top: 0.35rem;
     }
 
-    /* Tabs & Controls */
-    .tabs-row {
+    /* Journey Stations */
+    .journey-grid {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.625rem;
+    }
+
+    .journey-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border-radius: 8px;
+      border: 1px solid var(--border-sand);
+      background: var(--sandstone-light);
+      color: var(--ink-dark);
+      padding: 0.875rem;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .journey-card:hover {
+      border-color: var(--ink-bronze);
+      background: #FFFFFF;
+    }
+
+    .journey-card.active {
+      border-color: var(--lapis-card);
+      background: var(--lapis-card);
+      color: var(--ink-cream);
+      box-shadow: 0 8px 18px rgba(12, 27, 42, 0.18);
+    }
+
+    /* Grids */
+    .grid-7-5 {
+      margin-top: 2.5rem;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .grid-4-8 {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-8-4 {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 8fr 4fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .grid-video-strip {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .grid-shelf {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    /* Tabs */
+    .tabs-bar {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
-      padding: 0.3rem;
-      border-radius: 10px;
+      align-items: center;
+      gap: 0.375rem;
+      border-radius: 8px;
+      padding: 0.25rem;
     }
 
-    .tabs-sand {
-      background: #E2D9C7;
-      border: 1px solid #CFC3AE;
+    .tabs-bar-sand {
+      border: 1px solid var(--border-sand);
+      background: var(--sandstone-light);
     }
 
-    .tabs-dark {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .tabs-bar-ivory {
+      border: 1px solid var(--border-sand);
+      background: #EFE7D6;
+      padding: 0.375rem;
     }
 
-    .tab-pill {
+    .tabs-bar-dark {
+      border: 1px solid rgba(200, 155, 84, 0.25);
+      background: var(--studio-card);
+    }
+
+    .tabs-bar-emerald {
+      border: 1px solid rgba(200, 155, 84, 0.25);
+      background: var(--emerald-card);
+      padding: 0.375rem;
+    }
+
+    .tabs-bar-obsidian {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--obsidian-card);
+      padding: 0.375rem;
+    }
+
+    .tab-btn {
       border: none;
       background: transparent;
-      padding: 0.45rem 0.9rem;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      border-radius: 6px;
+      padding: 0.5rem 0.875rem;
+      font-size: 0.75rem;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .tabs-sand .tab-pill {
+    .tabs-bar-sand .tab-btn,
+    .tabs-bar-ivory .tab-btn {
       color: var(--ink-muted);
     }
 
-    .tabs-sand .tab-pill.active {
-      background: var(--lapis-deep);
-      color: var(--ink-cream);
+    .tabs-bar-sand .tab-btn:hover,
+    .tabs-bar-ivory .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--ink-dark);
     }
 
-    .tabs-dark .tab-pill {
-      color: #C2CFDC;
+    .tabs-bar-sand .tab-btn.active {
+      background: var(--lapis-card);
+      color: #FFFFFF;
     }
 
-    .tabs-dark .tab-pill.active {
+    .tabs-bar-ivory .tab-btn.active {
+      background: var(--lapis-btn);
+      color: #FFFFFF;
+    }
+
+    .tabs-bar-dark .tab-btn,
+    .tabs-bar-emerald .tab-btn,
+    .tabs-bar-obsidian .tab-btn {
+      color: var(--ink-cream-muted);
+    }
+
+    .tabs-bar-dark .tab-btn:hover,
+    .tabs-bar-emerald .tab-btn:hover,
+    .tabs-bar-obsidian .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .tabs-bar-dark .tab-btn.active,
+    .tabs-bar-emerald .tab-btn.active,
+    .tabs-bar-obsidian .tab-btn.active {
       background: var(--gold);
-      color: var(--lapis-deep);
+      color: var(--lapis-nav);
+      font-weight: 600;
     }
 
-    .input-field {
-      border-radius: 8px;
-      padding: 0.6rem 0.9rem;
-      font-size: 0.875rem;
-      outline: none;
+    /* Search inputs */
+    .search-box {
+      position: relative;
+      width: 18rem;
+      max-width: 100%;
     }
 
-    .input-dark {
-      background: #0A141D;
-      border: 1px solid #263B4D;
-      color: var(--ink-cream);
+    .search-box svg {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
     }
 
     .input-sand {
-      background: #FAF6ED;
-      border: 1px solid #CFC3AE;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border-sand);
+      background: #FAF6EE;
+      padding: 0.625rem 2.25rem 0.625rem 0.75rem;
+      font-size: 0.875rem;
       color: var(--ink-dark);
+      outline: none;
     }
 
-    /* Journey stations */
-    .journey-grid {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.75rem;
+    .input-sand:focus {
+      border-color: var(--lapis-btn);
+      background: #FFFFFF;
     }
 
-    .journey-btn {
-      text-align: right;
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      border: 1px solid #CFC3AE;
-      background: var(--sandstone-card);
-      color: var(--ink-dark);
-      cursor: pointer;
-      transition: all 0.18s ease;
+    .input-dark {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 155, 84, 0.25);
+      background: var(--studio-card);
+      padding: 0.625rem 2.25rem 0.625rem 0.75rem;
+      font-size: 0.875rem;
+      color: #FFFFFF;
+      outline: none;
     }
 
-    .journey-btn.active {
-      background: var(--lapis-deep);
-      border-color: var(--lapis-deep);
-      color: var(--ink-cream);
+    .input-dark:focus {
+      border-color: var(--gold-light);
     }
 
     /* Waveform */
     .wave-bars {
       display: flex;
       align-items: flex-end;
-      gap: 3px;
-      height: 36px;
+      gap: 0.25rem;
+      height: 2.5rem;
+      padding: 0 0.25rem;
     }
 
     .wave-bar {
-      width: 4px;
-      border-radius: 99px;
-      background: #2C4154;
+      width: 6px;
+      border-radius: 999px;
+      background: #2C4459;
       transform-origin: bottom;
     }
 
     .wave-bar.active {
       background: var(--gold-light);
-      animation: wavePulse 0.85s ease-in-out infinite;
+      animation: waveBar 0.85s ease-in-out infinite;
     }
 
-    @keyframes wavePulse {
-      0%, 100% { transform: scaleY(0.32); }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.28); }
       50% { transform: scaleY(1); }
     }
 
-    /* 3D Hardcover Books */
-    .books-layout {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: 2rem;
-      align-items: start;
+    /* 3D Bookshelf */
+    .perspective-book {
+      perspective: 1100px;
     }
 
-    .shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-    }
-
-    .book-3d-btn {
+    .book-3d {
       position: relative;
+      display: flex;
       aspect-ratio: 3 / 4;
       width: 100%;
-      border-radius: 8px 4px 4px 8px;
-      padding: 1rem;
-      text-align: right;
-      display: flex;
       flex-direction: column;
       justify-content: space-between;
-      color: #FAF6ED;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border-radius: 6px;
+      border: 2px solid rgba(200, 155, 84, 0.45);
+      padding: 1rem;
+      text-align: right;
+      color: var(--ink-cream);
       cursor: pointer;
-      box-shadow: 0 12px 24px rgba(20, 15, 10, 0.25);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.22);
+      transform-style: preserve-3d;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .book-3d-btn:hover {
-      transform: translateY(-6px) rotateY(-4deg);
-      box-shadow: 0 18px 34px rgba(20, 15, 10, 0.35);
+    .book-3d:hover {
+      transform: rotateY(-8deg) translateY(-4px);
     }
 
-    .book-3d-btn.selected {
-      outline: 3px solid var(--gold);
+    .book-3d.selected {
+      border-color: var(--gold-light);
+      outline: 2px solid var(--gold);
       outline-offset: 2px;
-    }
-
-    .book-spine {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: 8px;
-      width: 3px;
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    /* Grids */
-    .split-7-5 {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: 2rem;
-      align-items: start;
-    }
-
-    .split-5-7 {
-      margin-top: 2rem;
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      gap: 1.75rem;
-      align-items: start;
-    }
-
-    .thumb-strip {
-      margin-top: 1.25rem;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 0.75rem;
     }
 
     /* Modals & Floating Mini-Player */
@@ -615,47 +885,48 @@
       max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
-      background: #0F2336;
+      background: var(--lapis-card);
       color: var(--ink-cream);
       border: 1px solid #2A425B;
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 1.5rem;
     }
 
     .mini-player {
       position: fixed;
-      bottom: 0.85rem;
-      inset-inline: 0.85rem;
-      max-width: 640px;
+      bottom: 0.75rem;
+      inset-inline: 0.75rem;
+      max-width: 680px;
       margin: 0 auto;
-      z-index: 50;
-      background: rgba(10, 22, 34, 0.96);
+      z-index: 40;
+      overflow: hidden;
+      background: rgba(10, 22, 34, 0.95);
       color: var(--ink-cream);
       border: 1px solid #2A425B;
       border-radius: 12px;
-      padding: 0.65rem 1rem;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
     }
 
     .mini-player.visible {
-      display: flex;
+      display: block;
     }
 
     @media (max-width: 1024px) {
-      .hero-grid, .books-layout, .split-7-5, .split-5-7 {
+      .hero-grid, .grid-7-5, .grid-4-8, .grid-8-4 {
         grid-template-columns: 1fr;
       }
       .portal-dock {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
       .journey-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .grid-video-strip {
         grid-template-columns: repeat(2, 1fr);
       }
-      .nav-links, .header-cta {
+      .nav-links, .header-cta-desktop {
         display: none;
       }
       .mobile-toggle {
@@ -664,11 +935,14 @@
     }
 
     @media (max-width: 640px) {
-      .portal-dock, .shelf-grid, .thumb-strip {
+      .portal-dock, .journey-grid, .grid-shelf {
         grid-template-columns: repeat(2, 1fr);
       }
-      .journey-grid {
+      .grid-video-strip {
         grid-template-columns: 1fr;
+      }
+      .search-box {
+        width: 100%;
       }
     }
   </style>
@@ -676,7 +950,10 @@
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
 
-  <!-- Header -->
+  <!-- Desktop Floating Compass -->
+  <nav class="compass-rail" aria-label="بوصلة الأقسام" id="compassRail"></nav>
+
+  <!-- 3-Zone Header -->
   <header class="site-header">
     <div class="container">
       <div class="header-inner">
@@ -688,10 +965,12 @@
           <a href="#books">المؤلفات</a>
           <a href="#gallery">المعرض</a>
         </nav>
-        <div class="header-cta">
-          <a href="#qa-form" class="btn-gold">اسأل سماحته</a>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
+          <a href="#qa-form" class="btn-gold header-cta-desktop">اسأل سماحته</a>
+          <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
         </div>
-        <button type="button" class="mobile-toggle" id="mobileMenuBtn" aria-label="فتح القائمة">☰</button>
       </div>
       <div class="mobile-drawer" id="mobileDrawer">
         <a href="#biography">السيرة الذاتية</a>
@@ -699,66 +978,103 @@
         <a href="#media">المرئيات والخطب</a>
         <a href="#books">المؤلفات</a>
         <a href="#gallery">المعرض</a>
-        <a href="#qa-form" class="btn-gold" style="margin-top:0.5rem;width:100%;">اسأل سماحته</a>
+        <a href="#qa-form" class="btn-gold" style="margin-top:0.5rem;width:100%;padding:0.65rem;">اسأل سماحته</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero (Midnight Lapis + Geometric SVG + Showcase + 7 Portals) -->
+    <!-- Hero -->
     <section class="hero-section">
-      <svg aria-hidden="true" viewBox="0 0 200 200" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.06;pointer-events:none;">
-        <defs>
-          <pattern id="islamicOctagram" width="64" height="64" patternUnits="userSpaceOnUse">
-            <path d="M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z" fill="none" stroke="#E6BA73" stroke-width="0.9"/>
-            <rect x="14" y="14" width="36" height="36" fill="none" stroke="#E6BA73" stroke-width="0.6" transform="rotate(45 32 32)"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#islamicOctagram)"/>
-      </svg>
+      <div class="hero-bg-layer">
+        <img src="./src/assets/images/hero_scholar_library_1796559518756.jpg" alt="" class="hero-bg-photo" onerror="this.style.display='none'" />
+        <div class="hero-bg-grad"></div>
+        <svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.07;color:#C89B54;">
+          <defs>
+            <pattern id="octagramHero" width="96" height="96" patternUnits="userSpaceOnUse">
+              <polygon points="48,6 59,37 90,48 59,59 48,90 37,59 6,48 37,37" fill="none" stroke="currentColor" stroke-width="0.8"/>
+              <rect x="22" y="22" width="52" height="52" fill="none" stroke="currentColor" stroke-width="0.7" transform="rotate(45 48 48)"/>
+              <circle cx="48" cy="48" r="10" fill="none" stroke="currentColor" stroke-width="0.6"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#octagramHero)"/>
+        </svg>
+      </div>
 
-      <div class="container">
+      <div class="container hero-inner">
+        <div class="hero-top-strip">
+          <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">
+            البوابة العلمية والتبليغية · المحرق — مملكة البحرين
+          </p>
+          <button type="button" id="openGlobalSearchBtn" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:rgba(19,40,61,0.8);padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#F8F4EC;cursor:pointer;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E2B974" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>البحث السريع في جميع الأقسام</span>
+          </button>
+        </div>
+
         <div class="hero-grid">
-          <div>
-            <p class="kicker-gold">الأرشيف العلمي والتبليغي · المحرق — مملكة البحرين</p>
-            <h1 class="hero-title" style="margin-top:0.65rem;">سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني</h1>
-            <p style="margin-top:1.15rem;color:#C2CFDC;max-width:40rem;font-size:1.02rem;">
-              عالم دين، ومؤلف، وخطيب منبري وباحث إسلامي بحريني. كرّس مسيرته العلمية الممتدة
-              لأكثر من خمسة عقود بين حوزات النجف الأشرف وقم ومشهد والبحرين في التأليف المعرفي
-              وتأسيس المراكز القرآنية والعلمية.
-            </p>
+          <div style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <h1 class="hero-title">
+                سماحة العلامة الشيخ <span style="color:#E2B974;">عبدالعظيم المهتدي</span> البحراني
+              </h1>
+              <p style="margin-top:1.25rem;max-width:42rem;font-size:1.05rem;line-height:1.85;color:#D5CEC0;">
+                عالم دين، ومؤلف لأكثر من مائة مصنّف، وخطيب منبري وباحث إسلامي بحريني.
+                امتد عطاؤه بين حوزات النجف الأشرف وقم ومشهد والبحرين في التفسير والتراجم
+                وتوجيه الشباب وإحياء المنبر الحسيني.
+              </p>
 
-            <div class="quote-deck">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                <span class="kicker-gold">مختارات تفاعلية من فكر سماحته</span>
-                <div style="display:flex;gap:0.35rem;">
-                  <button type="button" id="copyQuoteBtn" class="btn-lapis" style="padding:0.25rem 0.65rem;font-size:0.75rem;">نسخ</button>
-                  <button type="button" id="prevQuoteBtn" class="btn-lapis" style="padding:0.25rem 0.65rem;font-size:0.75rem;">→</button>
-                  <button type="button" id="nextQuoteBtn" class="btn-lapis" style="padding:0.25rem 0.65rem;font-size:0.75rem;">←</button>
+              <div class="quote-card">
+                <div class="quote-card-head">
+                  <span id="quoteIndexLabel" class="tabular-nums" style="font-size:0.75rem;font-weight:600;color:#E2B974;">إضاءة فكرية · ١ من ٤</span>
+                  <div style="display:flex;align-items:center;gap:0.375rem;">
+                    <button type="button" id="copyQuoteBtn" class="mini-icon-btn">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E2B974" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                      <span id="copyQuoteLabel">نسخ</span>
+                    </button>
+                    <button type="button" id="prevQuoteBtn" class="mini-icon-btn mini-icon-btn-sq" aria-label="البطاقة السابقة">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <button type="button" id="nextQuoteBtn" class="mini-icon-btn mini-icon-btn-sq" aria-label="البطاقة التالية">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div style="margin-top:0.75rem;min-height:5.25rem;">
+                  <blockquote id="heroQuoteText" class="font-editorial" style="font-size:1.35rem;line-height:1.65;color:#F8F4EC;"></blockquote>
+                  <p id="heroQuoteSrc" style="margin:0.5rem 0 0;font-size:0.75rem;color:#E2B974;"></p>
                 </div>
               </div>
-              <blockquote id="heroQuoteText" class="font-editorial" style="font-size:1.35rem;line-height:1.8;margin:0.6rem 0 0;color:#F8F4EC;"></blockquote>
-              <div id="heroQuoteSrc" style="font-size:0.78rem;color:#9BB0C4;margin-top:0.35rem;"></div>
             </div>
 
-            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
-              <a href="#books" class="btn-gold">تصفح المكتبة والمؤلفات</a>
-              <button type="button" id="openGlobalSearchBtn" class="btn-lapis">بحث شامل في الأرشيف</button>
+            <div style="margin-top:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem;">
+              <a href="#audio" class="btn-gold btn-gold-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                <span>الاستماع لصوت الشيعة</span>
+              </a>
+              <a href="#books" class="btn-dark-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E2B974" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+                <span>استكشاف المؤلفات</span>
+              </a>
             </div>
           </div>
 
-          <div class="showcase-frame">
-            <div style="display:flex;gap:0.35rem;margin-bottom:0.65rem;" id="heroShowcaseTabs"></div>
-            <div class="showcase-img-wrap">
-              <img id="heroShowcaseImg" src="./src/assets/images/scholar_portrait_library_1796741169610.jpg" alt="سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني" onerror="this.style.display='none'" />
-              <div class="showcase-scrim">
-                <div id="heroShowcaseTitle" class="font-editorial" style="font-size:1.25rem;font-weight:700;color:#F8F4EC;"></div>
-                <div id="heroShowcaseSub" style="font-size:0.8rem;color:#E6BA73;"></div>
+          <!-- Archival Showcase Frame (3:4 with switcher BELOW) -->
+          <div style="display:flex;flex-direction:column;">
+            <div class="showcase-card">
+              <div class="showcase-viewport">
+                <img id="heroShowcaseImg" src="./src/assets/images/scholar_portrait_library_1796741169610.jpg" alt="سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني" style="object-position:top;" onerror="this.style.display='none'" />
+                <div class="showcase-scrim">
+                  <p id="heroShowcaseTitle" class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;"></p>
+                  <p id="heroShowcaseSub" style="margin:0.15rem 0 0;font-size:0.75rem;color:#D5CEC0;"></p>
+                </div>
               </div>
+              <div class="showcase-switcher" id="heroShowcaseTabs"></div>
             </div>
           </div>
         </div>
 
+        <!-- Interactive 7-Portal Command Dock (with Lucide SVG Icons) -->
         <div class="portal-dock" id="portalDock"></div>
       </div>
     </section>
@@ -766,30 +1082,59 @@
     <!-- 01. Biography (Warm Sandstone) -->
     <section id="biography" class="sec-sand">
       <div class="container">
-        <div class="sec-header">
+        <div class="sec-header-sand">
           <div>
-            <p class="kicker-bronze">القسم الأول · التوثيق التاريخي</p>
-            <h2 class="sec-title">٠١. السيرة الذاتية والمسيرة العلمية</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:600;color:#8C6239;">القسم الأول · التوثيق التاريخي والمسيرة الحوزوية</p>
+            <h2 class="sec-title" style="color:#1C1917;">٠١. السيرة الذاتية ومحطات الرحلة</h2>
           </div>
-          <p style="margin:0;max-width:26rem;font-size:0.88rem;color:var(--ink-muted);">اضغط على أي محطة زمنية لاستعراض السيرة والصور المعلمية المرتبطة بها.</p>
+          <p style="margin:0;max-width:28rem;font-size:0.875rem;line-height:1.65;color:#44403C;">اضغط على أي محطة جغرافية لاستعراض تفاصيل تلك الحقبة ومشاهدتها عبر الأرشيف الوثائقي.</p>
         </div>
 
         <div class="journey-grid" id="journeyTabs"></div>
 
-        <div class="split-7-5">
-          <div style="background:var(--sandstone-card);border:1px solid #D8CEBC;border-radius:14px;padding:1.5rem;">
-            <div style="position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin-bottom:1.25rem;background:#DED3BF;">
-              <img id="bioStageImg" src="./src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg" alt="" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
+        <div class="grid-7-5">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+              <div class="tabs-bar tabs-bar-sand" id="bioTabs"></div>
+              <div style="display:flex;align-items:center;gap:0.375rem;">
+                <button type="button" id="bioPrevBtn" aria-label="المرحلة السابقة" style="display:inline-flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:6px;border:1px solid #D6CBB4;background:#F7F3EA;color:#1C1917;cursor:pointer;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button type="button" id="bioNextBtn" aria-label="المرحلة التالية" style="display:inline-flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:6px;border:1px solid #D6CBB4;background:#F7F3EA;color:#1C1917;cursor:pointer;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+              </div>
             </div>
-            <div id="bioContent"></div>
+
+            <article id="bioContent" style="margin-top:1.5rem;border-radius:8px;border:1px solid #D6CBB4;background:#F8F4EB;padding:1.75rem;"></article>
+
+            <figure style="margin:1.5rem 0 0;overflow:hidden;border-radius:8px;border:1px solid #D6CBB4;background:#0F2336;padding:0.75rem;color:#F8F4EC;">
+              <div style="position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:6px;">
+                <img id="bioStageImg" src="./src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'" />
+              </div>
+              <figcaption id="bioStageCap" class="font-editorial" style="margin-top:0.625rem;padding:0 0.25rem;font-size:0.875rem;color:#E2B974;"></figcaption>
+            </figure>
           </div>
 
-          <aside style="background:var(--lapis-deep);color:var(--ink-cream);border:1px solid #243B53;border-radius:14px;padding:1.5rem;">
-            <div class="tabs-row tabs-dark" id="bioSideTabs" style="margin-bottom:1.25rem;">
-              <button type="button" class="tab-pill active" data-sidetab="mentors">المشايخ والأساتذة</button>
-              <button type="button" class="tab-pill" data-sidetab="institutions">المؤسسات المؤسَّسة</button>
+          <aside>
+            <div style="border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 10px 25px rgba(0,0,0,0.18);">
+              <div style="border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
+                <div class="tabs-bar" id="bioSideTabs" style="border:1px solid rgba(200,155,84,0.25);background:#0A1622;">
+                  <button type="button" class="tab-btn active" data-sidetab="mentors" style="background:#C89B54;color:#0A1622;font-weight:600;">المشايخ والأساتذة</button>
+                  <button type="button" class="tab-btn" data-sidetab="institutions" style="color:#D5CEC0;">المؤسسات المؤسَّسة</button>
+                </div>
+              </div>
+              <div id="bioSideContent" style="margin-top:0.5rem;"></div>
+
+              <div style="margin-top:1.5rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;">
+                <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;">البطاقة التعريفية المختصرة</h4>
+                <div style="margin-top:0.75rem;display:grid;gap:0.5rem;font-size:0.75rem;">
+                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">الاسم الكامل</span><span style="font-weight:500;color:#F8F4EC;">عبدالعظيم غلوم عباس المهتدي</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">تاريخ الميلاد</span><span class="tabular-nums" style="font-weight:500;color:#F8F4EC;">٢١ شوال ١٣٧٩هـ / ١٨ أبريل ١٩٦٠م</span></div>
+                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">مسقط الرأس</span><span style="font-weight:500;color:#F8F4EC;">المحرق — مملكة البحرين</span></div>
+                </div>
+              </div>
             </div>
-            <div id="bioSideContent"></div>
           </aside>
         </div>
       </div>
@@ -797,65 +1142,82 @@
 
     <!-- 02. Audio Studio (Dark Slate-Lapis) -->
     <section id="audio" class="sec-studio">
-      <div class="container">
-        <div class="sec-header">
+      <svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.04;color:#C89B54;pointer-events:none;">
+        <rect width="100%" height="100%" fill="url(#octagramHero)"/>
+      </svg>
+      <div class="container" style="position:relative;">
+        <div class="sec-header-dark">
           <div>
-            <p class="kicker-gold">القسم الثاني · مستخرج ومفهرس من موقع صوت الشيعة</p>
-            <h2 class="sec-title">٠٢. الأستوديو الصوتي (صوت الشيعة)</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">القسم الثاني · مستخرج ومفهرس من موقع صوت الشيعة</p>
+            <h2 class="sec-title" style="color:#F8F4EC;">٠٢. الاستوديو الصوتي (أرشيف صوت الشيعة)</h2>
           </div>
-          <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" class="btn-lapis">زيارة أرشيف صوت الشيعة ↗</a>
+          <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#162735;padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#E2B974;">
+            <span>زيارة أرشيف صوت الشيعة</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
         </div>
 
-        <div id="audioPlayerBox" style="margin-top:2rem;background:#132330;border:1px solid #264056;border-radius:14px;padding:1.5rem;"></div>
+        <div id="audioPlayerBox" style="margin-top:2rem;border-radius:8px;border:1px solid rgba(200,155,84,0.3);background:#152431;padding:1.5rem;box-shadow:0 12px 24px rgba(0,0,0,0.28);"></div>
 
-        <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-          <div class="tabs-row tabs-dark" id="audioTabs"></div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-            <button type="button" id="audioFavFilterBtn" class="btn-lapis">المفضلة فقط</button>
-            <input type="search" id="audioSearch" class="input-field input-dark" placeholder="ابحث في المحاضرات الصوتية..." />
+        <div style="margin-top:2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+            <div class="tabs-bar tabs-bar-dark" id="audioTabs"></div>
+            <button type="button" id="audioFavFilterBtn" style="display:inline-flex;align-items:center;gap:0.375rem;border-radius:8px;border:1px solid rgba(200,155,84,0.25);background:#152431;padding:0.625rem 0.875rem;font-size:0.75rem;font-weight:500;color:#D5CEC0;cursor:pointer;"></button>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D5CEC0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="audioSearch" class="input-dark" placeholder="ابحث في المحاضرات الصوتية..." />
           </div>
         </div>
 
-        <div id="audioList" style="margin-top:1.5rem;background:#132330;border:1px solid #264056;border-radius:14px;overflow:hidden;"></div>
+        <div id="audioList" style="margin-top:1.5rem;border-radius:8px;border:1px solid rgba(200,155,84,0.25);background:#152431;overflow:hidden;"></div>
       </div>
     </section>
 
     <!-- 03. YouTube Video Theater (Warm Ivory) -->
     <section id="media" class="sec-ivory">
       <div class="container">
-        <div class="sec-header">
+        <div class="sec-header-sand">
           <div>
-            <p class="kicker-bronze">القسم الثالث · مستخرج من القنوات الدينية على يوتيوب</p>
-            <h2 class="sec-title">٠٣. صالة العرض المرئي (يوتيوب)</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:600;color:#8C6239;">القسم الثالث · مستخرج من القنوات الدينية على يوتيوب</p>
+            <h2 class="sec-title" style="color:#1C1917;">٠٣. قاعة المرئيات التفاعلية (يوتيوب)</h2>
           </div>
-          <a href="https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-sand">تصفح القناة على يوتيوب ↗</a>
+          <a href="https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-lapis-solid">
+            <span>تصفح القناة على يوتيوب</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
         </div>
 
-        <div style="margin-top:1.5rem;">
-          <div class="tabs-row tabs-sand" id="videoTabs"></div>
+        <div style="margin-top:2rem;">
+          <div class="tabs-bar tabs-bar-ivory" id="videoTabs"></div>
         </div>
 
-        <div class="split-7-5">
-          <div id="videoSpotlight" style="background:var(--lapis-deep);color:var(--ink-cream);border-radius:14px;overflow:hidden;border:1px solid #243B53;"></div>
-          <div id="videoPlaylist" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
-        </div>
+        <div id="videoSpotlight" style="margin-top:2rem;display:grid;grid-template-columns:7fr 5fr;overflow:hidden;border-radius:8px;border:1px solid rgba(200,155,84,0.4);background:#0F1B24;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.18);"></div>
+        <div class="grid-video-strip" id="videoPlaylist"></div>
       </div>
     </section>
 
     <!-- 04. Friday Sermons (Deep Forest-Emerald) -->
     <section id="friday-sermons" class="sec-emerald">
-      <div class="container">
-        <div class="sec-header">
+      <svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.05;color:#C89B54;pointer-events:none;">
+        <rect width="100%" height="100%" fill="url(#octagramHero)"/>
+      </svg>
+      <div class="container" style="position:relative;">
+        <div class="sec-header-dark">
           <div>
-            <p class="kicker-gold">القسم الرابع · منبر المحرق والوعظ الأسبوعي</p>
-            <h2 class="sec-title">٠٤. منبر خطب الجمعة التفاعلي</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">القسم الرابع · منبر المحرق والوعظ الأسبوعي</p>
+            <h2 class="sec-title" style="color:#F8F4EC;">٠٤. منبر خطب الجمعة التفاعلي</h2>
           </div>
-          <div class="tabs-row tabs-dark" id="sermonTabs"></div>
+          <p style="margin:0;max-width:28rem;font-size:0.875rem;line-height:1.65;color:#D5CEC0;">اختر الخطبة من الفهرس لقراءة محوري الخطبة الأولى والثانية مباشرة بأدوات التحكم بالخط والنسخ.</p>
         </div>
 
-        <div class="split-5-7">
+        <div style="margin-top:2rem;">
+          <div class="tabs-bar tabs-bar-emerald" id="sermonTabs"></div>
+        </div>
+
+        <div class="grid-4-8">
           <div id="sermonIndexList" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
-          <div id="sermonReader" style="background:var(--emerald-card);border:1px solid var(--emerald-border);border-radius:14px;padding:1.75rem;"></div>
+          <div id="sermonReader" style="border-radius:8px;border:1px solid rgba(200,155,84,0.3);background:#122B24;padding:1.75rem;"></div>
         </div>
       </div>
     </section>
@@ -863,22 +1225,30 @@
     <!-- 05. 3D Bookshelf (Warm Parchment) -->
     <section id="books" class="sec-parchment">
       <div class="container">
-        <div class="sec-header">
+        <div class="sec-header-sand">
           <div>
-            <p class="kicker-bronze">القسم الخامس · مفهرسة عبر المكتبات الرقمية ومحرك البحث قوقل</p>
-            <h2 class="sec-title">٠٥. خزانة المؤلفات والكتب المطبوعة</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:600;color:#8C6239;">القسم الخامس · مفهرسة عبر المكتبات الرقمية ومحرك البحث قوقل</p>
+            <h2 class="sec-title" style="color:#1C1917;">٠٥. خزانة المؤلفات والكتب المطبوعة</h2>
           </div>
-          <a href="https://www.google.com/search?q=%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-sand">استعراض الفهرس الكامل في قوقل ↗</a>
+          <a href="https://www.google.com/search?q=%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-lapis-solid">
+            <span>استعراض الفهرس الكامل في قوقل</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
         </div>
 
-        <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-          <div class="tabs-row tabs-sand" id="bookTabs"></div>
-          <input type="search" id="bookSearch" class="input-field input-sand" style="width:280px;max-width:100%;" placeholder="ابحث باسم الكتاب أو الموضوع..." />
+        <div style="margin-top:2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+          <div class="tabs-bar" id="bookTabs" style="border:1px solid #D6CBB4;background:#F6F0E4;"></div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="bookSearch" class="input-sand" placeholder="ابحث باسم الكتاب أو الموضوع..." />
+          </div>
         </div>
 
-        <div class="books-layout">
-          <div class="shelf-grid" id="bookShelf"></div>
-          <div id="bookInspector" style="position:sticky;top:5rem;background:var(--lapis-deep);color:var(--ink-cream);border:1px solid #243B53;border-radius:14px;padding:1.5rem;"></div>
+        <div class="grid-7-5" style="margin-top:2rem;">
+          <div class="grid-shelf" id="bookShelf"></div>
+          <aside>
+            <div id="bookInspector" style="position:sticky;top:5rem;border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.2);"></div>
+          </aside>
         </div>
       </div>
     </section>
@@ -886,51 +1256,62 @@
     <!-- 06. Gallery Exhibition Hall (Dark Obsidian) -->
     <section id="gallery" class="sec-obsidian">
       <div class="container">
-        <div class="sec-header">
+        <div class="sec-header-dark" style="border-bottom-color:rgba(255,255,255,0.1);">
           <div>
-            <p class="kicker-gold">القسم السادس · التوثيق البصري والصور الأرشيفية</p>
-            <h2 class="sec-title">٠٦. رواق المعرض الأرشيفي</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">القسم السادس · التوثيق البصري والصور الأرشيفية</p>
+            <h2 class="sec-title" style="color:#FFFFFF;">٠٦. رواق الصور والمعالم العلمية</h2>
           </div>
-          <a href="https://www.google.com/search?tbm=isch&q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" class="btn-lapis">بحث الصور في قوقل ↗</a>
+          <a href="https://www.google.com/search?tbm=isch&q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#191E26;padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#E2B974;">
+            <span>بحث الصور في قوقل</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
         </div>
 
-        <div style="margin-top:1.5rem;">
-          <div class="tabs-row tabs-dark" id="galleryTabs"></div>
+        <div style="margin-top:2rem;">
+          <div class="tabs-bar tabs-bar-obsidian" id="galleryTabs"></div>
         </div>
 
-        <div id="galleryStage" style="margin-top:1.75rem;background:var(--obsidian-card);border:1px solid #282F3C;border-radius:14px;padding:1.25rem;"></div>
-        <div class="thumb-strip" id="galleryStrip"></div>
+        <div class="grid-8-4">
+          <div id="galleryStage" style="overflow:hidden;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#171B22;padding:0.75rem;"></div>
+          <div id="galleryStrip" style="display:grid;gap:0.75rem;"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 07. Q&A + Smart Question Matcher (Warm Sandstone + Deep Lapis Form) -->
+    <!-- 07. Q&A (Warm Sandstone + Deep Lapis Ask Form) -->
     <section id="qa" class="sec-sand">
       <div class="container">
-        <div class="sec-header">
+        <div class="sec-header-sand">
           <div>
-            <p class="kicker-bronze">القسم السابع · مستلهم من سلسلة «١٠٠ سؤال وجواب» والحوارات الفكرية</p>
-            <h2 class="sec-title">٠٧. السؤال والجواب والاستفتاءات الذكية</h2>
+            <p style="margin:0;font-size:0.75rem;font-weight:600;color:#8C6239;">القسم السابع · مستلهم من سلسلة «١٠٠ سؤال وجواب» والحوارات الفكرية</p>
+            <h2 class="sec-title" style="color:#1C1917;">٠٧. السؤال والجواب والاستفتاءات التربوية</h2>
           </div>
-          <p style="margin:0;max-width:26rem;font-size:0.88rem;color:var(--ink-muted);">يقترح النظام إجابات فورية أثناء كتابة سؤالك قبل إرساله للأرشيف.</p>
+          <p style="margin:0;max-width:28rem;font-size:0.875rem;line-height:1.65;color:#44403C;">تصفح الإجابات المؤصلة أو ابدأ بكتابة سؤالك ليقترح الأرشيف أقرب المسائل المشابهة فوراً.</p>
         </div>
 
-        <div class="split-7-5">
+        <div class="grid-7-5">
           <div>
-            <div class="tabs-row tabs-sand" id="qaTabs" style="margin-bottom:0.85rem;"></div>
-            <input type="search" id="qaSearch" class="input-field input-sand" style="width:100%;margin-bottom:1.25rem;" placeholder="ابحث داخل الأسئلة والأجوبة..." />
-            <div id="qaList"></div>
+            <div class="tabs-bar tabs-bar-sand" id="qaTabs" style="margin-bottom:0.75rem;"></div>
+            <div class="search-box" style="width:100%;margin-bottom:1.5rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="qaSearch" class="input-sand" placeholder="ابحث داخل الأسئلة والأجوبة..." />
+            </div>
+            <div id="qaList" style="display:grid;gap:0.75rem;"></div>
           </div>
 
-          <div id="qa-form" style="background:var(--lapis-deep);color:var(--ink-cream);border:1px solid #243B53;border-radius:14px;padding:1.5rem;">
-            <h3 class="font-editorial" style="font-size:1.55rem;padding-bottom:0.75rem;border-bottom:1px solid #243B53;">أرسل سؤالاً علمياً أو تربوياً</h3>
-            <form id="questionForm" style="margin-top:1rem;display:flex;flex-direction:column;gap:0.9rem;">
+          <div id="qa-form" style="border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.2);">
+            <div style="display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B974" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>
+              <h3 class="font-editorial" style="font-size:1.5rem;font-weight:700;color:#FFFFFF;">أرسل سؤالاً علمياً أو تربوياً</h3>
+            </div>
+            <form id="questionForm" style="margin-top:1.25rem;display:grid;gap:1rem;">
               <div>
-                <label for="senderName" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;color:#C2CFDC;">الاسم (اختياري)</label>
-                <input id="senderName" type="text" class="input-field input-dark" style="width:100%;" placeholder="مثال: أبو محمد — المحرق" />
+                <label for="senderName" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">الاسم (اختياري)</label>
+                <input id="senderName" type="text" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;color:#FFFFFF;outline:none;" placeholder="مثال: أبو محمد — المحرق" />
               </div>
               <div>
-                <label for="questionCat" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;color:#C2CFDC;">مجال السؤال</label>
-                <select id="questionCat" class="input-field input-dark" style="width:100%;">
+                <label for="questionCat" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">مجال السؤال</label>
+                <select id="questionCat" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;color:#FFFFFF;outline:none;">
                   <option value="الشباب والأسرة">الشباب والأسرة</option>
                   <option value="الأخلاق والآداب">الأخلاق والآداب</option>
                   <option value="العقيدة والفكر">العقيدة والفكر</option>
@@ -938,63 +1319,76 @@
                 </select>
               </div>
               <div>
-                <label for="questionText" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.35rem;color:#C2CFDC;">نص السؤال</label>
-                <textarea id="questionText" rows="4" class="input-field input-dark" style="width:100%;" placeholder="اكتب سؤالك... (مثل: التسقيط، الشباب، الزواج، المنبر)"></textarea>
+                <label for="questionText" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">نص السؤال</label>
+                <textarea id="questionText" rows="4" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;line-height:1.65;color:#FFFFFF;outline:none;" placeholder="اكتب سؤالك هنا وسيقترح الأرشيف إجابات مشابهة فوراً..."></textarea>
               </div>
-              <div id="smartMatchesBox" style="display:none;background:#142B42;border:1px solid #2E4B68;border-radius:10px;padding:0.75rem;"></div>
-              <div id="qaError" style="display:none;color:#F8A58B;font-size:0.8rem;"></div>
-              <button type="submit" class="btn-gold" style="width:100%;padding:0.75rem;">إرسال السؤال للأرشيف</button>
-              <div id="qaSuccess" style="display:none;color:#93E2B8;font-size:0.8rem;font-weight:600;">تم استلام سؤالك وتسجيله بنجاح في قائمة المراجعة.</div>
+              <div id="smartMatchesBox" style="display:none;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#152B40;padding:0.75rem;"></div>
+              <div id="qaError" style="display:none;font-size:0.75rem;font-weight:500;color:#FCD34D;"></div>
+              <button type="submit" class="btn-gold btn-gold-lg" style="width:100%;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+                <span>إرسال السؤال للأرشيف</span>
+              </button>
+              <div id="qaSuccess" style="display:none;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(6,78,59,0.5);padding:0.625rem 0.875rem;font-size:0.75rem;font-weight:500;color:#A7F3D0;">
+                تم استلام سؤالك وتسجيله بنجاح في قائمة المراجعة.
+              </div>
             </form>
-            <div id="userQuestionsBox" style="margin-top:1.25rem;"></div>
+            <div id="userQuestionsBox" style="margin-top:1.5rem;"></div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer style="border-top:1px solid #1D354D;background:#0A1622;color:#C2CFDC;padding:3rem 0 2rem;">
+  <footer style="border-top:1px solid #1D354D;background:#0A1622;color:#C2CFDC;padding:3.5rem 0 2.5rem;">
     <div class="container">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;padding-bottom:2rem;border-bottom:1px solid #1D354D;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;border-bottom:1px solid #1D354D;padding-bottom:2.5rem;">
         <div>
           <p class="font-editorial" style="font-size:1.5rem;font-weight:700;color:#F8F4EC;">سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني</p>
-          <p style="font-size:0.875rem;color:#9BB0C4;max-width:26rem;">أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب الجمعة، المؤلفات المطبوعة، المعرض الأرشيفي، وباب السؤال والجواب.</p>
+          <p style="margin-top:0.75rem;max-width:26rem;font-size:0.875rem;line-height:1.65;color:#9BB0C4;">أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب الجمعة، المؤلفات المطبوعة، المعرض الأرشيفي، وباب السؤال والجواب.</p>
         </div>
         <div>
-          <h4 style="font-size:0.82rem;color:#E6BA73;margin-bottom:0.75rem;">أقسام الموقع</h4>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.875rem;">
-            <a href="#biography">السيرة الذاتية</a>
-            <a href="#audio">الصوتيات</a>
-            <a href="#media">المرئيات</a>
-            <a href="#friday-sermons">خطب الجمعة</a>
-            <a href="#books">المؤلفات</a>
-            <a href="#gallery">معرض الصور</a>
-            <a href="#qa">السؤال والجواب</a>
-          </div>
+          <h3 style="font-size:0.75rem;font-weight:600;color:#E6BA73;font-family:inherit;">أقسام الموقع</h3>
+          <ul style="list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0.625rem;font-size:0.875rem;">
+            <li><a href="#biography">السيرة الذاتية</a></li>
+            <li><a href="#audio">الصوتيات</a></li>
+            <li><a href="#media">المرئيات</a></li>
+            <li><a href="#friday-sermons">خطب الجمعة</a></li>
+            <li><a href="#books">المؤلفات</a></li>
+            <li><a href="#gallery">معرض الصور</a></li>
+            <li><a href="#qa">السؤال والجواب</a></li>
+          </ul>
         </div>
         <div>
-          <h4 style="font-size:0.82rem;color:#E6BA73;margin-bottom:0.75rem;">المصادر المرجعية</h4>
-          <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.875rem;">
-            <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer">أرشيف صوت الشيعة ↗</a>
-            <a href="https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A" target="_blank" rel="noopener noreferrer">مرئيات يوتيوب ↗</a>
-            <a href="https://www.google.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer">فهرس الكتب في قوقل ↗</a>
-          </div>
+          <h3 style="font-size:0.75rem;font-weight:600;color:#E6BA73;font-family:inherit;">المصادر والمنصات المرجعية</h3>
+          <ul style="list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:0.625rem;font-size:0.875rem;">
+            <li><a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer">أرشيف صوت الشيعة ↗</a></li>
+            <li><a href="https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer">مرئيات يوتيوب ↗</a></li>
+            <li><a href="https://www.google.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A" target="_blank" rel="noopener noreferrer">فهرس الكتب في قوقل ↗</a></li>
+          </ul>
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;padding-top:1.25rem;font-size:0.78rem;color:#8CA3BA;">
+      <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem;color:#8CA3BA;">
         <span>الأرشيف العلمي لسماحة العلامة الشيخ عبدالعظيم المهتدي البحراني — المحرق، مملكة البحرين</span>
         <span class="tabular-nums">© ٢٠٢٦ جميع الحقوق محفوظة للتراث العلمي</span>
       </div>
     </div>
   </footer>
 
-  <!-- Floating Mini Player -->
+  <!-- Floating Compact Mini-Player -->
   <div class="mini-player" id="miniPlayer">
-    <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
-      <button type="button" id="miniPlayBtn" class="btn-gold" style="padding:0.35rem 0.7rem;">إيقاف</button>
-      <a href="#audio" id="miniTrackTitle" class="font-editorial" style="font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></a>
+    <div style="height:2px;width:100%;background:rgba(255,255,255,0.15);">
+      <div id="miniProgressBar" style="height:100%;background:#C89B54;width:0%;"></div>
     </div>
-    <button type="button" id="miniDismissBtn" style="border:none;background:none;color:#C2CFDC;cursor:pointer;font-size:1rem;">✕</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.625rem 1rem;">
+      <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;">
+        <button type="button" id="miniPlayBtn" class="btn-gold" style="height:32px;width:32px;padding:0;border-radius:8px;"></button>
+        <div style="min-width:0;">
+          <a href="#audio" id="miniTrackTitle" class="font-editorial" style="display:block;font-size:1rem;font-weight:700;color:#F8F4EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></a>
+          <span id="miniTrackCat" style="display:block;font-size:11px;color:#B7C6D5;"></span>
+        </div>
+      </div>
+      <button type="button" id="miniDismissBtn" aria-label="إخفاء المشغل" style="border:none;background:transparent;color:#B7C6D5;cursor:pointer;padding:0.35rem;">✕</button>
+    </div>
   </div>
 
   <!-- Shared Modal -->
@@ -1003,38 +1397,66 @@
   </div>
 
   <script>
+    const ICONS = {
+      landmark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>',
+      headphones: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>',
+      video: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+      mic: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 8-9.04 9.06a2.82 2.82 0 1 0 3.98 3.98L16 12"/><circle cx="17" cy="7" r="5"/></svg>',
+      book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
+      image: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+      help: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+      pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+      pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>',
+      ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+      bookmark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+      bookmarkFilled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>'
+    };
+
     const QUOTES = [
       { text: '«الانتماء الصادق لمدرسة أهل البيت عليهم السلام تكليف أخلاقي وعلمي يُترجم بالصدق والأمانة وحسن التعايش وصيانة كرامة الإنسان.»', src: 'من كتاب: إن كنت شيعياً فهذه رسالتك' },
       { text: '«الاختلاف في الرأي أو الاجتهاد لا يبرر القطيعة أو التسقيط؛ فمدرسة القرآن علّمتنا أن نجادل بالتي هي أحسن وأن نجمع الكلمة على التقوى.»', src: 'من كتاب: الاختلاف وثقافة التعايش' },
-      { text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»', src: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' }
+      { text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»', src: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
+      { text: '«إذا أحيينا ذكرى الإمام الحسين عليه السلام، فليكن أثرها أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة.»', src: 'من كتاب: الحسين مدرسة الأجيال' }
     ];
 
     const HERO_SHOWCASES = [
-      { label: 'البورتريه', title: 'سماحة العلامة الشيخ عبدالعظيم المهتدي', sub: 'المكتبة العلمية بالمحرق', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg' },
-      { label: 'المكتبة', title: 'خزانة المصادر والبحوث العلمية', sub: 'أكثر من ١٠٠ مصنف ومطبوع', img: './src/assets/images/hero_scholar_library_1796559518756.jpg' },
-      { label: 'المحرق', title: 'مساجد المحرق ومنابر الخطابة', sub: 'مسيرة تبليغية منذ السبعينيات', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg' }
+      { label: 'البورتريه الأرشيفي', caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg', isPortrait: true },
+      { label: 'المكتبة العلمية', caption: 'مكتبة غريب الطف ومصادر التفسير والتراجم', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', isPortrait: false },
+      { label: 'مساجد المحرق', caption: 'العمارة البحرينية التراثية ومنطلق الخطابة وإمامة الجماعة', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', isPortrait: false }
     ];
 
     const PORTALS = [
-      { num: '٠١', label: 'السيرة الذاتية', sub: '٥ محطات تاريخية', href: '#biography' },
-      { num: '٠٢', label: 'الصوتيات', sub: 'صوت الشيعة', href: '#audio' },
-      { num: '٠٣', label: 'المرئيات', sub: 'حلقات يوتيوب', href: '#media' },
-      { num: '٠٤', label: 'خطب الجمعة', sub: 'منبر المحرق', href: '#friday-sermons' },
-      { num: '٠٥', label: 'المؤلفات', sub: '١٦ كتاباً مفهرساً', href: '#books' },
-      { num: '٠٦', label: 'المعرض', sub: 'لوحات أرشيفية', href: '#gallery' },
-      { num: '٠٧', label: 'سؤال وجواب', sub: 'المساعد الذكي', href: '#qa' }
+      { href: '#biography', title: 'السيرة الذاتية', sub: '١٩٦٠م — الحاضر', icon: 'landmark' },
+      { href: '#audio', title: 'صوت الشيعة', sub: 'المكتبة الصوتية', icon: 'headphones' },
+      { href: '#media', title: 'المرئيات', sub: 'سلاسل يوتيوب', icon: 'video' },
+      { href: '#friday-sermons', title: 'خطب الجمعة', sub: 'منبر المحرق', icon: 'mic' },
+      { href: '#books', title: 'المؤلفات', sub: '+١٠٠ مصنّف', icon: 'book' },
+      { href: '#gallery', title: 'معرض الصور', sub: 'لوحات وثائقية', icon: 'image' },
+      { href: '#qa', title: 'سؤال وجواب', sub: 'استفتاءات وحوارات', icon: 'help' }
+    ];
+
+    const COMPASS = [
+      { id: 'biography', num: '٠١', label: 'السيرة' },
+      { id: 'audio', num: '٠٢', label: 'الصوتيات' },
+      { id: 'media', num: '٠٣', label: 'المرئيات' },
+      { id: 'friday-sermons', num: '٠٤', label: 'الجمعة' },
+      { id: 'books', num: '٠٥', label: 'المؤلفات' },
+      { id: 'gallery', num: '٠٦', label: 'المعرض' },
+      { id: 'qa', num: '٠٧', label: 'س وج' }
     ];
 
     const JOURNEY = [
-      { city: 'المحرق', year: '١٩٦٠م', stage: 'early', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg' },
-      { city: 'النجف الأشرف', year: '١٩٧٤م', stage: 'early', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg' },
-      { city: 'قم ومشهد', year: '١٩٨٠م', stage: 'exile', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg' },
-      { city: 'الدنمارك والمهجر', year: '١٩٩٠م', stage: 'exile', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg' },
-      { city: 'العودة وعراد', year: '٢٠٠١م', stage: 'return', img: './src/assets/images/hero_scholar_library_1796559518756.jpg' }
+      { city: 'المحرق', year: '١٩٦٠م', stage: 'early', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', cap: 'مدينة المحرق — مسقط رأس سماحته ومنطلق خطبه الأولى في مسجد الرضا' },
+      { city: 'النجف الأشرف', year: '١٩٧٤م', stage: 'early', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', cap: 'حوزة النجف الأشرف — الهجرة المبكرة لطلب العلوم الدينية' },
+      { city: 'قم ومشهد', year: '١٩٨٠م', stage: 'exile', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', cap: 'حوزتا قم المقدسة ومشهد — دروس البحث الخارج والعقائد والمعارف' },
+      { city: 'المهجر والتبليغ', year: '١٩٩٠م', stage: 'exile', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg', cap: 'الدنمارك والهند وكينيا وسوريا — رحلات التبليغ وتأليف كتب المغتربين' },
+      { city: 'عراد والعودة', year: '٢٠٠١م', stage: 'return', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', cap: 'العودة إلى البحرين وتأسيس حوزة خاتم الأنبياء ومكتبة غريب الطف' }
     ];
 
-    const BIO_STAGES = {
-      early: {
+    const BIO_STAGES = [
+      {
+        id: 'early',
         period: '١٩٦٠م — ١٩٧٩م',
         location: 'المحرق، البحرين · النجف الأشرف، العراق',
         title: 'المولد في المحرق والهجرة إلى النجف الأشرف',
@@ -1042,27 +1464,29 @@
         highlights: [
           'المولد في مدينة المحرق بالبحرين (٢١ شوال ١٣٧٩هـ / ١٨ أبريل ١٩٦٠م).',
           'الهجرة المبكرة إلى حوزة النجف الأشرف عام ١٩٧٤م لدراسة العلوم الشرعية.',
-          'إصدار أول كتاب مطبوع له بعنوان «حقائق للتأمل» عام ١٩٧٨م.',
+          'إصدار أول كتاب مطبوع له بعنوان «حقائق للتأمل» عام ١٩٧٨م وهو في سن الثامنة عشرة.',
           'إمامة الجماعة وإلقاء خطب الجمعة والدروس بين الصلاتين في مساجد المحرق.'
         ]
       },
-      exile: {
+      {
+        id: 'exile',
         period: '١٩٨٠م — ٢٠٠١م',
         location: 'قم المقدسة · مشهد · الدنمارك · الهند وكينيا وسوريا',
         title: 'سنوات المنفى والدراسات العليا والتبليغ العالمي',
         summary: 'إثر مواقفه الدينية والوطنية، نُفي سماحته عن وطنه عام ١٩٨٠م، فواصل مسيرته العلمية في حوزات إيران؛ حيث حضر البحث الخارج في قم المقدسة، ودرس العقائد في مشهد الرضا، وانطلق في رحلات تبليغية إلى الهند وكينيا وسوريا والدنمارك.',
         highlights: [
           'حضور دروس البحث الخارج عند المرجع السيد محمد الشيرازي (١٩٨١–١٩٨٢م).',
-          'دراسة العقائد والمعارف الإسلامية عند آية الله المرواريد في مشهد (١٩٩٢–١٩٩٥م).',
-          'نشاط تبليغي دولي في الهند وكينيا وسوريا والدول الإسكندنافية.',
+          'دراسة العقائد والمعارف الإسلامية عند آية الله المرواريد في مشهد المقدسة (١٩٩٢–١٩٩٥م).',
+          'نشاط تبليغي دولي في القارة الهندية وشرق أفريقيا (كينيا) وبلاد الشام والدول الإسكندنافية.',
           'تأليف سلسلة من الكتب التوجيهية للمغتربين أبرزها «أحكامك في البلاد الأجنبية».'
         ]
       },
-      return: {
+      {
+        id: 'return',
         period: '٢٠٠١م — الحاضر',
         location: 'المحرق · عراد · مملكة البحرين',
         title: 'العودة إلى البحرين وتأسيس المؤسسات العلمية',
-        summary: 'مع الانفراجة السياسية في البحرين عام ٢٠٠١م، عاد سماحته إلى مسقط رأسه بعد واحد وعشرين عاماً في الغربة، وأسس الصروح العلمية والقرآنية والثقافية مع مواصلة التأليف الغزير الذي تجاوز المائة مصنّف.',
+        summary: 'مع الانفراجة السياسية في البحرين عام ٢٠٠١م، عاد سماحته إلى مسقط رأسه بعد واحد وعشرين عاماً في الغربة، وكرّس جهوده لتأسيس الصروح العلمية والقرآنية والثقافية مع مواصلة التأليف الغزير الذي تجاوز المائة مصنّف.',
         highlights: [
           'تأسيس حوزة خاتم الأنبياء (ص) العلمية في منطقة عراد بالمحرق.',
           'تأسيس جمعية أهل البيت (ع) ومكتبة غريب الطف العلمية.',
@@ -1070,93 +1494,89 @@
           'تجاوز نتاجه العلمي المطبوع مائة كتاب ورسالة في التفسير والتاريخ والأخلاق.'
         ]
       }
-    };
+    ];
 
     const MENTORS = [
-      { name: 'آية الله العظمى السيد عبد الأعلى السبزواري', hawza: 'النجف الأشرف', subjects: 'الحديث والأخلاق والتفسير' },
-      { name: 'آية الله السيد مرتضى الأصفهاني', hawza: 'النجف الأشرف', subjects: 'الفقه وأصول الفقه' },
-      { name: 'آية الله السيد أحمد المددي', hawza: 'النجف الأشرف', subjects: 'الدراسات الحوزوية والرجال' },
-      { name: 'آية الله السيد محمد كلانتر', hawza: 'النجف الأشرف', subjects: 'التاريخ الإسلامي والسطوح' },
-      { name: 'المرجع الديني السيد محمد الشيرازي', hawza: 'قم المقدسة', subjects: 'البحث الخارج والفكر الإسلامي' },
-      { name: 'آية الله المرواريد', hawza: 'مشهد المقدسة', subjects: 'العقائد والمعارف الإسلامية' }
+      { name: 'آية الله العظمى السيد عبد الأعلى السبزواري', hawza: 'حوزة النجف الأشرف', subjects: 'علم الحديث والأخلاق والتفسير', period: '١٩٧٤م — ١٩٧٩م' },
+      { name: 'آية الله السيد مرتضى الأصفهاني', hawza: 'حوزة النجف الأشرف', subjects: 'الفقه وأصول الفقه', period: 'حوزة النجف الأشرف' },
+      { name: 'آية الله السيد أحمد المددي', hawza: 'حوزة النجف الأشرف', subjects: 'الدراسات الحوزوية والرجال', period: 'حوزة النجف الأشرف' },
+      { name: 'آية الله السيد محمد كلانتر', hawza: 'حوزة النجف الأشرف', subjects: 'التاريخ الإسلامي والسطوح', period: 'حوزة النجف الأشرف' },
+      { name: 'المرجع الديني السيد محمد الشيرازي', hawza: 'حوزة قم المقدسة', subjects: 'دروس البحث الخارج والفكر الإسلامي', period: '١٩٨١م — ١٩٨٢م' },
+      { name: 'آية الله المرواريد', hawza: 'حوزة مشهد المقدسة', subjects: 'العقائد والمعارف الإسلامية', period: '١٩٩٢م — ١٩٩٥م' }
     ];
 
     const INSTITUTIONS = [
-      { name: 'حوزة خاتم الأنبياء (ص)', loc: 'عراد — المحرق', role: 'معهد لتدريس العلوم الدينية وإعداد الخطباء والمبلغين.' },
-      { name: 'جمعية أهل البيت (ع)', loc: 'مملكة البحرين', role: 'مؤسسة ثقافية واجتماعية لنشر الوعي الرسالي.' },
-      { name: 'مركز العترة لتحفيظ القرآن الكريم', loc: 'المحرق', role: 'تخريج حفظة كتاب الله وتدريس علوم التجويد.' },
-      { name: 'مكتبة غريب الطف', loc: 'البحرين', role: 'مكتبة مرجعية تضم آلاف المصادر التراثية والمنبرية.' }
+      { name: 'حوزة خاتم الأنبياء (ص)', loc: 'عراد — المحرق', role: 'معهد لتدريس العلوم الدينية والفقهية وإعداد الخطباء والمبلغين.' },
+      { name: 'جمعية أهل البيت (ع)', loc: 'مملكة البحرين', role: 'مؤسسة ثقافية واجتماعية لإحياء المناسبات الدينية ونشر الوعي الرسالي.' },
+      { name: 'مركز العترة لتحفيظ القرآن الكريم', loc: 'المحرق — البحرين', role: 'تخريج حفظة كتاب الله وتدريس علوم التجويد والتفسير للناشئة.' },
+      { name: 'مكتبة غريب الطف', loc: 'البحرين', role: 'مكتبة مرجعية تضم آلاف المصادر الإسلامية والتراثية والمنبرية.' }
     ];
 
     const AUDIO = [
-      { id: 'sv-1', title: 'فن العلاقات العامة في ضوء الأخلاق الإسلامية', cat: 'الأخلاق والسلوك', durSec: 2540, dur: '٤٢:٢٠', sum: 'محاضرة تأسيسية تستعرض القواعد القرآنية والنبوية في كسب القلوب وإدارة الخلاف بالحكمة والرفق.', pts: ['أثر الكلمة الطيبة وحسن الإصغاء', 'الفرق بين المجاملة والمداهنة', 'ضوابط النصيحة الأخوية'] },
-      { id: 'sv-2', title: 'الرحمة الإلهية وسعتها في حياة المؤمن', cat: 'التفسير والقرآن', durSec: 2180, dur: '٣٦:٢٠', sum: 'تأملات قرآنية في مظاهر الرحمة الإلهية الواسعة، وموازنة الخوف والرجاء.', pts: ['دلالة تصدير السور بالبسملة', 'استجلاب الرحمة في الأسرة', 'معالجة القنوط من روح الله'] },
-      { id: 'sv-3', title: 'ميثاق الخطاب الحسيني بين الأصالة والتجديد', cat: 'المجالس الحسينية', durSec: 3120, dur: '٥٢:٠٠', sum: 'قراءة معمقة في مسؤولية الخطيب الحسيني وتوثيق المادة التاريخية.', pts: ['التحري العلمي في الرواية', 'ربط كربلاء بواقع الشباب', 'توازن العاطفة والفكر'] },
-      { id: 'sv-4', title: 'الأخوة الإيمانية وخطر التسقيط الداخلي', cat: 'الأخلاق والسلوك', durSec: 2790, dur: '٤٦:٣٠', sum: 'تحليل لظاهرة الغيبة والتسقيط وبيان الحرمة الشرعية وآثارها المجتمعية.', pts: ['صيانة عرض المؤمن في النصوص', 'النقد البناء مقابل التشهير', 'أدب الاختلاف مع العلماء'] },
-      { id: 'sv-5', title: 'سعادة الحياة الزوجية وبناء البيت المطمئن', cat: 'الأسرة والشباب', durSec: 2415, dur: '٤٠:١٥', sum: 'إرشادات عملية للزوجين والشباب حول المودة والرحمة وتربية الأبناء.', pts: ['مبدأ التغافل لاستدامة المودة', 'القدوة السلوكية للوالدين', 'الحوار الهادئ في الأزمات'] },
-      { id: 'sv-6', title: 'شخصية الإمام الحسين (ع) مدرسة للأجيال', cat: 'المجالس الحسينية', durSec: 2950, dur: '٤٩:١٠', sum: 'استخلاص الدروس التربوية والقيادية من نهضة الإمام الحسين عليه السلام.', pts: ['ثنائية العقل والعاطفة', 'أدب أصحاب الحسين (ع)', 'الأمر بالمعروف بالرفق'] }
+      { id: 'sv-1', title: 'فن العلاقات العامة في ضوء الأخلاق الإسلامية', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · قسم المحاضرات المتفرقة', durSec: 2540, dur: '٤٢:٢٠', sum: 'محاضرة تأسيسية تستعرض القواعد القرآنية والنبوية في كسب القلوب، وإدارة الخلاف الإنساني بالحكمة والرفق، وبناء الثقة المجتمعية.', pts: ['أثر الكلمة الطيبة وحسن الإصغاء في تأليف القلوب.', 'الفرق بين المجاملة المحمودة والمداهنة المذمومة.', 'ضوابط النصيحة الأخوية في السر والعلن.'] },
+      { id: 'sv-2', title: 'الرحمة الإلهية وسعتها في حياة المؤمن', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · الدروس القرآنية', durSec: 2180, dur: '٣٦:٢٠', sum: 'تأملات قرآنية في مظاهر الرحمة الإلهية الواسعة، وكيف يوازن الإنسان بين الخوف والرجاء في مسيرة التوبة والعمل الصالح.', pts: ['دلالة تصدير السور بالبسملة: الرحمن الرحيم.', 'أسباب استجلاب الرحمة في الأسرة والمجتمع.', 'مخاطر القنوط من روح الله وكيفية معالجتها.'] },
+      { id: 'sv-3', title: 'ميثاق الخطاب الحسيني بين الأصالة والتجديد', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · المنبر الحسيني', durSec: 3120, dur: '٥٢:٠٠', sum: 'قراءة معمّقة في مسؤولية الخطيب الحسيني، وضرورة توثيق المادة التاريخية، وتوجيه العاطفة الصادقة نحو الإصلاح الأخلاقي.', pts: ['التحري العلمي في نقل الحوادث التاريخية.', 'ربط قضايا كربلاء بواقع الشباب وتحديات العصر.', 'توازن البعد العاطفي والفكري على أعواد المنبر.'] },
+      { id: 'sv-4', title: 'الأخوة الإيمانية وخطر التسقيط الداخلي', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · التوجيه الاجتماعي', durSec: 2790, dur: '٤٦:٣٠', sum: 'تحليل لظاهرة الغيبة والتسقيط والتنابز بالألقاب في المجتمعات المتدينة، وبيان الحرمة الشرعية والآثار المترتبة عليها.', pts: ['الأدلة الروائية الصارمة في صيانة عرض المؤمن.', 'كيف نحول النقد إلى بناء لا إلى هدم وتشهير.', 'أدب الاختلاف مع العلماء والمؤمنين.'] },
+      { id: 'sv-5', title: 'سعادة الحياة الزوجية وبناء البيت المطمئن', cat: 'الأسرة والشباب', plat: 'صوت الشيعة · شؤون الأسرة', durSec: 2415, dur: '٤٠:١٥', sum: 'إرشادات عملية للزوجين والشباب المقبلين على الزواج حول المودة والرحمة، وإدارة الأزمات الأسرية، وتربية الأبناء.', pts: ['مبدأ التغافل عن الهفوات الصغيرة لاستدامة المودة.', 'القدوة السلوكية للوالدين في تنشئة الأبناء.', 'دور الحوار الهادئ في تجنب النزاعات الأسرية.'] },
+      { id: 'sv-6', title: 'شخصية الإمام الحسين (ع) مدرسة للأجيال', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · مجالس عاشوراء', durSec: 2950, dur: '٤٩:١٠', sum: 'استخلاص الدروس التربوية والقيادية من نهضة الإمام الحسين عليه السلام، وتحويل الشعائر إلى مشروع نهضة وبناء للضمير.', pts: ['ثنائية العقل والعاطفة في النهضة الحسينية.', 'أدب أصحاب الإمام الحسين (ع) وإخلاصهم.', 'الأمر بالمعروف بالرفق والبصيرة.'] }
     ];
 
     const VIDEOS = [
-      { id: 'v1', title: 'شرح خطبة المتقين لأمير المؤمنين (ع) — السكينة والوقار', series: 'شرح خطبة المتقين', dur: '٣٨:١٤', ep: 'المحاضرة ١', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', desc: 'سلسلة دروس أسبوعية يشرح فيها سماحته خطبة همام المعروفة بخطبة المتقين في نهج البلاغة.', chapters: [{ t: '٠٠:٠٠', l: 'مقدمة في سؤال همام بن شريح' }, { t: '٠٨:٤٥', l: 'قوة المؤمن في دينه ويقينه' }, { t: '٢٢:١٠', l: 'الحزم في الحق واللين في المعاشرة' }], url: 'https://www.youtube.com/results?search_query=%D8%B4%D8%B1%D8%AD+%D8%AE%D8%B7%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D9%82%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'v2', title: 'برنامج دقيقة من وقتك — قيمة العمر واستثمار الفرص', series: 'دقيقة من وقتك', dur: '٠٤:٣٢', ep: 'الحلقة ١٤', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', desc: 'خواطر مركزة موجهة للشباب حول حسن إدارة الوقت وخطورة الغفلة.', chapters: [{ t: '٠٠:٠٠', l: 'الوقت رأس مال الإنسان الحقيقي' }, { t: '٠٢:٠٠', l: 'أثر الدقائق المهدرة' }, { t: '٠٣:٣٠', l: 'وصية لجدولة اليوم' }], url: 'https://www.youtube.com/results?search_query=%D8%AF%D9%82%D9%8A%D9%82%D8%A9+%D9%85%D9%86+%D9%88%D9%82%D8%AA%D9%83+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'v3', title: 'المجالس الحسينية في المحرق — أخلاق التعددية والتعايش', series: 'المجالس الحسينية', dur: '٤٩:٠٥', ep: 'مجلس المحرق', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', desc: 'محاضرة فكرية واجتماعية تتناول قواعد التعايش السلمي وصيانة السلم الأهلي.', chapters: [{ t: '٠٠:٠٠', l: 'تلاوة الآية والتمهيد الفكري' }, { t: '١٥:٢٠', l: 'الاختلاف سنة كونية' }, { t: '٣٤:٥٠', l: 'الدروس الأخلاقية من كربلاء' }], url: 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A' },
-      { id: 'v4', title: 'تيسير المفاهيم القرآنية — وصايا لقمان الحكيم', series: 'التدبر القرآني', dur: '٣٥:٤٠', ep: 'سورة لقمان', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg', desc: 'عرض تفسيري ميسر لوصايا لقمان التربوية في القرآن الكريم.', chapters: [{ t: '٠٠:٠٠', l: 'منهج تيسير المفاهيم' }, { t: '١١:٣٠', l: 'الرفق في نداء يا بني' }, { t: '٢٦:١٥', l: 'تطبيقات للأسرة المعاصرة' }], url: 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D9%82%D8%B1%D8%A2%D9%86' }
+      { id: 'v1', title: 'شرح خطبة المتقين لأمير المؤمنين (ع) — صفات المؤمن في السكينة والوقار', series: 'شرح خطبة المتقين', ch: 'يوتيوب · الدروس المعرفية والأخلاقية', dur: '٣٨:١٤', ep: 'المحاضرة ١ من السلسلة', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', desc: 'سلسلة دروس أسبوعية مسجلة يشرح فيها سماحة الشيخ خطبة همام المعروفة بخطبة المتقين في نهج البلاغة.', chapters: [{ t: '٠٠:٠٠', l: 'مقدمة في سؤال همام بن شريح' }, { t: '٠٨:٤٥', l: 'فمن علامة أحدهم أنك ترى له قوة في دين' }, { t: '٢٢:١٠', l: 'التوازن بين الحزم في الحق واللين في المعاشرة' }], url: 'https://www.youtube.com/results?search_query=%D8%B4%D8%B1%D8%AD+%D8%AE%D8%B7%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D9%82%D9%8A%D9%86+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'v2', title: 'برنامج دقيقة من وقتك — قيمة العمر واستثمار الفرص الإيمانية', series: 'دقيقة من وقتك', ch: 'يوتيوب · مقاطع توجيهية قصيرة', dur: '٠٤:٣٢', ep: 'الحلقة ١٤', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', desc: 'خواطر مركزة موجهة للشباب والعاملين حول حسن إدارة الوقت وخطورة الغفلة عن النعم المتاحة.', chapters: [{ t: '٠٠:٠٠', l: 'الوقت رأس مال الإنسان الحقيقي' }, { t: '٠٢:٠٠', l: 'أثر الدقائق المهدرة في صناعة المستقبل' }, { t: '٠٣:٣٠', l: 'وصية عملية لجدولة اليوم' }], url: 'https://www.youtube.com/results?search_query=%D8%AF%D9%82%D9%8A%D9%82%D8%A9+%D9%85%D9%86+%D9%88%D9%82%D8%AA%D9%83+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'v3', title: 'المجالس الحسينية في المحرق — أخلاق التعددية ووعي التعامل مع الاختلاف', series: 'المجالس الحسينية', ch: 'حسينية أهل البيت بالمحرق', dur: '٤٩:٠٥', ep: 'مجلس المحرق الأسبوعي', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', desc: 'محاضرة فكرية واجتماعية تتناول قواعد التعايش السلمي وأدب الحوار الداخلي وصيانة السلم الأهلي.', chapters: [{ t: '٠٠:٠٠', l: 'تلاوة الآية المباركة والتمهيد الفكري' }, { t: '١٥:٢٠', l: 'الاختلاف سنة كونية لا مبرر للعداوة' }, { t: '٣٤:٥٠', l: 'النعي والمصيبة والدروس الأخلاقية' }], url: 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A' },
+      { id: 'v4', title: 'تيسير المفاهيم القرآنية — وصايا لقمان الحكيم في بناء شخصية الولد', series: 'التدبر القرآني', ch: 'يوتيوب · التفسير الموضوعي', dur: '٣٥:٤٠', ep: 'تفسير سورة لقمان', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg', desc: 'عرض تفسيري ميسّر للآيات الكريمة من سورة لقمان مع التركيز على تدرج الخطاب التربوي.', chapters: [{ t: '٠٠:٠٠', l: 'مدخل إلى منهج تيسير المفاهيم' }, { t: '١١:٣٠', l: 'الرفق والأبوة الحانية في نداء يا بني' }, { t: '٢٦:١٥', l: 'تطبيقات تربوية للأسر المعاصرة' }], url: 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D9%82%D8%B1%D8%A2%D9%86' },
+      { id: 'v5', title: 'تراجم وذكريات من كتاب «علماء البحرين دروس وعبر»', series: 'المجالس الحسينية', ch: 'يوتيوب · الندوات التاريخية', dur: '٤٤:١٨', ep: 'ندوة التراث البحراني', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', desc: 'استعراض لصفحات مشرقة من تاريخ علماء البحرين الأعلام ومواقفهم في الزهد والورع وتأسيس الحوزات.', chapters: [{ t: '٠٠:٠٠', l: 'مكانة البحرين التاريخية في العلوم الإسلامية' }, { t: '١٧:٠٠', l: 'قصص من ورع وتواضع العلماء البحرانيين' }, { t: '٣٣:١٠', l: 'مسؤولية الجيل الجديد تجاه هذا التراث' }], url: 'https://www.youtube.com/results?search_query=%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'v6', title: 'شرح خطبة المتقين — حسن الجوار وصيانة اللسان في زمن الفتن', series: 'شرح خطبة المتقين', ch: 'يوتيوب · الدروس المعرفية والأخلاقية', dur: '٤١:٥٠', ep: 'المحاضرة ٤ من السلسلة', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', desc: 'وقفة تحليلية عند قول الإمام علي (ع): «منطقهم الصواب وملبسهم الاقتصاد» وآداب الكلمة المعاصرة.', chapters: [{ t: '٠٠:٠٠', l: 'شروط الكلمة الصادقة قبل النطق أو النشر' }, { t: '١٩:٠٠', l: 'الوقار في المشي والتواضع في المعاملة' }, { t: '٣٢:٤٠', l: 'ثمرة الورع في استقرار المجتمع' }], url: 'https://www.youtube.com/results?search_query=%D8%B4%D8%B1%D8%AD+%D8%AE%D8%B7%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D9%82%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' }
     ];
 
     const SERMONS = [
-      { id: 'fs1', num: 'الخطبة ١٤٢', topic: 'الأخلاق العامة', title: 'صيانة المجتمع من آفة التسقيط وبناء ثقافة التآلف', mosque: 'مسجد الرضا — المحرق', date: '١٨ ربيع الأول', s1: 'الوصية بتقوى الله في اللسان والقلم، وبيان أن حرمة عرض المؤمن أشد عند الله من حرمة الكعبة المشرفة.', s2: 'معالجة ظاهرة الإشاعات والتشويه المعنوي، والدعوة إلى التثبت الشرعي والستر والإصلاح.', excerpts: ['أوصيكم عباد الله ونفسي بتقوى الله، فإن التقوى حصن منيع يحفظ للإنسان دينه ومروءته. إن من أخطر الأمراض التي تفتك بالبنية الإيمانية للمجتمع مرض «التسقيط» وتصيد العثرات.', 'لقد حذر القرآن الكريم من الظن السيئ والتجسس والغيبة بأقسى العبارات، لأن المؤمن إذا سُقطت كرامته فقد المجتمع ثقته وتماسكه.'] },
-      { id: 'fs2', num: 'الخطبة ١٣٨', topic: 'الوحدة والتعايش', title: 'وعي التعامل مع الاختلاف وترسيخ السلم الأهلي', mosque: 'جامع المحرق الكبير', date: '١٢ جمادى الأولى', s1: 'الوقوف عند الآية: ﴿وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا﴾ وبيان أن التنوع البشري آية للتعارف.', s2: 'تعزيز المشتركات الوطنية والإسلامية في البحرين وإطفاء الفتن وتغليب المصلحة العامة.', excerpts: ['إن الاختلاف في الرأي أو الاجتهاد لا يعني بأي حال القطيعة أو التخوين؛ فمدرسة أهل البيت عليهم السلام علّمتنا أن نجادل بالتي هي أحسن.', 'بلدنا البحرين عُرف عبر تاريخه بالتآخي والتراحم، والحفاظ على هذا النسيج المتين مسؤولية شرعية ووطنية.'] },
-      { id: 'fs3', num: 'الخطبة ١٣١', topic: 'الأسرة والمجتمع', title: 'رعاية الشباب وحفظ الأسرة في مواجهة التحديات', mosque: 'مسجد الرضا — المحرق', date: '٥ شعبان', s1: 'استلهام وصايا النبي الأكرم (ص) في الرفق بالشباب واحتوائهم وحمايتهم من الفراغ الفكري.', s2: 'دعوة أولياء الأمور إلى الحوار العائلي وتيسير الزواج ودعم المراكز القرآنية.', excerpts: ['إن شاب اليوم لا يحتاج إلى كثرة اللوم بقدر ما يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته المشروعة.', 'إشراك الجيل الصاعد في المشاريع الخيرية وحلقات القرآن الكريم يبدد الوساوس ويبني الشخصية المتزنة.'] },
-      { id: 'fs4', num: 'الخطبة ١٢٥', topic: 'المناسبات الإسلامية', title: 'معالم الإصلاح في النهضة الحسينية ومسؤولية الأجيال', mosque: 'المحرق — مملكة البحرين', date: '٢ محرم الحرام', s1: 'شرح الغاية الكبرى التي أعلنها الإمام الحسين (ع): «إنما خرجت لطلب الإصلاح في أمة جدي».', s2: 'توجيهات للمآتم والمواكب لإبراز الصورة المشرقة لثورة كربلاء في التضحية والوفاء والصلاة.', excerpts: ['لم تكن كربلاء حدثاً عابراً يُستذكر بالدمعة وحدها، بل هي مدرسة متكاملة في الصدق والشجاعة والمواساة والوفاء بالعهود.', 'كلما أحيا المؤمنون ذكرى الحسين عليه السلام، ينبغي أن ينعكس ذلك أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة.'] }
+      { id: 'fs1', num: 'الخطبة ١٤٢', topic: 'الأخلاق العامة', title: 'صيانة المجتمع من آفة التسقيط وبناء ثقافة التآلف', mosque: 'مسجد الرضا — المحرق', date: '١٨ ربيع الأول', s1: 'الوصية بتقوى الله في اللسان والقلم، وبيان أن حرمة دم المؤمن وعرضه أشد عند الله من حرمة الكعبة المشرفة.', s2: 'معالجة ظاهرة الإشاعات والتشويه المعنوي في المجتمع، والدعوة إلى التثبت الشرعي والستر والإصلاح بين المتخاصمين.', excerpts: ['أوصيكم عباد الله ونفسي بتقوى الله، فإن التقوى حصن منيع يحفظ للإنسان دينه ومروءته. إن من أخطر الأمراض التي تفتك بالبنية الإيمانية للمجتمع مرض «التسقيط» وتصيد العثرات.', 'لقد حذر القرآن الكريم من الظن السيئ والتجسس والغيبة بأقسى العبارات، وشبّه ذلك بأكل لحم الأخ ميتاً؛ لأن المؤمن إذا سُقطت كرامته فقد المجتمع ثقته وتماسكه.', 'إن الواجب الرسالي يحتم علينا أن نستبدل لغة التشهير بلغة النصيحة الهادئة والعتاب الأخوي الذي يُبقي الود ويُصلح الخلل.'] },
+      { id: 'fs2', num: 'الخطبة ١٣٨', topic: 'الوحدة والتعايش', title: 'وعي التعامل مع الاختلاف وترسيخ السلم الأهلي', mosque: 'جامع المحرق الكبير / المساجد العامة', date: '١٢ جمادى الأولى', s1: 'الوقوف عند الآية الكريمة: ﴿وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا﴾، وبيان أن التنوع البشري آية للتعارف لا التصادم.', s2: 'تعزيز المشتركات الوطنية والإسلامية في البحرين، ودور العلماء والوجهاء في إطفاء الفتن وتغليب المصلحة العامة.', excerpts: ['إن الاختلاف في الرأي أو الاجتهاد لا يعني بأي حال من الأحوال القطيعة أو التخوين؛ فمدرسة أهل البيت عليهم السلام علّمتنا أن نجادل بالتي هي أحسن، وأن نجمع الكلمة على التقوى.', 'بلدنا البحرين عُرف عبر تاريخه بالتآخي والتراحم بين أبنائه، والحفاظ على هذا النسيج المتين مسؤولية شرعية ووطنية تقع على عاتق كل خطيب ومثقف ورب أسرة.'] },
+      { id: 'fs3', num: 'الخطبة ١٣١', topic: 'الأسرة والمجتمع', title: 'رعاية الشباب وحفظ الأسرة في مواجهة التحديات المعاصرة', mosque: 'مسجد الرضا — المحرق', date: '٥ شعبان', s1: 'استلهام وصايا النبي الأكرم (ص) في الرفق بالشباب واحتوائهم، وعدم تركهم فريسة للفراغ الفكري.', s2: 'دعوة أولياء الأمور إلى تخصيص وقت يومي للحوار العائلي، وتيسير أمور الزواج، ودعم المراكز القرآنية في الأحياء.', excerpts: ['إن شاب اليوم لا يحتاج إلى كثرة اللوم بقدر ما يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته المشروعة.', 'من أنجح الوسائل لتحصين الجيل الصاعد إشراكه في المشاريع الخيرية وحلقات القرآن الكريم وخدمة المجتمع، فإن العمل النافع يبدد الوساوس ويبني الشخصية المتزنة.'] },
+      { id: 'fs4', num: 'الخطبة ١٢٥', topic: 'المناسبات الإسلامية', title: 'معالم الإصلاح في النهضة الحسينية ومسؤولية الأجيال', mosque: 'المحرق — مملكة البحرين', date: '٢ محرم الحرام', s1: 'شرح الغاية الكبرى التي أعلنها الإمام الحسين (ع): «إنما خرجت لطلب الإصلاح في أمة جدي».', s2: 'توجيهات للمآتم والمواكب لإبراز الصورة المشرقة لثورة كربلاء في التضحية والوفاء والصلاة والرحمة بالضعفاء.', excerpts: ['لم تكن كربلاء حدثاً عابراً في التاريخ يُستذكر بالدمعة وحدها، بل هي مدرسة متكاملة في الصدق والشجاعة والمواساة والوفاء بالعهود.', 'كلما أحيا المؤمنون ذكرى الحسين عليه السلام، ينبغي أن ينعكس ذلك أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة، واهتماماً بأمور المسلمين.'] }
     ];
 
-    const BOOK_PALETTES = [
-      'linear-gradient(155deg, #16324F 0%, #0D1F33 100%)',
-      'linear-gradient(155deg, #173E34 0%, #0D251F 100%)',
-      'linear-gradient(155deg, #5C2229 0%, #381217 100%)',
-      'linear-gradient(155deg, #6E4F26 0%, #453015 100%)',
-      'linear-gradient(155deg, #27323F 0%, #161D26 100%)'
-    ];
-
+    const BOOK_BINDINGS = ['#142D46', '#13342C', '#4C1C24', '#4A321F', '#222831'];
     const BOOKS = [
-      { id: 'b1', title: 'قصص وخواطر من أخلاقيات علماء الدين', cat: 'الأخلاق والسير', vol: 'طبعات متعددة', yr: 'من أشهر مؤلفاته', syn: 'مجموعة منتقاة من المواقف التربوية والقصص الواقعية في الزهد والتواضع والورع لدى كبار العلماء.', topics: ['تواضع العلماء مع الناس', 'الورع عن الشبهات', 'الرفق بالطلبة والفقراء'], url: 'https://www.google.com/search?q=%D9%82%D8%B5%D8%B5+%D9%88%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D9%85%D9%86+%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA+%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b2', title: 'علماء البحرين.. دروس وعبر', cat: 'التاريخ والتراجم', vol: 'دراسة تاريخية وتوثيقية', yr: 'تراجم أعلام البحرين', syn: 'توثيق تاريخي شامل لسير أعلام البحرين وفقهائها ومحدثيها عبر القرون واستخلاص الدروس من عطائهم.', topics: ['جذور الحركة العلمية في البحرين', 'تراجم الفقهاء والمحدثين'], url: 'https://www.google.com/search?q=%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86+%D8%AF%D8%B1%D9%88%D8%B3+%D9%88%D8%B9%D8%A8%D8%B1+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b3', title: 'تيسير المفاهيم في تفسير القرآن الكريم', cat: 'التفسير والقرآن', vol: 'مجلدان', yr: 'تفسير تربوي ميسر', syn: 'تفسير معاصر يجمع بين دقة البيان اللغوي ووضوح الطرح التربوي للناشئة والمثقفين.', topics: ['منهجية التدبر القرآني', 'المفاهيم الأخلاقية في السور'], url: 'https://www.google.com/search?q=%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%85%D9%81%D8%A7%D9%87%D9%8A%D9%85+%D9%81%D9%8A+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b4', title: 'إن كنت شيعياً فهذه رسالتك', cat: 'الفكر والعقيدة', vol: 'رسالة فكرية توجيهية', yr: 'طبعات متعددة', syn: 'كتاب يحدد معالم الانتماء الصادق لمدرسة أهل البيت (ع) سلوكاً وعلماً وأخلاقاً.', topics: ['ضوابط الانتماء الأصيل', 'الأمانة والصدق في التعامل'], url: 'https://www.google.com/search?q=%D8%A5%D9%86+%D9%83%D9%86%D8%AA+%D8%B4%D9%8A%D8%B9%D9%8A%D8%A7+%D9%81%D9%87%D8%B0%D9%87+%D8%B1%D8%B3%D8%A7%D9%84%D8%AA%D9%83+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b5', title: 'الحسين مدرسة الأجيال', cat: 'الفكر والعقيدة', vol: 'دراسة نهضوية', yr: 'متوفر رقمياً', syn: 'قراءة في الأبعاد التربوية والفكرية لنهضة سيد الشهداء عليه السلام.', topics: ['أهداف النهضة الحسينية', 'الشباب في مدرسة كربلاء'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86+%D9%85%D8%AF%D8%B1%D8%B3%D8%A9+%D8%A7%D9%84%D8%A3%D8%AC%D9%8A%D8%A7%D9%84+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b6', title: 'التسقيط.. معصية كبيرة وظاهرة خطيرة', cat: 'الأخلاق والسير', vol: 'بحث أخلاقي اجتماعي', yr: 'إصدار خاص', syn: 'تشريح فقهي وأخلاقي لآفة التسقيط المعنوي والتشهير وسبل تحصين المجتمع.', topics: ['الجذور النفسية للتسقيط', 'النصوص الشرعية في حرمة المؤمن'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%AA%D8%B3%D9%82%D9%8A%D8%B7+%D9%85%D8%B9%D8%B5%D9%8A%D8%A9+%D9%83%D8%A8%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b7', title: '١٠٠ سؤال وجواب فيما يحتاجه الشباب', cat: 'الفقه والشباب', vol: 'سلسلة لمستقبل أفضل', yr: 'إجابات شبابية', syn: 'حوار صريح يجيب عن مائة سؤال واقعي يطرحه الشباب في العقيدة والعبادات والأسرة.', topics: ['شبهات العقيدة المعاصرة', 'تنظيم الوقت والطموح'], url: 'https://www.google.com/search?q=100+%D8%B3%D8%A4%D8%A7%D9%84+%D9%88%D8%AC%D9%88%D8%A7%D8%A8+%D9%81%D9%8A%D9%85%D8%A7+%D9%8A%D8%AD%D8%AA%D8%A7%D8%AC%D9%87+%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b8', title: 'الاختلاف وثقافة التعايش', cat: 'الفكر والعقيدة', vol: 'طبعة ثانية منقحة', yr: 'فكر وحوار', syn: 'تأصيل قرآني لثقافة التعددية وإدارة الخلاف الفكري والمذهبي بما يصون الأخوة.', topics: ['فقه الاختلاف المشروع', 'آداب المناظرة والحوار'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81+%D9%88%D8%AB%D9%82%D8%A7%D9%81%D8%A9+%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%8A%D8%B4+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b9', title: 'حقائق للتأمل', cat: 'الأخلاق والسير', vol: 'أول مؤلفاته المطبوعة', yr: '١٩٧٨م', syn: 'خواطر إيمانية وفكرية كتبها سماحته في مطلع شبابه العلمي بالنجف الأشرف.', topics: ['الإيمان والعقل', 'محاسبة النفس'], url: 'https://www.google.com/search?q=%D8%AD%D9%82%D8%A7%D8%A6%D9%82+%D9%84%D9%84%D8%AA%D8%A3%D9%85%D9%84+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b10', title: 'المقدس الشيرازي', cat: 'التاريخ والتراجم', vol: 'سيرة وأوراق معرفية', yr: 'تراجم العلماء', syn: 'أوراق وشهادات في سيرة الفقيه والأخلاقي آية الله السيد محمد رضا الشيرازي.', topics: ['السيرة الروحية والعلمية', 'دروس في التواضع'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b11', title: 'معلومات تحتاجها لسفر الآخرة', cat: 'الفقه والشباب', vol: 'دليل فقهي وروحي', yr: 'الفقه الميسر', syn: 'بيان مبسط وموثق للأحكام الفقهية والآداب الروحية المتعلقة بالوصية والدفن.', topics: ['أحكام الوصية والحقوق', 'الصدقة الجارية'], url: 'https://www.google.com/search?q=%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA+%D8%AA%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%D8%A7+%D9%84%D8%B3%D9%81%D8%B1+%D8%A7%D9%84%D8%A2%D8%AE%D8%B1%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b12', title: 'سعادة الحياة الزوجية وتربية الأطفال', cat: 'الفقه والشباب', vol: 'حوارات أسرية', yr: 'الأسرة المسلمة', syn: 'إجابات عملية عن أكثر الأسئلة شيوعاً في العلاقات الزوجية وتربية الأبناء.', topics: ['الحقوق المتبادلة', 'معالجة الخلافات اليومية'], url: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9+%D8%A7%D9%84%D8%AD%D9%8A%D8%A7%D8%A9+%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D9%8A%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b13', title: 'فلاح الزائرين (موجز في السفر والزيارة)', cat: 'الفقه والشباب', vol: 'دليل الزائر', yr: 'طبعات متعددة', syn: 'رفيق عملي للمسافر والزائر يضم أهم الأحكام الفقهية للسفر وآداب الزيارة.', topics: ['أحكام المسافر', 'آداب الزيارة المستحبة'], url: 'https://www.google.com/search?q=%D9%81%D9%84%D8%A7%D8%AD+%D8%A7%D9%84%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b14', title: 'رسالة الأخوة والتآلف', cat: 'الأخلاق والسير', vol: 'رسالة اجتماعية', yr: 'متوفر إلكترونياً', syn: 'دعوة صادقة إلى تعميق روابط المحبة والتكافل بين المؤمنين والعمل المشترك.', topics: ['حقوق الأخ في الله', 'إصلاح ذات البين'], url: 'https://www.google.com/search?q=%D8%B1%D8%B3%D8%A7%D9%84%D8%A9+%D8%A7%D9%84%D8%A3%D8%AE%D9%88%D8%A9+%D9%88%D8%A7%D9%84%D8%AA%D8%A2%D9%84%D9%81+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b15', title: 'ميثاق في عشر ركائز لصناعة الخطاب الحسيني', cat: 'الفكر والعقيدة', vol: 'دليل الخطابة المنبرية', yr: 'الدراسات المنبرية', syn: 'خريطة طريق لخطباء المنبر الحسيني تضع عشر ركائز للارتقاء بجودة الخطاب.', topics: ['الإخلاص والتهذيب', 'التثبت التاريخي'], url: 'https://www.google.com/search?q=%D9%85%D9%8A%D8%AB%D8%A7%D9%82+%D9%81%D9%8A+%D8%B9%D8%B4%D8%B1+%D8%B1%D9%83%D8%A7%D8%A6%D8%B2+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
-      { id: 'b16', title: 'السيدة خديجة زوجة المبعوث رحمة للعالمين', cat: 'التاريخ والتراجم', vol: 'سيرة أم المؤمنين', yr: 'التاريخ الإسلامي', syn: 'دراسة في مناقب السيدة خديجة الكبرى ودورها في نصرة الدعوة المحمدية.', topics: ['مكانة خديجة في النص النبوي', 'التضحية المالية والمعنوية'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%A9+%D8%AE%D8%AF%D9%8A%D8%AC%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' }
+      { id: 'b1', title: 'قصص وخواطر من أخلاقيات علماء الدين', cat: 'الأخلاق والسير', vol: 'طبعات متعددة · واسع الانتشار', syn: 'مجموعة منتقاة من المواقف التربوية والقصص الواقعية في الزهد والتواضع والورع وحسن الخلق لدى كبار علماء الأمة.', topics: ['تواضع العلماء مع الناس', 'الورع عن الشبهات', 'الرفق بالطلبة والفقراء'], url: 'https://www.google.com/search?q=%D9%82%D8%B5%D8%B5+%D9%88%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D9%85%D9%86+%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA+%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b2', title: 'علماء البحرين.. دروس وعبر', cat: 'التاريخ والتراجم', vol: 'دراسة تاريخية وتوثيقية', syn: 'توثيق تاريخي شامل لسير أعلام البحرين وفقهائها ومحدثيها عبر القرون، مع استخلاص الدروس العلمية والجهادية من عطائهم.', topics: ['جذور الحركة العلمية في البحرين', 'تراجم الفقهاء والمحدثين', 'أثرهم في الثقافة الإسلامية'], url: 'https://www.google.com/search?q=%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86+%D8%AF%D8%B1%D9%88%D8%B3+%D9%88%D8%B9%D8%A8%D8%B1+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b3', title: 'تيسير المفاهيم في تفسير القرآن الكريم', cat: 'التفسير والقرآن', vol: 'مجلدان', syn: 'تفسير معاصر يجمع بين دقة البيان اللغوي ووضوح الطرح التربوي، صُمم ليكون ميسراً للناشئة والمثقفين.', topics: ['منهجية التدبر القرآني', 'المفاهيم العقائدية والأخلاقية في السور', 'أسئلة وتأملات تطبيقية'], url: 'https://www.google.com/search?q=%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%85%D9%81%D8%A7%D9%87%D9%8A%D9%85+%D9%81%D9%8A+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b4', title: 'إن كنت شيعياً فهذه رسالتك', cat: 'الفكر والعقيدة', vol: 'رسالة فكرية توجيهية', syn: 'كتاب يحدد معالم الانتماء الصادق لمدرسة أهل البيت (ع) سلوكاً وعلماً وأخلاقاً، مؤكداً أن الانتماء تكليف رسالي.', topics: ['ضوابط الانتماء الأصيل', 'الأمانة والصدق في التعامل', 'التمسك بالوحدة الإسلامية'], url: 'https://www.google.com/search?q=%D8%A5%D9%86+%D9%83%D9%86%D8%AA+%D8%B4%D9%8A%D8%B9%D9%8A%D8%A7+%D9%81%D9%87%D8%B0%D9%87+%D8%B1%D8%B3%D8%A7%D9%84%D8%AA%D9%83+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b5', title: 'الحسين مدرسة الأجيال', cat: 'الفكر والعقيدة', vol: 'دراسة نهضوية', syn: 'قراءة في الأبعاد التربوية والفكرية لنهضة سيد الشهداء (ع)، وكيفية استلهام القيم الحسينية في بناء الإنسان.', topics: ['أهداف النهضة الحسينية', 'الشباب في مدرسة كربلاء', 'رسالة المنبر المعاصر'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86+%D9%85%D8%AF%D8%B1%D8%B3%D8%A9+%D8%A7%D9%84%D8%A3%D8%AC%D9%8A%D8%A7%D9%84+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b6', title: 'التسقيط.. معصية كبيرة وظاهرة خطيرة', cat: 'الأخلاق والسير', vol: 'بحث أخلاقي اجتماعي', syn: 'تشريح فقهي وأخلاقي لآفة التسقيط المعنوي والتشهير بالآخرين، وسبل تحصين الساحة الدينية والاجتماعية.', topics: ['الجذور النفسية للتسقيط', 'النصوص الشرعية في حرمة المؤمن', 'آلية النقد البناء'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%AA%D8%B3%D9%82%D9%8A%D8%B7+%D9%85%D8%B9%D8%B5%D9%8A%D8%A9+%D9%83%D8%A8%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b7', title: '١٠٠ سؤال وجواب فيما يحتاجه الشباب', cat: 'الفقه والشباب', vol: 'سلسلة لمستقبل أفضل', syn: 'حوار صريح ومباشر يجيب عن مائة سؤال واقعي يطرحه الشباب في مجالات العقيدة والعبادات والعلاقات.', topics: ['شبهات العقيدة المعاصرة', 'العبادة والالتزام الشبابي', 'تنظيم الوقت والطموح'], url: 'https://www.google.com/search?q=100+%D8%B3%D8%A4%D8%A7%D9%84+%D9%88%D8%AC%D9%88%D8%A7%D8%A8+%D9%81%D9%8A%D9%85%D8%A7+%D9%8A%D8%AD%D8%AA%D8%A7%D8%AC%D9%87+%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b8', title: 'الاختلاف وثقافة التعايش (وعي التعامل مع الاختلاف)', cat: 'الفكر والعقيدة', vol: 'طبعة ثانية منقحة', syn: 'تأصيل قرآني لثقافة التعددية وقبول الآخر، ووضع ضوابط عملية لإدارة الخلاف الفكري والمذهبي.', topics: ['فقه الاختلاف المشروع', 'آداب المناظرة والحوار', 'مخاطر التعصب الأعمى'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%A7%D8%AE%D8%AA%D9%84%D8%A7%D9%81+%D9%88%D8%AB%D9%82%D8%A7%D9%81%D8%A9+%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%8A%D8%B4+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b9', title: 'حقائق للتأمل', cat: 'الأخلاق والسير', vol: 'أول مؤلفاته المطبوعة (١٩٧٨م)', syn: 'خواطر إيمانية وفكرية كتبها سماحته في مطلع شبابه العلمي بالنجف الأشرف.', topics: ['الإيمان والعقل', 'محاسبة النفس', 'سنن التغيير في القرآن'], url: 'https://www.google.com/search?q=%D8%AD%D9%82%D8%A7%D8%A6%D9%82+%D9%84%D9%84%D8%AA%D8%A3%D9%85%D9%84+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b10', title: 'المقدس الشيرازي', cat: 'التاريخ والتراجم', vol: 'سيرة وأوراق معرفية', syn: 'أوراق وشهادات في سيرة الفقيه والأخلاقي الراحل آية الله السيد محمد رضا الشيرازي.', topics: ['السيرة الروحية والعلمية', 'منهجية المحاضرة والتبليغ', 'دروس في التواضع'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B3+%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b11', title: 'معلومات تحتاجها لسفر الآخرة', cat: 'الفقه والشباب', vol: 'دليل فقهي وروحي', syn: 'بيان مبسط وموثق للأحكام الفقهية والآداب الروحية المتعلقة بالمرض والاحتضار والوصية والدفن.', topics: ['أحكام الوصية والحقوق', 'آداب التجهيز والدفن', 'الصدقة الجارية والبر بعد الموت'], url: 'https://www.google.com/search?q=%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA+%D8%AA%D8%AD%D8%AA%D8%A7%D8%AC%D9%87%D8%A7+%D9%84%D8%B3%D9%81%D8%B1+%D8%A7%D9%84%D8%A2%D8%AE%D8%B1%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b12', title: 'سعادة الحياة الزوجية وتربية الأطفال بين السائل والمجيب', cat: 'الفقه والشباب', vol: 'حوارات أسرية', syn: 'إجابات عملية عن أكثر الأسئلة شيوعاً في العلاقات الزوجية وتربية الأبناء تجمع بين التوجيه الديني والوعي التربوي.', topics: ['الحقوق المتبادلة بين الزوجين', 'تنمية الثقة لدى الأبناء', 'معالجة الخلافات اليومية'], url: 'https://www.google.com/search?q=%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9+%D8%A7%D9%84%D8%AD%D9%8A%D8%A7%D8%A9+%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D9%8A%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b13', title: 'فلاح الزائرين (موجز في السفر والزيارة)', cat: 'الفقه والشباب', vol: 'دليل الزائر', syn: 'رفيق عملي للمسافر والزائر يضم أهم الأحكام الفقهية للسفر والصلاة القصر والتمام وآداب الزيارة.', topics: ['أحكام المسافر', 'آداب الزيارة المستحبة', 'أدعية ومأثورات السفر'], url: 'https://www.google.com/search?q=%D9%81%D9%84%D8%A7%D8%AD+%D8%A7%D9%84%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b14', title: 'رسالة الأخوة والتآلف', cat: 'الأخلاق والسير', vol: 'رسالة اجتماعية', syn: 'دعوة صادقة إلى تعميق روابط المحبة والتكافل بين المؤمنين وتجاوز الحساسيات الضيقة.', topics: ['حقوق الأخ في الله', 'إصلاح ذات البين', 'روح الفريق في العمل التطوعي'], url: 'https://www.google.com/search?q=%D8%B1%D8%B3%D8%A7%D9%84%D8%A9+%D8%A7%D9%84%D8%A3%D8%AE%D9%88%D8%A9+%D9%88%D8%A7%D9%84%D8%AA%D8%A2%D9%84%D9%81+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b15', title: 'ميثاق في عشر ركائز لصناعة الخطاب الحسيني الأفضل', cat: 'الفكر والعقيدة', vol: 'دليل الخطابة المنبرية', syn: 'خريطة طريق متكاملة لخطباء المنبر الحسيني تضع عشر ركائز منهجية للارتقاء بجودة الخطاب.', topics: ['الإخلاص والتهذيب الذاتي للخطيب', 'التثبت التاريخي', 'مخاطبة العقل الجمعي'], url: 'https://www.google.com/search?q=%D9%85%D9%8A%D8%AB%D8%A7%D9%82+%D9%81%D9%8A+%D8%B9%D8%B4%D8%B1+%D8%B1%D9%83%D8%A7%D8%A6%D8%B2+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
+      { id: 'b16', title: 'السيدة خديجة زوجة المبعوث رحمة للعالمين.. هي الأولى بامتياز', cat: 'التاريخ والتراجم', vol: 'سيرة أم المؤمنين', syn: 'دراسة في مناقب أم المؤمنين السيدة خديجة الكبرى عليها السلام ودورها التاريخي في نصرة الدعوة.', topics: ['مكانة خديجة في النص النبوي', 'التضحية المالية والمعنوية', 'القدوة للمرأة المسلمة'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%A9+%D8%AE%D8%AF%D9%8A%D8%AC%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' }
     ];
 
     const GALLERY = [
-      { id: 'g1', fig: 'لوحة ٠١', cat: 'بورتريه', title: 'البورتريه الأرشيفي لسماحة العلامة', loc: 'المكتبة الخاصة — البحرين', cap: 'صورة وثائقية في رحاب المكتبة العلمية، تجسد مسيرة خمسة عقود في البحث والتأليف والتوجيه الديني.', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg' },
-      { id: 'g2', fig: 'لوحة ٠٢', cat: 'المكتبة والمخطوطات', title: 'رحاب المكتبة والمطالعة العلمية', loc: 'مكتبة غريب الطف — المحرق', cap: 'خزانة المصادر التفسيرية والتراثية حيث أُنجزت عشرات المصنفات في التاريخ والتراجم والأخلاق.', img: './src/assets/images/hero_scholar_library_1796559518756.jpg' },
-      { id: 'g3', fig: 'لوحة ٠٣', cat: 'العمارة والمساجد', title: 'عمارة المساجد البحرينية العريقة في المحرق', loc: 'المحرق — مملكة البحرين', cap: 'الأقواس الحجرية والأبواب الخشبية المنقوشة في مساجد المحرق التي انطلقت منها بواكير خطبه وإمامته.', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg' },
-      { id: 'g4', fig: 'لوحة ٠٤', cat: 'العمارة والمساجد', title: 'المنبر الحسيني ومجالس الوعظ والجمعة', loc: 'مساجد ومآتم البحرين', cap: 'منبر الخطابة في إطلالة ضوئية هادئة تستحضر دروس التزكية والخطاب الحسيني الأصيل.', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg' },
-      { id: 'g5', fig: 'لوحة ٠٥', cat: 'العمارة والمساجد', title: 'أروقة الحوزة العلمية في النجف وقم ومشهد', loc: 'النجف الأشرف · قم · مشهد', cap: 'مشهد معماري للأروقة الحوزوية حيث تلقّى سماحته دروس السطوح والبحث الخارج.', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg' },
-      { id: 'g6', fig: 'لوحة ٠٦', cat: 'المكتبة والمخطوطات', title: 'نصوص ومخطوطات في التفسير والتراجم', loc: 'أرشيف المؤلفات', cap: 'مجلدات ومصنفات مطبوعة ومخطوطات بحثية تعكس العناية بالتراث البحراني.', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg' }
+      { id: 'g1', fig: 'لوحة ٠١', cat: 'بورتريه', title: 'البورتريه الأرشيفي لسماحة العلامة', loc: 'المكتبة الخاصة — البحرين', cap: 'صورة وثائقية في رحاب المكتبة العلمية، تجسد مسيرة خمسة عقود في البحث والتأليف والتوجيه الديني.', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg', isPortrait: true },
+      { id: 'g2', fig: 'لوحة ٠٢', cat: 'المكتبة والمخطوطات', title: 'رحاب المكتبة والمطالعة العلمية', loc: 'مكتبة غريب الطف — المحرق', cap: 'خزانة المصادر التفسيرية والتراثية حيث أُنجزت عشرات المصنفات في التاريخ والتراجم والأخلاق.', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', isPortrait: false },
+      { id: 'g3', fig: 'لوحة ٠٣', cat: 'العمارة والمساجد', title: 'عمارة المساجد البحرينية العريقة في المحرق', loc: 'المحرق — مملكة البحرين', cap: 'الأقواس الحجرية والأبواب الخشبية المنقوشة في مساجد المحرق التي انطلقت منها بواكير خطبه وإمامته.', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', isPortrait: false },
+      { id: 'g4', fig: 'لوحة ٠٤', cat: 'العمارة والمساجد', title: 'المنبر الحسيني ومجالس الوعظ والجمعة', loc: 'مساجد ومآتم البحرين', cap: 'منبر الخطابة في إطلالة ضوئية هادئة تستحضر دروس التزكية والخطاب الحسيني الأصيل.', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', isPortrait: false },
+      { id: 'g5', fig: 'لوحة ٠٥', cat: 'العمارة والمساجد', title: 'أروقة الحوزة العلمية في النجف وقم ومشهد', loc: 'النجف الأشرف · قم · مشهد', cap: 'مشهد معماري للأروقة الحوزوية حيث تلقّى سماحته دروس السطوح والبحث الخارج.', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', isPortrait: false },
+      { id: 'g6', fig: 'لوحة ٠٦', cat: 'المكتبة والمخطوطات', title: 'نصوص ومخطوطات في التفسير والتراجم', loc: 'أرشيف المؤلفات', cap: 'مجلدات ومصنفات مطبوعة ومخطوطات بحثية تعكس العناية بالتراث البحراني.', img: './src/assets/images/islamic_manuscript_books_1796559520194.jpg', isPortrait: false }
     ];
 
     const QA_ITEMS = [
-      { id: 'q1', q: 'كيف يحافظ الشاب المؤمن على ثباته الديني في ظل الانفتاح الرقمي والشبهات الفكرية؟', cat: 'الشباب والأسرة', a: 'يقوم الثبات على ثلاث ركائز: تحصين العقل بالمعرفة الموثوقة في العقيدة والتفسير الميسر، والصحبة الصالحة والارتباط بالمراكز القرآنية، وتنظيم الوقت والانشغال بمشروع نافع.', ref: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
-      { id: 'q2', q: 'ما هو الحد الفاصل بين النقد الموضوعي المشروع وظاهرة التسقيط المحرمة؟', cat: 'الأخلاق والآداب', a: 'النقد الموضوعي يتناول الفكرة بميزان العلم والأدب بهدف الإصلاح، أما التسقيط فهو استهداف الشخصية ذاتها بالتجريح والتشهير وهو من الكبائر.', ref: 'من كتاب: التسقيط.. معصية كبيرة وظاهرة خطيرة' },
-      { id: 'q3', q: 'ما هي القواعد الأساسية لبناء حياة زوجية مستقرة وسعيدة؟', cat: 'الشباب والأسرة', a: 'التغافل عن الهفوات الصغيرة، واعتماد الحوار الهادئ عند الاختلاف، وتقدير جهود كل طرف، وغرس أجواء الذكر والصلاة داخل البيت.', ref: 'من كتاب: سعادة الحياة الزوجية وتربية الأطفال' },
-      { id: 'q4', q: 'كيف ينبغي للمسلم التعامل مع الاختلافات المذهبية والفكرية داخل المجتمع؟', cat: 'العقيدة والفكر', a: 'المنهج القرآني يدعونا إلى الحوار بالتي هي أحسن والتركيز على الجوامع الكبرى مع حفظ وحدة الصف ودفع الفتنة.', ref: 'من كتاب: الاختلاف وثقافة التعايش' },
-      { id: 'q5', q: 'ما هي أبرز الضوابط التي يجب أن يلتزم بها خطيب المنبر الحسيني اليوم؟', cat: 'المنبر والشعائر', a: 'الجمع بين الإخلاص والقدوة السلوكية، والتثبت العلمي والتاريخي، ومخاطبة عقول الأجيال بلغة واضحة تربط كربلاء بالواقع.', ref: 'من كتاب: ميثاق في عشر ركائز لصناعة الخطاب الحسيني' },
-      { id: 'q6', q: 'ما معنى أن يكون الانتماء إلى مدرسة أهل البيت (ع) تكليفاً لا مجرد عنوان؟', cat: 'العقيدة والفكر', a: 'الانتماء الحقيقي يُترجم في الصدق والأمانة والورع وحسن الجوار وطلب العلم النافع عملاً بقولهم: كونوا لنا زيناً.', ref: 'من كتاب: إن كنت شيعياً فهذه رسالتك' }
+      { id: 'q1', q: 'كيف يحافظ الشاب المؤمن على ثباته الديني في ظل الانفتاح الرقمي والشبهات الفكرية؟', cat: 'الشباب والأسرة', a: 'يقوم الثبات على ثلاث ركائز متلازمة: أولاً؛ تحصين العقل بالمعرفة الموثوقة والقراءة الواعية في مصادر العقيدة والتفسير الميسر. ثانياً؛ الصحبة الصالحة والارتباط بالمراكز القرآنية والمساجد. ثالثاً؛ تنظيم الوقت والانشغال بمشروع نافع في الدراسة أو العمل التطوعي.', ref: 'من مضامين كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
+      { id: 'q2', q: 'ما هو الحد الفاصل بين النقد الموضوعي المشروع وظاهرة التسقيط المحرمة؟', cat: 'الأخلاق والآداب', a: 'النقد الموضوعي يتناول الفكرة أو السلوك الخاطئ بميزان العلم والأدب بهدف الإصلاح، أما التسقيط فهو استهداف الشخصية ذاتها بالتجريح والتشهير وإسقاط الاعتبار الاجتماعي وهو من الكبائر التي نهى عنها الشرع.', ref: 'من مضامين كتاب: التسقيط.. معصية كبيرة وظاهرة خطيرة' },
+      { id: 'q3', q: 'ما هي القواعد الأساسية لبناء حياة زوجية مستقرة وسعيدة؟', cat: 'الشباب والأسرة', a: 'تقوم السعادة الزوجية على المودة والرحمة والاحترام المتبادل؛ ومن أهم قواعدها العملية: التغافل عن الهفوات الصغيرة، واعتماد الحوار الهادئ عند الاختلاف، وتقدير جهود كل طرف، وغرس أجواء الذكر والصلاة داخل البيت.', ref: 'من مضامين كتاب: سعادة الحياة الزوجية وتربية الأطفال' },
+      { id: 'q4', q: 'كيف ينبغي للمسلم التعامل مع الاختلافات المذهبية والفكرية داخل المجتمع الواحد؟', cat: 'العقيدة والفكر', a: 'المنهج القرآني يدعونا إلى الحوار بالتي هي أحسن والتركيز على الجوامع الكبرى من التوحيد والنبوة وحرمة الدماء والأعراض مع صيانة التعايش السلمي ووحدة الصف.', ref: 'من مضامين كتاب: الاختلاف وثقافة التعايش' },
+      { id: 'q5', q: 'ما هي أبرز الضوابط التي يجب أن يلتزم بها خطيب المنبر الحسيني اليوم؟', cat: 'المنبر والشعائر', a: 'ينبغي للخطيب أن يجمع بين الإخلاص والقدوة السلوكية أولاً، ثم التثبت العلمي والتاريخي في كل ما ينقله، ومخاطبة عقول الأجيال بلغة واضحة تربط ملحمة كربلاء بالتحديات الأخلاقية والتربوية.', ref: 'من مضامين كتاب: ميثاق في عشر ركائز لصناعة الخطاب الحسيني الأفضل' },
+      { id: 'q6', q: 'ما معنى أن يكون الانتماء إلى مدرسة أهل البيت (ع) تكليفاً لا مجرد عنوان؟', cat: 'العقيدة والفكر', a: 'الانتماء الحقيقي يُترجم في الصدق عند الحديث، وأداء الأمانة، والورع عن محارم الله، وحسن الجوار، وطلب العلم النافع عملاً بقولهم عليهم السلام: «كونوا لنا زيناً ولا تكونوا علينا شيناً».', ref: 'من مضامين كتاب: إن كنت شيعياً فهذه رسالتك' }
     ];
 
     const state = {
+      activeCompass: 'biography',
       quoteIdx: 0,
       showcaseIdx: 0,
       journeyIdx: 0,
@@ -1165,13 +1585,16 @@
       audioQuery: '',
       audioFavOnly: false,
       favAudio: new Set(),
+      expandedAudioId: AUDIO[0].id,
       activeAudioId: AUDIO[0].id,
       isPlaying: false,
+      miniDismissed: false,
       audioTime: 0,
       audioRate: 1,
       narration: false,
       videoCat: 'الكل',
       activeVideoId: VIDEOS[0].id,
+      activeChapterIdx: 0,
       sermonCat: 'الكل',
       activeSermonId: SERMONS[0].id,
       sermonFont: 18,
@@ -1183,39 +1606,64 @@
       activeGalleryId: GALLERY[0].id,
       qaCat: 'الكل',
       qaQuery: '',
-      openQaId: QA_ITEMS[0].id,
-      userQuestions: JSON.parse(localStorage.getItem('muhtadi_qa_v2') || '[]')
+      openQaIds: new Set(['q1']),
+      helpfulQaIds: new Set(),
+      userQuestions: JSON.parse(localStorage.getItem('muhtadi_qa_v3') || '[]')
     };
 
     const byId = (id) => document.getElementById(id);
     const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const pad2 = (n) => String(n).padStart(2, '0');
 
-    // Header mobile & scroll
+    // Header mobile & scroll progress + compass
     byId('mobileMenuBtn').addEventListener('click', () => byId('mobileDrawer').classList.toggle('open'));
+    function renderCompass() {
+      byId('compassRail').innerHTML = COMPASS.map(c => `
+        <a href="#${c.id}" class="compass-link ${state.activeCompass === c.id ? 'active' : ''}">
+          <span class="tabular-nums" style="opacity:0.8;">${c.num}</span>
+          <span>${c.label}</span>
+        </a>
+      `).join('');
+    }
     window.addEventListener('scroll', () => {
       const h = document.documentElement.scrollHeight - window.innerHeight;
       byId('scrollProgress').style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`;
+      for (const c of COMPASS) {
+        const el = document.getElementById(c.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.4 && rect.bottom >= window.innerHeight * 0.25) {
+          if (state.activeCompass !== c.id) { state.activeCompass = c.id; renderCompass(); }
+          break;
+        }
+      }
     });
 
-    // Hero quotes + showcase + portals
+    // Hero
     function renderHero() {
       const q = QUOTES[state.quoteIdx];
+      byId('quoteIndexLabel').textContent = `إضاءة فكرية · ${state.quoteIdx + 1} من ${QUOTES.length}`;
       byId('heroQuoteText').textContent = q.text;
       byId('heroQuoteSrc').textContent = q.src;
 
-      byId('heroShowcaseTabs').innerHTML = HERO_SHOWCASES.map((s, i) => `
-        <button type="button" onclick="setHeroShowcase(${i})" class="tab-pill ${state.showcaseIdx === i ? 'active' : ''}" style="flex:1;background:${state.showcaseIdx === i ? 'var(--gold)' : '#152D44'};color:${state.showcaseIdx === i ? 'var(--lapis-deep)' : '#C2CFDC'};padding:0.4rem;">${s.label}</button>
-      `).join('');
       const sc = HERO_SHOWCASES[state.showcaseIdx];
-      byId('heroShowcaseImg').src = sc.img;
-      byId('heroShowcaseTitle').textContent = sc.title;
-      byId('heroShowcaseSub').textContent = sc.sub;
+      const imgEl = byId('heroShowcaseImg');
+      imgEl.src = sc.img;
+      imgEl.style.objectPosition = sc.isPortrait ? 'top' : 'center';
+      byId('heroShowcaseTitle').textContent = sc.label;
+      byId('heroShowcaseSub').textContent = sc.caption;
+
+      byId('heroShowcaseTabs').innerHTML = HERO_SHOWCASES.map((s, i) => `
+        <button type="button" onclick="setHeroShowcase(${i})" class="switcher-btn ${state.showcaseIdx === i ? 'active' : ''}">${s.label}</button>
+      `).join('');
 
       byId('portalDock').innerHTML = PORTALS.map(p => `
-        <a href="${p.href}" class="portal-card">
-          <div class="tabular-nums" style="font-size:0.75rem;font-weight:700;color:var(--gold-light);">${p.num}</div>
-          <div class="font-editorial" style="font-size:1.05rem;font-weight:700;margin-top:0.2rem;">${p.label}</div>
-          <div style="font-size:0.72rem;color:#9BB0C4;">${p.sub}</div>
+        <a href="${p.href}" class="portal-tile">
+          <div>${ICONS[p.icon]}</div>
+          <div style="margin-top:0.75rem;">
+            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#F8F4EC;">${p.title}</div>
+            <div class="tabular-nums" style="font-size:11px;color:#D5CEC0;">${p.sub}</div>
+          </div>
         </a>
       `).join('');
     }
@@ -1224,42 +1672,70 @@
     byId('nextQuoteBtn').addEventListener('click', () => { state.quoteIdx = (state.quoteIdx + 1) % QUOTES.length; renderHero(); });
     byId('copyQuoteBtn').addEventListener('click', () => {
       const q = QUOTES[state.quoteIdx];
-      if (navigator.clipboard) navigator.clipboard.writeText(`${q.text}\n— ${q.src}`);
-      byId('copyQuoteBtn').textContent = 'تم النسخ';
-      setTimeout(() => { byId('copyQuoteBtn').textContent = 'نسخ'; }, 1500);
+      if (navigator.clipboard) navigator.clipboard.writeText(`${q.text} — الشيخ عبدالعظيم المهتدي البحراني`);
+      byId('copyQuoteLabel').textContent = 'تم النسخ';
+      setTimeout(() => { byId('copyQuoteLabel').textContent = 'نسخ'; }, 1800);
     });
 
     // 01 Biography
     function renderBio() {
+      const activeJ = JOURNEY[state.journeyIdx];
       byId('journeyTabs').innerHTML = JOURNEY.map((j, i) => `
-        <button type="button" class="journey-btn ${state.journeyIdx === i ? 'active' : ''}" onclick="setJourney(${i})">
-          <div class="tabular-nums" style="font-size:0.75rem;color:${state.journeyIdx === i ? 'var(--gold-light)' : '#8A5D24'};font-weight:700;">${j.year}</div>
-          <div class="font-editorial" style="font-size:1.1rem;font-weight:700;">${j.city}</div>
+        <button type="button" class="journey-card ${state.journeyIdx === i ? 'active' : ''}" onclick="setJourney(${i})">
+          <div style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.5rem;font-size:0.75rem;">
+            <span style="color:${state.journeyIdx === i ? '#E2B974' : '#8C6239'};">${ICONS.pin}</span>
+            <span class="tabular-nums" style="font-weight:500;color:${state.journeyIdx === i ? '#E2B974' : '#8C6239'};">${j.year}</span>
+          </div>
+          <div class="font-editorial" style="margin-top:0.5rem;font-size:1.125rem;font-weight:700;">${j.city}</div>
         </button>
       `).join('');
 
-      const activeJ = JOURNEY[state.journeyIdx];
-      byId('bioStageImg').src = activeJ.img;
-      const st = BIO_STAGES[activeJ.stage];
+      const st = BIO_STAGES.find(s => s.id === activeJ.stage) || BIO_STAGES[0];
+      byId('bioTabs').innerHTML = BIO_STAGES.map(s => `
+        <button type="button" class="tab-btn tabular-nums ${s.id === st.id ? 'active' : ''}" onclick="selectBioStage('${s.id}')">${s.period}</button>
+      `).join('');
+
       byId('bioContent').innerHTML = `
-        <div style="font-size:0.8rem;color:#8A5D24;font-weight:700;">${st.period} · ${st.location}</div>
-        <h3 class="font-editorial" style="font-size:1.75rem;margin-top:0.35rem;color:var(--ink-dark);">${st.title}</h3>
-        <p style="margin-top:0.75rem;color:var(--ink-muted);">${st.summary}</p>
-        <ul style="margin-top:1rem;padding-right:1.15rem;color:var(--ink-dark);display:grid;gap:0.45rem;">
-          ${st.highlights.map(h => `<li>${h}</li>`).join('')}
-        </ul>
+        <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">${st.period} · ${st.location}</div>
+        <h3 class="font-editorial" style="margin-top:0.5rem;font-size:1.75rem;font-weight:700;color:#1C1917;">${st.title}</h3>
+        <p style="margin-top:1rem;font-size:1rem;line-height:1.9;color:#292524;">${st.summary}</p>
+        <div style="margin-top:1.5rem;border-top:1px solid #D6CBB4;padding-top:1.25rem;">
+          <h4 style="font-size:0.875rem;font-weight:600;color:#1C1917;font-family:inherit;">أبرز المعالم والمنجزات</h4>
+          <ul style="list-style:none;margin:0.75rem 0 0;padding:0;display:grid;gap:0.625rem;">
+            ${st.highlights.map((h, i) => `<li style="display:flex;align-items:flex-start;gap:0.75rem;font-size:0.875rem;color:#44403C;"><span class="font-editorial tabular-nums" style="font-size:1rem;font-weight:700;color:#8C6239;">${pad2(i + 1)}.</span><span>${h}</span></li>`).join('')}
+          </ul>
+        </div>
       `;
 
+      byId('bioStageImg').src = activeJ.img;
+      byId('bioStageCap').textContent = activeJ.cap;
+
       byId('bioSideContent').innerHTML = state.bioSideTab === 'mentors'
-        ? MENTORS.map(m => `<div style="padding:0.75rem 0;border-bottom:1px solid #243B53;"><div style="font-size:0.75rem;color:var(--gold-light);">${m.hawza}</div><div class="font-editorial" style="font-size:1.15rem;font-weight:700;">${m.name}</div><div style="font-size:0.78rem;color:#B7C6D5;">${m.subjects}</div></div>`).join('')
-        : INSTITUTIONS.map(ins => `<div style="padding:0.75rem 0;border-bottom:1px solid #243B53;"><div style="font-size:0.75rem;color:var(--gold-light);">${ins.loc}</div><div class="font-editorial" style="font-size:1.15rem;font-weight:700;">${ins.name}</div><div style="font-size:0.78rem;color:#B7C6D5;">${ins.role}</div></div>`).join('');
+        ? MENTORS.map(m => `<div style="padding:0.875rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${m.name}</div><div class="tabular-nums" style="margin-top:0.25rem;font-size:0.75rem;color:#D5CEC0;">${m.hawza} · ${m.subjects} · <span style="color:#E2B974;">${m.period}</span></div></div>`).join('')
+        : INSTITUTIONS.map(ins => `<div style="padding:1rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${ins.name}</div><div style="margin-top:0.25rem;font-size:0.75rem;font-weight:500;color:#E2B974;">${ins.loc}</div><div style="margin-top:0.375rem;font-size:0.875rem;color:#D5CEC0;">${ins.role}</div></div>`).join('');
     }
     window.setJourney = (i) => { state.journeyIdx = i; renderBio(); };
+    window.selectBioStage = (id) => { const idx = JOURNEY.findIndex(j => j.stage === id); if (idx !== -1) { state.journeyIdx = idx; renderBio(); } };
+    byId('bioPrevBtn').addEventListener('click', () => {
+      const curStage = JOURNEY[state.journeyIdx].stage;
+      const idx = BIO_STAGES.findIndex(s => s.id === curStage);
+      window.selectBioStage(BIO_STAGES[(idx - 1 + BIO_STAGES.length) % BIO_STAGES.length].id);
+    });
+    byId('bioNextBtn').addEventListener('click', () => {
+      const curStage = JOURNEY[state.journeyIdx].stage;
+      const idx = BIO_STAGES.findIndex(s => s.id === curStage);
+      window.selectBioStage(BIO_STAGES[(idx + 1) % BIO_STAGES.length].id);
+    });
     byId('bioSideTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
       state.bioSideTab = btn.dataset.sidetab;
-      Array.from(byId('bioSideTabs').children).forEach(b => b.classList.toggle('active', b === btn));
+      Array.from(byId('bioSideTabs').children).forEach(b => {
+        const act = b === btn;
+        b.style.background = act ? '#C89B54' : 'transparent';
+        b.style.color = act ? '#0A1622' : '#D5CEC0';
+        b.style.fontWeight = act ? '600' : '500';
+      });
       renderBio();
     });
 
@@ -1267,53 +1743,77 @@
     function renderAudio() {
       const tr = AUDIO.find(a => a.id === state.activeAudioId) || AUDIO[0];
       const pct = Math.min(100, Math.round((state.audioTime / tr.durSec) * 100));
-      const bars = Array.from({ length: 20 }, (_, i) => `<span class="wave-bar ${state.isPlaying ? 'active' : ''}" style="height:${10 + ((i * 7) % 24)}px;animation-delay:${i * 55}ms"></span>`).join('');
+      const waveHeights = [38, 72, 54, 92, 64, 96, 44, 80, 86, 50, 94, 60, 46, 82, 88, 56, 72, 95, 62, 42];
+      const bars = waveHeights.map((h, i) => `<span class="wave-bar ${state.isPlaying ? 'active' : ''}" style="height:${h}%;animation-delay:${(i % 5) * 0.11}s"></span>`).join('');
 
       byId('audioPlayerBox').innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.25rem;">
-          <div style="display:flex;align-items:center;gap:1rem;">
-            <button type="button" onclick="toggleAudioPlay()" class="btn-gold" style="width:48px;height:48px;padding:0;font-size:1.1rem;">${state.isPlaying ? '❚❚' : '▶'}</button>
-            <div>
-              <div style="font-size:0.75rem;color:var(--gold-light);">صوت الشيعة · ${tr.cat}</div>
-              <h3 class="font-editorial" style="font-size:1.45rem;">${tr.title}</h3>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:0.75rem;color:#E2B974;">${tr.category || tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
+            <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${tr.title}</h3>
+            <p style="margin-top:0.5rem;max-width:42rem;font-size:0.875rem;color:#D5CEC0;">${tr.sum}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1rem;flex-shrink:0;">
+            <div class="wave-bars">${bars}</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.625rem;">
+              <button type="button" onclick="stepAudio(-1)" aria-label="السابق" style="height:40px;width:40px;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#F8F4EC;cursor:pointer;">⏮</button>
+              <button type="button" onclick="toggleAudioPlay()" class="btn-gold" style="height:44px;padding:0 1.25rem;font-size:0.875rem;">${state.isPlaying ? ICONS.pause + '<span>إيقاف مؤقت</span>' : ICONS.play + '<span>تشغيل المحاضرة</span>'}</button>
+              <button type="button" onclick="stepAudio(1)" aria-label="التالي" style="height:40px;width:40px;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#F8F4EC;cursor:pointer;">⏭</button>
+              <button type="button" onclick="cycleAudioRate()" class="tabular-nums" style="height:40px;padding:0 0.75rem;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#E2B974;font-size:0.75rem;font-weight:500;cursor:pointer;">${state.audioRate}x</button>
+              <button type="button" onclick="toggleNarration()" style="height:40px;padding:0 0.75rem;border-radius:6px;border:1px solid ${state.narration ? '#E2B974' : 'rgba(200,155,84,0.3)'};background:${state.narration ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${state.narration ? '#E2B974' : '#D5CEC0'};font-size:0.75rem;font-weight:500;cursor:pointer;">نطق الملخص</button>
             </div>
           </div>
-          <div class="wave-bars">${bars}</div>
         </div>
-        <div style="margin-top:1.25rem;">
-          <input type="range" min="0" max="${tr.durSec}" value="${state.audioTime}" oninput="seekAudio(this.value)" style="width:100%;accent-color:var(--gold);" />
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:0.5rem;font-size:0.78rem;color:#B7C6D5;">
-            <span class="tabular-nums">${fmtTime(state.audioTime)} / ${tr.dur} (${pct}%)</span>
-            <div style="display:flex;gap:0.5rem;">
-              <button type="button" onclick="cycleAudioRate()" class="btn-lapis" style="padding:0.25rem 0.6rem;">${state.audioRate}x</button>
-              <button type="button" onclick="toggleNarration()" class="btn-lapis" style="padding:0.25rem 0.6rem;">${state.narration ? 'إيقاف الملخص الصوتي' : 'قراءة الملخص صوتياً'}</button>
-            </div>
+        <div style="margin-top:1.25rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span class="tabular-nums" style="width:3rem;font-size:0.75rem;color:#D5CEC0;">${fmtTime(state.audioTime)}</span>
+            <input type="range" min="0" max="${tr.durSec}" value="${state.audioTime}" oninput="seekAudio(this.value)" style="width:100%;accent-color:#E2B974;cursor:pointer;" />
+            <span class="tabular-nums" style="width:3rem;text-align:left;font-size:0.75rem;color:#D5CEC0;">${tr.dur}</span>
+          </div>
+          <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.75rem;color:#D5CEC0;">
+            <span class="tabular-nums">نسبة التقدم: ${pct}%</span>
+            <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
           </div>
         </div>
       `;
 
       const cats = ['الكل', 'الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب'];
-      byId('audioTabs').innerHTML = cats.map(c => `<button type="button" class="tab-pill ${state.audioCat === c ? 'active' : ''}" onclick="setAudioCat('${c}')">${c}</button>`).join('');
-      byId('audioFavFilterBtn').textContent = state.audioFavOnly ? `المفضلة (${state.favAudio.size})` : 'المفضلة فقط';
+      byId('audioTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.audioCat === c ? 'active' : ''}" onclick="setAudioCat('${c}')">${c}</button>`).join('');
+      const favBtn = byId('audioFavFilterBtn');
+      favBtn.innerHTML = `${state.favAudio.size ? ICONS.bookmarkFilled : ICONS.bookmark}<span class="tabular-nums">المحفوظة (${state.favAudio.size})</span>`;
+      favBtn.style.background = state.audioFavOnly ? '#E2B974' : '#152431';
+      favBtn.style.color = state.audioFavOnly ? '#0A1622' : '#D5CEC0';
 
       const list = AUDIO.filter(a => (state.audioCat === 'الكل' || a.cat === state.audioCat) && (!state.audioFavOnly || state.favAudio.has(a.id)) && (!state.audioQuery || a.title.includes(state.audioQuery) || a.sum.includes(state.audioQuery)));
-      byId('audioList').innerHTML = list.length ? list.map(a => `
-        <div style="padding:1.15rem 1.25rem;border-bottom:1px solid #1E3345;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;background:${state.activeAudioId === a.id ? '#172E40' : 'transparent'};">
-          <div style="flex:1;min-width:220px;">
-            <div style="font-size:0.75rem;color:var(--gold-light);">${a.cat} · ${a.dur}</div>
-            <div class="font-editorial" style="font-size:1.25rem;font-weight:700;">${a.title}</div>
-            <div style="font-size:0.83rem;color:#B7C6D5;">${a.sum}</div>
+      byId('audioList').innerHTML = list.length ? list.map((a, idx) => {
+        const isSel = state.activeAudioId === a.id;
+        const isExp = state.expandedAudioId === a.id;
+        const isFav = state.favAudio.has(a.id);
+        return `
+          <div style="padding:1.25rem;border-bottom:1px solid rgba(200,155,84,0.15);background:${isSel ? '#1A2D3D' : 'transparent'};">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+              <div style="display:flex;align-items:flex-start;gap:1rem;">
+                <button type="button" onclick="selectAudio('${a.id}')" style="height:40px;width:40px;border-radius:6px;border:1px solid ${isSel && state.isPlaying ? '#E2B974' : 'rgba(200,155,84,0.35)'};background:${isSel && state.isPlaying ? '#E2B974' : '#0F1B24'};color:${isSel && state.isPlaying ? '#0A1622' : '#E2B974'};cursor:pointer;">${isSel && state.isPlaying ? ICONS.pause : ICONS.play}</button>
+                <div>
+                  <div class="tabular-nums" style="font-size:0.75rem;color:#D5CEC0;"><span style="font-weight:600;color:#E2B974;">${pad2(idx + 1)}</span> · ${a.cat} · ${a.plat} · المدة: ${a.dur}</div>
+                  <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.25rem;font-weight:700;color:#FFFFFF;">${a.title}</h3>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <button type="button" onclick="toggleFavAudio('${a.id}')" style="height:32px;width:32px;border-radius:6px;border:1px solid ${isFav ? '#E2B974' : 'rgba(200,155,84,0.25)'};background:${isFav ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${isFav ? '#E2B974' : '#D5CEC0'};cursor:pointer;">${isFav ? ICONS.bookmarkFilled : ICONS.bookmark}</button>
+                <button type="button" onclick="toggleAudioExpand('${a.id}')" style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0F1B24;padding:0.375rem 0.75rem;font-size:0.75rem;color:#D5CEC0;cursor:pointer;">${ICONS.headphones}<span>المحاور</span></button>
+              </div>
+            </div>
+            ${isExp ? `<div style="margin-top:1rem;border-top:1px solid rgba(200,155,84,0.15);padding-top:1rem;padding-right:3.5rem;"><p style="margin:0;font-size:0.875rem;color:#D5CEC0;">${a.sum}</p><ul style="list-style:none;margin:0.75rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;">${a.pts.map(p => `<li style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0F1B24;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;">${p}</li>`).join('')}</ul></div>` : ''}
           </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button type="button" onclick="toggleFavAudio('${a.id}')" class="btn-lapis">${state.favAudio.has(a.id) ? '★ محفوظ' : '☆ حفظ'}</button>
-            <button type="button" onclick="selectAudio('${a.id}')" class="btn-gold">${state.activeAudioId === a.id && state.isPlaying ? 'إيقاف' : 'استماع'}</button>
-          </div>
-        </div>
-      `).join('') : '<div style="padding:2rem;text-align:center;color:#9BB0C4;">لا توجد محاضرات مطابقة.</div>';
+        `;
+      }).join('') : '<div style="padding:2.5rem;text-align:center;color:#D5CEC0;">لم يُعثر على محاضرات مطابقة لبحثك.</div>';
 
-      byId('miniPlayer').classList.toggle('visible', state.isPlaying);
+      byId('miniPlayer').classList.toggle('visible', state.isPlaying && !state.miniDismissed);
+      byId('miniProgressBar').style.width = `${pct}%`;
       byId('miniTrackTitle').textContent = tr.title;
-      byId('miniPlayBtn').textContent = state.isPlaying ? 'إيقاف' : 'تشغيل';
+      byId('miniTrackCat').textContent = `صوت الشيعة · ${tr.cat}`;
+      byId('miniPlayBtn').innerHTML = state.isPlaying ? ICONS.pause : ICONS.play;
     }
 
     setInterval(() => {
@@ -1322,18 +1822,27 @@
       state.audioTime = state.audioTime + 1 >= tr.durSec ? 0 : state.audioTime + 1;
       renderAudio();
     }, 1000);
-
     window.setAudioCat = (c) => { state.audioCat = c; renderAudio(); };
     window.selectAudio = (id) => {
+      state.miniDismissed = false;
+      state.expandedAudioId = id;
       if (state.activeAudioId === id) { state.isPlaying = !state.isPlaying; }
       else { state.activeAudioId = id; state.audioTime = 0; state.isPlaying = true; }
       speakIfEnabled();
       renderAudio();
     };
-    window.toggleAudioPlay = () => { state.isPlaying = !state.isPlaying; speakIfEnabled(); renderAudio(); };
+    window.stepAudio = (d) => {
+      const idx = AUDIO.findIndex(a => a.id === state.activeAudioId);
+      const next = AUDIO[(idx + d + AUDIO.length) % AUDIO.length];
+      state.activeAudioId = next.id; state.audioTime = 0; state.isPlaying = true; state.miniDismissed = false;
+      speakIfEnabled();
+      renderAudio();
+    };
+    window.toggleAudioPlay = () => { state.miniDismissed = false; state.isPlaying = !state.isPlaying; speakIfEnabled(); renderAudio(); };
     window.seekAudio = (v) => { state.audioTime = Number(v); renderAudio(); };
     window.cycleAudioRate = () => { state.audioRate = state.audioRate === 1 ? 1.25 : state.audioRate === 1.25 ? 1.5 : 1; renderAudio(); };
     window.toggleFavAudio = (id) => { if (state.favAudio.has(id)) state.favAudio.delete(id); else state.favAudio.add(id); renderAudio(); };
+    window.toggleAudioExpand = (id) => { state.expandedAudioId = state.expandedAudioId === id ? null : id; renderAudio(); };
     window.toggleNarration = () => { state.narration = !state.narration; speakIfEnabled(); renderAudio(); };
     function speakIfEnabled() {
       if (!('speechSynthesis' in window)) return;
@@ -1348,87 +1857,100 @@
     byId('audioSearch').addEventListener('input', (e) => { state.audioQuery = e.target.value.trim(); renderAudio(); });
     byId('audioFavFilterBtn').addEventListener('click', () => { state.audioFavOnly = !state.audioFavOnly; renderAudio(); });
     byId('miniPlayBtn').addEventListener('click', () => window.toggleAudioPlay());
-    byId('miniDismissBtn').addEventListener('click', () => { state.isPlaying = false; renderAudio(); });
+    byId('miniDismissBtn').addEventListener('click', () => { state.isPlaying = false; state.miniDismissed = true; renderAudio(); });
 
-    // 03 Videos Spotlight
+    // 03 Videos Theater
     function renderVideos() {
       const seriesList = ['الكل', 'شرح خطبة المتقين', 'دقيقة من وقتك', 'المجالس الحسينية', 'التدبر القرآني'];
-      byId('videoTabs').innerHTML = seriesList.map(s => `<button type="button" class="tab-pill ${state.videoCat === s ? 'active' : ''}" onclick="setVideoCat('${s}')">${s}</button>`).join('');
+      byId('videoTabs').innerHTML = seriesList.map(s => `<button type="button" class="tab-btn ${state.videoCat === s ? 'active' : ''}" onclick="setVideoCat('${s}')">${s}</button>`).join('');
       const list = VIDEOS.filter(v => state.videoCat === 'الكل' || v.series === state.videoCat);
-      const cur = list.find(v => v.id === state.activeVideoId) || list[0];
+      const cur = VIDEOS.find(v => v.id === state.activeVideoId) || list[0];
 
       byId('videoSpotlight').innerHTML = `
-        <div style="position:relative;aspect-ratio:16/9;background:#08121B;">
-          <img src="${cur.img}" alt="${cur.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
-          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(10,20,30,0.92), transparent 60%);display:flex;align-items:flex-end;justify-content:space-between;padding:1.25rem;">
-            <div>
-              <div style="font-size:0.75rem;color:var(--gold-light);">${cur.series} · ${cur.ep}</div>
-              <h3 class="font-editorial" style="font-size:1.55rem;">${cur.title}</h3>
+        <div style="position:relative;min-height:360px;">
+          <img src="${cur.img}" alt="${cur.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,#0F1B24,rgba(0,0,0,0.45),rgba(0,0,0,0.2));"></div>
+          <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="border-radius:4px;background:#C89B54;padding:0.25rem 0.625rem;font-size:11px;font-weight:600;color:#0A1622;">${cur.series}</span>
+              <span class="tabular-nums" style="border-radius:4px;background:rgba(0,0,0,0.65);padding:0.25rem 0.625rem;font-size:0.75rem;color:#FFFFFF;">${cur.dur}</span>
             </div>
-            <span class="tabular-nums" style="background:rgba(12,27,42,0.88);padding:0.25rem 0.65rem;border-radius:6px;font-size:0.8rem;border:1px solid #2A425B;">${cur.dur}</span>
+            <div>
+              <p style="margin:0;font-size:0.75rem;color:#E2B974;">${cur.ep} · ${cur.ch}</p>
+              <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
+              <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:1rem;padding:0.625rem 1.25rem;">تشغيل على يوتيوب ↗</a>
+            </div>
           </div>
         </div>
-        <div style="padding:1.35rem;">
-          <p style="margin:0;color:#C2CFDC;font-size:0.9rem;">${cur.desc}</p>
-          <div style="margin-top:1rem;display:grid;gap:0.45rem;">
-            ${cur.chapters.map(c => `<div style="display:flex;gap:0.75rem;font-size:0.82rem;background:#152D44;padding:0.45rem 0.75rem;border-radius:7px;"><span class="tabular-nums" style="color:var(--gold-light);font-weight:700;">${c.t}</span><span>${c.l}</span></div>`).join('')}
+        <div style="display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(200,155,84,0.2);padding:1.5rem;">
+          <div>
+            <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">نبذة المحاضرة وفهرس الدقائق</h4>
+            <p style="margin-top:0.625rem;font-size:0.875rem;color:#D5CEC0;">${cur.desc}</p>
+            <div style="margin-top:1.25rem;display:grid;gap:0.5rem;">
+              ${cur.chapters.map((c, i) => `<button type="button" onclick="selectChapter(${i})" style="display:flex;justify-content:space-between;align-items:center;border-radius:6px;border:1px solid ${state.activeChapterIdx === i ? '#C89B54' : 'rgba(200,155,84,0.2)'};background:${state.activeChapterIdx === i ? '#182C3D' : '#132230'};padding:0.625rem 0.875rem;font-size:0.75rem;color:${state.activeChapterIdx === i ? '#FFFFFF' : '#D5CEC0'};cursor:pointer;text-align:right;"><span>${c.l}</span><span class="tabular-nums" style="color:#E2B974;font-weight:600;">${c.t}</span></button>`).join('')}
+            </div>
           </div>
-          <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:1.1rem;">مشاهدة المحاضرة على يوتيوب ↗</a>
+          <div style="margin-top:1.25rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:0.75rem;font-size:11px;color:#D5CEC0;">اختر أي محاضرة من القائمة أدناه لعرضها في شاشة العرض الرئيسية.</div>
         </div>
       `;
 
-      byId('videoPlaylist').innerHTML = list.map(v => `
-        <button type="button" onclick="selectVideo('${v.id}')" style="text-align:right;display:flex;gap:0.85rem;align-items:center;padding:0.75rem;border-radius:10px;border:1px solid ${v.id === cur.id ? 'var(--lapis-deep)' : '#D8CEBC'};background:${v.id === cur.id ? 'var(--lapis-deep)' : '#FAF6ED'};color:${v.id === cur.id ? 'var(--ink-cream)' : 'var(--ink-dark)'};cursor:pointer;">
-          <img src="${v.img}" alt="" style="width:92px;height:56px;object-fit:cover;border-radius:6px;flex-shrink:0;" onerror="this.style.display='none'" />
-          <div style="min-width:0;">
-            <div style="font-size:0.72rem;color:${v.id === cur.id ? 'var(--gold-light)' : '#8A5D24'};">${v.series} · ${v.dur}</div>
-            <div class="font-editorial" style="font-size:1.05rem;font-weight:700;">${v.title}</div>
-          </div>
-        </button>
-      `).join('');
+      byId('videoPlaylist').innerHTML = list.map(v => {
+        const isSp = v.id === cur.id;
+        return `
+          <button type="button" onclick="selectVideo('${v.id}')" style="display:flex;align-items:center;gap:0.875rem;border-radius:8px;border:1px solid ${isSp ? '#1B3B5A' : '#D6CBB4'};background:${isSp ? '#1B3B5A' : '#FAF6EE'};color:${isSp ? '#FFFFFF' : '#1C1917'};padding:0.75rem;text-align:right;cursor:pointer;">
+            <img src="${v.img}" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
+            <div style="min-width:0;">
+              <div class="tabular-nums" style="font-size:11px;color:${isSp ? '#E2B974' : '#8C6239'};">${v.series} · ${v.dur}</div>
+              <div class="font-editorial" style="margin-top:0.15rem;font-size:1rem;font-weight:700;line-height:1.35;">${v.title}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
     }
     window.setVideoCat = (c) => { state.videoCat = c; renderVideos(); };
-    window.selectVideo = (id) => { state.activeVideoId = id; renderVideos(); };
+    window.selectVideo = (id) => { state.activeVideoId = id; state.activeChapterIdx = 0; renderVideos(); };
+    window.selectChapter = (i) => { state.activeChapterIdx = i; renderVideos(); };
 
     // 04 Friday Sermons Split-Minbar
     function renderSermons() {
-      const topics = ['الكل', 'الأخلاق العامة', 'الأسرة والمجتمع', 'الوحدة والتعايش', 'المناسبات الإسلامية'];
-      byId('sermonTabs').innerHTML = topics.map(t => `<button type="button" class="tab-pill ${state.sermonCat === t ? 'active' : ''}" onclick="setSermonCat('${t}')">${t}</button>`).join('');
+      const topics = ['الكل', 'الأخلاق العامة', 'الوحدة والتعايش', 'الأسرة والمجتمع', 'المناسبات الإسلامية'];
+      byId('sermonTabs').innerHTML = topics.map(t => `<button type="button" class="tab-btn ${state.sermonCat === t ? 'active' : ''}" onclick="setSermonCat('${t}')">${t}</button>`).join('');
       const list = SERMONS.filter(s => state.sermonCat === 'الكل' || s.topic === state.sermonCat);
-      const cur = list.find(s => s.id === state.activeSermonId) || list[0];
+      const cur = list.find(s => s.id === state.activeSermonId) || list[0] || SERMONS[0];
 
       byId('sermonIndexList').innerHTML = list.map(s => `
-        <button type="button" onclick="selectSermon('${s.id}')" style="text-align:right;padding:1rem;border-radius:10px;border:1px solid ${s.id === cur.id ? 'var(--gold)' : 'var(--emerald-border)'};background:${s.id === cur.id ? '#173A31' : 'var(--emerald-card)'};color:#F2F7F4;cursor:pointer;">
-          <div style="font-size:0.75rem;color:var(--gold-light);">${s.num} · ${s.topic}</div>
-          <div class="font-editorial" style="font-size:1.2rem;font-weight:700;margin-top:0.2rem;">${s.title}</div>
-          <div style="font-size:0.75rem;color:#A6C4B8;margin-top:0.2rem;">${s.mosque} · ${s.date}</div>
+        <button type="button" onclick="selectSermon('${s.id}')" style="width:100%;border-radius:8px;border:1px solid ${s.id === cur.id ? '#E2B974' : 'rgba(200,155,84,0.2)'};background:${s.id === cur.id ? '#16362D' : '#112922'};padding:1rem;text-align:right;color:#FFFFFF;cursor:pointer;">
+          <div class="tabular-nums" style="display:flex;justify-content:space-between;font-size:0.75rem;"><span style="font-weight:600;color:#E2B974;">${s.num}</span><span style="color:#D5CEC0;">${s.date}</span></div>
+          <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${s.title}</h3>
+          <p style="margin:0.25rem 0 0;font-size:0.75rem;color:#D5CEC0;">${s.mosque} · ${s.topic}</p>
         </button>
       `).join('');
 
       byId('sermonReader').innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding-bottom:1rem;border-bottom:1px solid var(--emerald-border);">
-          <div>
-            <div style="font-size:0.78rem;color:var(--gold-light);">${cur.num} · ${cur.mosque} · ${cur.date}</div>
-            <h3 class="font-editorial" style="font-size:1.7rem;margin-top:0.25rem;">${cur.title}</h3>
-          </div>
-          <div style="display:flex;gap:0.4rem;">
-            <button type="button" onclick="changeSermonFont(-2)" class="btn-lapis" style="padding:0.3rem 0.6rem;">أ-</button>
-            <button type="button" onclick="changeSermonFont(2)" class="btn-lapis" style="padding:0.3rem 0.6rem;">أ+</button>
-            <button type="button" onclick="copySermonText('${cur.id}')" class="btn-gold" style="padding:0.3rem 0.7rem;">نسخ النص</button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
+          <div class="tabular-nums" style="font-size:0.75rem;color:#E2B974;">${cur.num} · ${cur.mosque} · ${cur.date}</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <div style="display:flex;gap:0.25rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0D211C;padding:0.25rem;">
+              <button type="button" onclick="setSermonFont(16)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===16?'#C89B54':'transparent'};color:${state.sermonFont===16?'#0A1622':'#D5CEC0'};cursor:pointer;">عادي</button>
+              <button type="button" onclick="setSermonFont(18)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===18?'#C89B54':'transparent'};color:${state.sermonFont===18?'#0A1622':'#D5CEC0'};cursor:pointer;">متوسط</button>
+              <button type="button" onclick="setSermonFont(21)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===21?'#C89B54':'transparent'};color:${state.sermonFont===21?'#0A1622':'#D5CEC0'};cursor:pointer;">كبير</button>
+            </div>
+            <button type="button" onclick="copySermonText('${cur.id}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0D211C;padding:0.375rem 0.75rem;font-size:0.75rem;color:#E2B974;cursor:pointer;">نسخ الخطبة</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;margin-top:1rem;">
-          <div style="background:#0D211C;border:1px solid var(--emerald-border);border-radius:8px;padding:0.85rem;"><div style="font-size:0.75rem;color:var(--gold-light);font-weight:700;">محور الخطبة الأولى</div><p style="margin:0.35rem 0 0;font-size:0.86rem;color:#D6EAE1;">${cur.s1}</p></div>
-          <div style="background:#0D211C;border:1px solid var(--emerald-border);border-radius:8px;padding:0.85rem;"><div style="font-size:0.75rem;color:var(--gold-light);font-weight:700;">محور الخطبة الثانية</div><p style="margin:0.35rem 0 0;font-size:0.86rem;color:#D6EAE1;">${cur.s2}</p></div>
+        <h3 class="font-editorial" style="margin-top:1.5rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
+        <div style="margin-top:1.25rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0D211C;padding:1rem;">
+          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الأولى (الموعظة والتقوى)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.s1}</p></div>
+          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الثانية (الشأن المجتمعي)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.s2}</p></div>
         </div>
-        <div style="margin-top:1.25rem;display:grid;gap:0.85rem;font-size:${state.sermonFont}px;line-height:1.9;color:#F2F7F4;">
-          ${cur.excerpts.map(p => `<p style="margin:0;">${p}</p>`).join('')}
+        <div style="margin-top:1.5rem;display:grid;gap:1rem;font-size:${state.sermonFont}px;line-height:1.95;color:#F8F4EC;">
+          ${cur.excerpts.map(p => `<p class="font-editorial" style="margin:0;">${p}</p>`).join('')}
         </div>
       `;
     }
     window.setSermonCat = (c) => { state.sermonCat = c; renderSermons(); };
     window.selectSermon = (id) => { state.activeSermonId = id; renderSermons(); };
-    window.changeSermonFont = (d) => { state.sermonFont = Math.min(24, Math.max(15, state.sermonFont + d)); renderSermons(); };
+    window.setSermonFont = (sz) => { state.sermonFont = sz; renderSermons(); };
     window.copySermonText = (id) => {
       const s = SERMONS.find(x => x.id === id);
       if (navigator.clipboard) navigator.clipboard.writeText(`${s.title}\n\n${s.excerpts.join('\n\n')}`);
@@ -1437,67 +1959,81 @@
     // 05 Bookshelf 3D + Inspector
     function renderBooks() {
       const cats = ['الكل', 'الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب'];
-      byId('bookTabs').innerHTML = cats.map(c => `<button type="button" class="tab-pill ${state.bookCat === c ? 'active' : ''}" onclick="setBookCat('${c}')">${c}</button>`).join('');
+      byId('bookTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn" style="background:${state.bookCat === c ? '#1B3B5A' : 'transparent'};color:${state.bookCat === c ? '#FFFFFF' : '#44403C'};" onclick="setBookCat('${c}')">${c}</button>`).join('');
       const list = BOOKS.filter(b => (state.bookCat === 'الكل' || b.cat === state.bookCat) && (!state.bookQuery || b.title.includes(state.bookQuery) || b.syn.includes(state.bookQuery)));
-      const cur = list.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
+      const cur = BOOKS.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
 
-      byId('bookShelf').innerHTML = list.map((b, idx) => `
-        <button type="button" onclick="selectBook('${b.id}')" class="book-3d-btn ${cur.id === b.id ? 'selected' : ''}" style="background:${BOOK_PALETTES[idx % BOOK_PALETTES.length]};">
-          <span class="book-spine"></span>
-          <span style="font-size:0.72rem;color:var(--gold-light);padding-right:0.5rem;">${b.cat}</span>
-          <span class="font-editorial" style="font-size:1.15rem;font-weight:700;line-height:1.45;padding-right:0.5rem;">${b.title}</span>
-          <span style="font-size:0.72rem;color:#D6CEBE;padding-right:0.5rem;">${b.vol}</span>
-        </button>
+      byId('bookShelf').innerHTML = list.map((b, i) => `
+        <div class="perspective-book">
+          <button type="button" onclick="selectBook('${b.id}')" class="book-3d ${cur.id === b.id ? 'selected' : ''}" style="background:${BOOK_BINDINGS[i % BOOK_BINDINGS.length]};">
+            <div style="display:flex;justify-content:space-between;width:100%;border-bottom:1px solid rgba(200,155,84,0.3);padding-bottom:0.5rem;font-size:10px;" class="tabular-nums">
+              <span style="color:#E2B974;">${pad2(i + 1)}</span>
+              <span style="color:#D5CEC0;">${b.cat}</span>
+            </div>
+            <div style="margin:auto 0;padding:0.5rem 0;">
+              <h3 class="font-editorial" style="font-size:1.125rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${b.title}</h3>
+            </div>
+            <div style="width:100%;border-top:1px solid rgba(200,155,84,0.3);padding-top:0.5rem;font-size:10px;color:#D5CEC0;">الشيخ عبدالعظيم المهتدي</div>
+          </button>
+        </div>
       `).join('');
 
+      const isSaved = state.savedBooks.has(cur.id);
       byId('bookInspector').innerHTML = `
-        <div style="font-size:0.78rem;color:var(--gold-light);font-weight:700;">بطاقة الكتاب · ${cur.cat}</div>
-        <h3 class="font-editorial" style="font-size:1.7rem;margin-top:0.35rem;">${cur.title}</h3>
-        <div style="font-size:0.8rem;color:#B7C6D5;margin-top:0.25rem;">${cur.vol} · ${cur.yr}</div>
-        <p style="margin-top:1rem;color:#DCE5EE;font-size:0.92rem;">${cur.syn}</p>
-        <ul style="margin-top:0.75rem;padding-right:1.15rem;color:#C2CFDC;font-size:0.85rem;">
-          ${cur.topics.map(t => `<li>${t}</li>`).join('')}
-        </ul>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.25rem;">
-          <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold">بحث الكتاب في قوقل ↗</a>
-          <button type="button" onclick="toggleSaveBook('${cur.id}')" class="btn-lapis">${state.savedBooks.has(cur.id) ? '★ في قائمة القراءة' : '☆ إضافة لقائمة القراءة'}</button>
-          <button type="button" onclick="copyCitation('${cur.id}')" class="btn-lapis">نسخ التوثيق</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:0.75rem;">
+          <span style="font-size:0.75rem;font-weight:600;color:#E2B974;">البطاقة الببليوغرافية للكتاب المختار</span>
+          <button type="button" onclick="toggleSaveBook('${cur.id}')" style="display:inline-flex;align-items:center;gap:0.3rem;border-radius:4px;border:1px solid ${isSaved ? '#C89B54' : 'rgba(200,155,84,0.3)'};background:${isSaved ? '#C89B54' : 'transparent'};color:${isSaved ? '#0A1622' : '#D5CEC0'};padding:0.25rem 0.625rem;font-size:11px;font-weight:500;cursor:pointer;">${isSaved ? ICONS.bookmarkFilled + '<span>محفوظ للقراءة</span>' : ICONS.bookmark + '<span>حفظ</span>'}</button>
+        </div>
+        <div style="margin-top:1.25rem;">
+          <div style="font-size:0.75rem;color:#E2B974;">${cur.cat} · ${cur.vol}</div>
+          <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.65rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
+          <p style="margin-top:1rem;font-size:0.875rem;line-height:1.85;color:#D5CEC0;">${cur.syn}</p>
+          <div style="margin-top:1.25rem;border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:1rem;">
+            <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">أبرز محاور الكتاب</h4>
+            <ul style="list-style:none;margin:0.625rem 0 0;padding:0;display:grid;gap:0.5rem;">
+              ${cur.topics.map((t, idx) => `<li style="display:flex;gap:0.625rem;font-size:0.75rem;color:#F8F4EC;"><span class="font-editorial tabular-nums" style="font-size:0.875rem;font-weight:700;color:#E2B974;">${pad2(idx + 1)}.</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1rem;">
+            <button type="button" onclick="copyCitation('${cur.id}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0A1622;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;cursor:pointer;">نسخ التوثيق</button>
+            <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold">البحث والتحميل في قوقل ↗</a>
+          </div>
         </div>
       `;
     }
     window.setBookCat = (c) => { state.bookCat = c; renderBooks(); };
     window.selectBook = (id) => { state.activeBookId = id; renderBooks(); };
     window.toggleSaveBook = (id) => { if (state.savedBooks.has(id)) state.savedBooks.delete(id); else state.savedBooks.add(id); renderBooks(); };
-    window.copyCitation = (id) => {
-      const b = BOOKS.find(x => x.id === id);
-      if (navigator.clipboard) navigator.clipboard.writeText(`المهتدي البحراني، عبدالعظيم. «${b.title}». (${b.vol}).`);
-    };
+    window.copyCitation = (id) => { const b = BOOKS.find(x => x.id === id); if (navigator.clipboard) navigator.clipboard.writeText(`${b.title} — سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني`); };
     byId('bookSearch').addEventListener('input', (e) => { state.bookQuery = e.target.value.trim(); renderBooks(); });
 
     // 06 Gallery Exhibition Hall
     function renderGallery() {
       const cats = ['الكل', 'بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات'];
-      byId('galleryTabs').innerHTML = cats.map(c => `<button type="button" class="tab-pill ${state.galleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>`).join('');
+      byId('galleryTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.galleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>`).join('');
       const list = GALLERY.filter(g => state.galleryCat === 'الكل' || g.cat === state.galleryCat);
       const cur = list.find(g => g.id === state.activeGalleryId) || list[0];
 
       byId('galleryStage').innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;align-items:center;">
-          <div style="position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#090B0E;cursor:pointer;" onclick="openLightbox('${cur.id}')">
-            <img src="${cur.img}" alt="${cur.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
-          </div>
-          <div>
-            <div style="font-size:0.78rem;color:var(--gold-light);font-weight:700;">${cur.fig} · ${cur.cat} · ${cur.loc}</div>
-            <h3 class="font-editorial" style="font-size:1.75rem;margin-top:0.35rem;">${cur.title}</h3>
-            <p style="margin-top:0.75rem;color:#B8C0CC;font-size:0.92rem;">${cur.cap}</p>
-            <button type="button" onclick="openLightbox('${cur.id}')" class="btn-gold" style="margin-top:1rem;">تكبير اللوحة الأرشيفية</button>
-          </div>
+        <div style="position:relative;aspect-ratio:16/10;width:100%;overflow:hidden;border-radius:6px;background:#000;">
+          <img src="${cur.img}" alt="${cur.title}" style="width:100%;height:100%;object-fit:cover;object-position:${cur.isPortrait ? 'top' : 'center'};display:block;" onerror="this.style.display='none'" />
+          <button type="button" onclick="openLightbox('${cur.id}')" style="position:absolute;left:0.75rem;top:0.75rem;border:none;border-radius:6px;background:rgba(0,0,0,0.72);padding:0.45rem 0.75rem;font-size:0.75rem;color:#FFFFFF;cursor:pointer;">تكبير ومعاينة</button>
+        </div>
+        <div style="margin-top:1rem;padding:0 0.5rem 0.25rem;">
+          <div style="font-size:0.75rem;font-weight:600;color:#E2B974;">${cur.fig} · ${cur.loc}</div>
+          <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.5rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
+          <p style="margin:0.25rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.cap}</p>
         </div>
       `;
 
       byId('galleryStrip').innerHTML = list.map(g => `
-        <button type="button" onclick="selectGallery('${g.id}')" style="padding:0;border-radius:8px;overflow:hidden;border:2px solid ${g.id === cur.id ? 'var(--gold)' : '#282F3C'};background:#171B22;cursor:pointer;text-align:right;">
-          <img src="${g.img}" alt="${g.title}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;" onerror="this.style.display='none'" />
+        <button type="button" onclick="selectGallery('${g.id}')" style="display:flex;align-items:center;gap:0.75rem;border-radius:8px;border:1px solid ${g.id === cur.id ? '#C89B54' : 'rgba(255,255,255,0.1)'};background:${g.id === cur.id ? '#1F252F' : '#171B22'};padding:0.625rem;text-align:right;cursor:pointer;">
+          <img src="${g.img}" alt="${g.title}" style="width:80px;height:56px;object-fit:cover;object-position:${g.isPortrait ? 'top' : 'center'};border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
+          <div style="min-width:0;">
+            <div style="font-size:11px;font-weight:500;color:#E2B974;">${g.fig}</div>
+            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.title}</div>
+            <div style="font-size:11px;color:#D5CEC0;">${g.loc}</div>
+          </div>
         </button>
       `).join('');
     }
@@ -1507,11 +2043,11 @@
       const g = GALLERY.find(x => x.id === id);
       byId('sharedModalContent').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-          <strong class="font-editorial" style="font-size:1.3rem;">${g.fig} — ${g.title}</strong>
-          <button type="button" onclick="closeModal()" class="btn-lapis">إغلاق ✕</button>
+          <strong class="font-editorial" style="font-size:1.35rem;">${g.fig} — ${g.title}</strong>
+          <button type="button" onclick="closeModal()" class="mini-icon-btn">إغلاق ✕</button>
         </div>
-        <img src="${g.img}" alt="${g.title}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;" />
-        <p style="margin-top:0.75rem;color:#C2CFDC;font-size:0.9rem;">${g.cap} (${g.loc})</p>
+        <img src="${g.img}" alt="${g.title}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000;" />
+        <p style="margin-top:0.75rem;color:#D5CEC0;font-size:0.875rem;">${g.cap} (${g.loc})</p>
       `;
       byId('sharedModal').classList.add('open');
     };
@@ -1519,52 +2055,68 @@
     // 07 Q&A + Smart Question Matcher
     function renderQA() {
       const cats = ['الكل', 'الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
-      byId('qaTabs').innerHTML = cats.map(c => `<button type="button" class="tab-pill ${state.qaCat === c ? 'active' : ''}" onclick="setQaCat('${c}')">${c}</button>`).join('');
+      byId('qaTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.qaCat === c ? 'active' : ''}" onclick="setQaCat('${c}')">${c}</button>`).join('');
       const list = QA_ITEMS.filter(item => (state.qaCat === 'الكل' || item.cat === state.qaCat) && (!state.qaQuery || item.q.includes(state.qaQuery) || item.a.includes(state.qaQuery)));
 
-      byId('qaList').innerHTML = list.map(item => `
-        <div style="border:1px solid #D8CEBC;border-radius:10px;background:var(--sandstone-card);margin-bottom:0.75rem;overflow:hidden;">
-          <button type="button" onclick="toggleQa('${item.id}')" style="width:100%;border:none;background:transparent;text-align:right;padding:1.1rem 1.25rem;display:flex;justify-content:space-between;gap:1rem;cursor:pointer;color:var(--ink-dark);">
-            <div>
-              <div style="font-size:0.75rem;color:#8A5D24;font-weight:700;">${item.cat}</div>
-              <div class="font-editorial" style="font-size:1.2rem;font-weight:700;">${item.q}</div>
-            </div>
-            <span style="font-size:1.25rem;">${state.openQaId === item.id ? '−' : '+'}</span>
-          </button>
-          ${state.openQaId === item.id ? `<div style="border-top:1px solid #E2D9C7;padding:1rem 1.25rem;font-size:0.92rem;color:var(--ink-muted);"><p style="margin:0;color:var(--ink-dark);">${item.a}</p><div style="margin-top:0.5rem;font-size:0.78rem;color:#8A5D24;">${item.ref}</div></div>` : ''}
-        </div>
-      `).join('');
+      byId('qaList').innerHTML = list.map((item, idx) => {
+        const isOpen = state.openQaIds.has(item.id);
+        const isHelp = state.helpfulQaIds.has(item.id);
+        return `
+          <div style="overflow:hidden;border-radius:8px;border:1px solid #D6CBB4;background:#FAF6EE;">
+            <button type="button" onclick="toggleQa('${item.id}')" style="width:100%;border:none;background:transparent;padding:1.25rem;text-align:right;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;cursor:pointer;color:#1C1917;">
+              <div>
+                <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">سؤال ${pad2(idx + 1)} · ${item.cat}</div>
+                <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${item.q}</h3>
+              </div>
+              <span style="font-size:1.25rem;color:#57534E;">${isOpen ? '−' : '+'}</span>
+            </button>
+            ${isOpen ? `
+              <div style="border-top:1px solid #D6CBB4;background:#FFFFFF;padding:1rem 1.25rem;">
+                <p style="margin:0;font-size:0.875rem;line-height:1.9;color:#292524;">${item.a}</p>
+                <div style="margin-top:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-top:1px solid #E4DEC9;padding-top:0.75rem;">
+                  <span style="font-size:0.75rem;font-weight:500;color:#8C6239;">المرجع: ${item.ref}</span>
+                  <div style="display:flex;gap:0.5rem;">
+                    <button type="button" onclick="toggleQaHelp('${item.id}')" style="border-radius:4px;border:1px solid ${isHelp ? '#0F2336' : '#D6CBB4'};background:${isHelp ? '#0F2336' : '#FAF6EE'};color:${isHelp ? '#FFFFFF' : '#44403C'};padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">${isHelp ? 'أفادني (١)' : 'أفادني'}</button>
+                    <button type="button" onclick="copyQaAns('${item.id}')" style="border-radius:4px;border:1px solid #D6CBB4;background:#FAF6EE;color:#44403C;padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">نسخ</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
 
       byId('userQuestionsBox').innerHTML = state.userQuestions.length
-        ? `<div style="border-top:1px solid #243B53;padding-top:1rem;"><div style="font-size:0.8rem;font-weight:700;color:var(--gold-light);margin-bottom:0.5rem;">أسئلتك المرسلة (${state.userQuestions.length})</div>${state.userQuestions.map(u => `<div style="padding:0.65rem;border:1px solid #243B53;border-radius:8px;margin-bottom:0.45rem;font-size:0.82rem;background:#132A40;"><strong>${u.cat}</strong> — ${u.text}<div style="color:#9BB0C4;margin-top:0.2rem;">${u.name}</div></div>`).join('')}</div>`
+        ? `<div style="border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;"><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الأسئلة المرسلة حديثاً (${state.userQuestions.length})</h4><div style="margin-top:0.75rem;display:grid;gap:0.625rem;">${state.userQuestions.slice(0, 4).map(u => `<div style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:0.75rem;font-size:0.75rem;"><div style="display:flex;justify-content:space-between;color:#E2B974;"><span>${u.name}</span><span>${u.cat}</span></div><p style="margin:0.375rem 0 0;color:#F8F4EC;">${u.text}</p></div>`).join('')}</div></div>`
         : '';
     }
     window.setQaCat = (c) => { state.qaCat = c; renderQA(); };
-    window.toggleQa = (id) => { state.openQaId = state.openQaId === id ? null : id; renderQA(); };
-    window.jumpToQa = (id) => { state.qaCat = 'الكل'; state.openQaId = id; renderQA(); document.getElementById('qa').scrollIntoView({ behavior: 'smooth' }); };
+    window.toggleQa = (id) => { if (state.openQaIds.has(id)) state.openQaIds.delete(id); else state.openQaIds.add(id); renderQA(); };
+    window.toggleQaHelp = (id) => { if (state.helpfulQaIds.has(id)) state.helpfulQaIds.delete(id); else state.helpfulQaIds.add(id); renderQA(); };
+    window.copyQaAns = (id) => { const x = QA_ITEMS.find(q => q.id === id); if (navigator.clipboard) navigator.clipboard.writeText(`السؤال: ${x.q}\n\nالجواب: ${x.a}`); };
+    window.jumpToQa = (id) => { state.qaCat = 'الكل'; state.openQaIds.add(id); renderQA(); document.getElementById('qa').scrollIntoView({ behavior: 'smooth' }); };
 
     byId('qaSearch').addEventListener('input', (e) => { state.qaQuery = e.target.value.trim(); renderQA(); });
     byId('questionText').addEventListener('input', (e) => {
-      const words = e.target.value.trim().split(/\s+/).filter(w => w.length >= 2);
+      const words = e.target.value.trim().split(/\s+/).filter(w => w.length >= 3);
       const box = byId('smartMatchesBox');
       if (!words.length) { box.style.display = 'none'; return; }
       const matches = QA_ITEMS.filter(q => words.some(w => q.q.includes(w) || q.a.includes(w))).slice(0, 2);
       if (!matches.length) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      box.innerHTML = `<div style="font-size:0.75rem;color:var(--gold-light);font-weight:700;margin-bottom:0.35rem;">إجابات مشابهة مقترحة من الأرشيف:</div>` +
-        matches.map(m => `<button type="button" onclick="jumpToQa('${m.id}')" style="display:block;width:100%;text-align:right;background:transparent;border:none;color:#F8F4EC;font-size:0.8rem;padding:0.25rem 0;cursor:pointer;text-decoration:underline;">• ${m.q}</button>`).join('');
+      box.innerHTML = `<p style="margin:0;font-size:11px;font-weight:600;color:#E2B974;">إجابات من الأرشيف ذات صلة بسؤالك:</p><div style="margin-top:0.5rem;display:grid;gap:0.375rem;">${matches.map(m => `<button type="button" onclick="jumpToQa('${m.id}')" style="border:none;background:transparent;text-align:right;color:#F8F4EC;font-size:0.75rem;cursor:pointer;text-decoration:underline;">${m.q}</button>`).join('')}</div>`;
     });
 
     byId('questionForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const text = byId('questionText').value.trim();
-      if (text.length < 8) { byId('qaError').textContent = 'يرجى كتابة نص السؤال بوضوح (٨ أحرف على الأقل).'; byId('qaError').style.display = 'block'; return; }
+      if (text.length < 10) { byId('qaError').textContent = 'يرجى كتابة سؤال واضح لا يقل عن ١٠ أحرف.'; byId('qaError').style.display = 'block'; return; }
       byId('qaError').style.display = 'none';
-      state.userQuestions.unshift({ name: byId('senderName').value.trim() || 'سائل من زوار الموقع', cat: byId('questionCat').value, text });
-      localStorage.setItem('muhtadi_qa_v2', JSON.stringify(state.userQuestions));
+      state.userQuestions.unshift({ name: byId('senderName').value.trim() || 'سائل كريم', cat: byId('questionCat').value, text });
+      localStorage.setItem('muhtadi_qa_v3', JSON.stringify(state.userQuestions));
       byId('questionText').value = '';
       byId('smartMatchesBox').style.display = 'none';
-      byId('qaSuccess').style.display = 'block';
+      byId('qaSuccess').style.display = 'flex';
       renderQA();
     });
 
@@ -1573,10 +2125,10 @@
       byId('sharedModalContent').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
           <strong class="font-editorial" style="font-size:1.35rem;">البحث الشامل في الأرشيف</strong>
-          <button type="button" onclick="closeModal()" class="btn-lapis">إغلاق ✕</button>
+          <button type="button" onclick="closeModal()" class="mini-icon-btn">إغلاق ✕</button>
         </div>
-        <input type="search" id="globalModalInput" class="input-field input-dark" style="width:100%;margin-bottom:1rem;" placeholder="ابحث في الكتب، الصوتيات، المرئيات، خطب الجمعة..." autofocus />
-        <div id="globalModalResults" style="color:#B7C6D5;font-size:0.875rem;">اكتب كلمة مثل: التسقيط، البحرين، المتقين، الشباب...</div>
+        <input type="search" id="globalModalInput" class="input-dark" style="padding:0.75rem 1rem;margin-bottom:1rem;" placeholder="ابحث في المؤلفات، الصوتيات، المرئيات، خطب الجمعة، والأسئلة..." autofocus />
+        <div id="globalModalResults" style="color:#D5CEC0;font-size:0.875rem;">جرّب كلمات مثل: التسقيط، علماء البحرين، خطبة المتقين، الشباب، القرآن</div>
       `;
       byId('sharedModal').classList.add('open');
       byId('globalModalInput').addEventListener('input', (ev) => {
@@ -1589,7 +2141,7 @@
         SERMONS.forEach(s => { if (s.title.includes(q) || s.s1.includes(q)) res.push({ t: 'خطبة جمعة', l: s.title, h: '#friday-sermons' }); });
         QA_ITEMS.forEach(x => { if (x.q.includes(q) || x.a.includes(q)) res.push({ t: 'سؤال وجواب', l: x.q, h: '#qa' }); });
         byId('globalModalResults').innerHTML = res.length
-          ? res.map(r => `<a href="${r.h}" onclick="closeModal()" style="display:block;padding:0.75rem;border-bottom:1px solid #243B53;"><span style="color:var(--gold-light);font-size:0.75rem;">${r.t}</span><div class="font-editorial" style="font-size:1.1rem;font-weight:700;color:#F8F4EC;">${r.l}</div></a>`).join('')
+          ? res.map(r => `<a href="${r.h}" onclick="closeModal()" style="display:block;padding:0.75rem;border-bottom:1px solid #243B53;"><span style="color:#E2B974;font-size:0.75rem;">${r.t}</span><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${r.l}</div></a>`).join('')
           : 'لا توجد نتائج مطابقة.';
       });
     });
@@ -1597,7 +2149,7 @@
     window.closeModal = () => byId('sharedModal').classList.remove('open');
     byId('sharedModal').addEventListener('click', (e) => { if (e.target === byId('sharedModal')) window.closeModal(); });
 
-    renderHero(); renderBio(); renderAudio(); renderVideos(); renderSermons(); renderBooks(); renderGallery(); renderQA();
+    renderCompass(); renderHero(); renderBio(); renderAudio(); renderVideos(); renderSermons(); renderBooks(); renderGallery(); renderQA();
   </script>
 </body>
 </html>
