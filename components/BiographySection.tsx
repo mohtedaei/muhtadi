@@ -10,14 +10,15 @@ import {
   INSTITUTIONS,
   MENTORS,
 } from '@/lib/scholar-data';
+import scholarRooftopImg from '@/src/assets/images/scholar_rooftop_restored_1796743146982.jpg';
 
 const JOURNEY_STATIONS = [
   {
     city: 'المحرق',
     year: '١٩٦٠م',
     stageId: 'early-najaf',
-    image: ARCHIVE_IMAGES.bahrainMosque,
-    caption: 'مدينة المحرق — مسقط رأس سماحته ومنطلق خطبه الأولى في مسجد الرضا',
+    image: scholarRooftopImg,
+    caption: 'النجف الأشرف - رحلة طلب العلم منذ الصغر',
   },
   {
     city: 'النجف الأشرف',
