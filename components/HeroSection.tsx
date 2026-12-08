@@ -117,9 +117,9 @@ export default function HeroSection() {
         <GeometricPattern className="opacity-[0.07] text-[#C89B54]" />
       </div>
 
-      <div className="relative mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-14">
+      <div className="relative mx-auto max-w-[1200px] px-4 py-7 sm:px-6 sm:py-10 lg:py-14">
         {/* Top Action Strip */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4 sm:mb-8">
           <p className="text-xs font-medium text-[#E2B974]">
             البوابة العلمية والتبليغية · المحرق — مملكة البحرين
           </p>
@@ -127,14 +127,14 @@ export default function HeroSection() {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#C89B54]/35 bg-[#13283D]/80 px-4 py-2 text-xs font-medium text-[#F8F4EC] transition-colors hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap shrink-0"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#C89B54]/35 bg-[#13283D]/80 px-3.5 py-2 text-xs font-medium text-[#F8F4EC] transition-colors hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap shrink-0 sm:px-4"
           >
             <Search className="h-3.5 w-3.5 text-[#E2B974]" />
             <span>البحث السريع في جميع الأقسام</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-stretch gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Editorial & Interactive Quote Deck Column */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -143,20 +143,20 @@ export default function HeroSection() {
             className="flex flex-col justify-between lg:col-span-7"
           >
             <div>
-              <h1 className="font-editorial text-4xl font-bold leading-[1.28] text-[#F8F4EC] [text-wrap:balance] sm:text-5xl lg:text-[3.45rem]">
+              <h1 className="font-editorial text-3xl font-bold leading-[1.3] text-[#F8F4EC] [text-wrap:balance] sm:text-5xl lg:text-[3.45rem]">
                 سماحة العلامة الشيخ{' '}
                 <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
                 البحراني
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-[1.85] text-[#D5CEC0] sm:text-[17px]">
+              <p className="mt-4 max-w-2xl text-sm leading-[1.85] text-[#D5CEC0] sm:mt-5 sm:text-[17px]">
                 عالم دين، ومؤلف لأكثر من مائة مصنّف، وخطيب منبري وباحث إسلامي
                 بحريني. امتد عطاؤه بين حوزات النجف الأشرف وقم ومشهد والبحرين في
                 التفسير والتراجم وتوجيه الشباب وإحياء المنبر الحسيني.
               </p>
 
               {/* Interactive Flipping Quote Card */}
-              <div className="mt-7 rounded-lg border border-[#C89B54]/30 bg-[#12263A]/85 p-5 backdrop-blur-sm">
+              <div className="mt-5 rounded-lg border border-[#C89B54]/30 bg-[#12263A]/85 p-4 backdrop-blur-sm sm:mt-7 sm:p-5">
                 <div className="flex items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-3">
                   <span className="text-xs font-semibold text-[#E2B974] tabular-nums">
                     إضاءة فكرية · {quoteIdx + 1} من {CURATED_QUOTES.length}
@@ -204,7 +204,7 @@ export default function HeroSection() {
                   </div>
                 </div>
 
-                <div className="mt-3 min-h-[5.5rem]">
+                <div className="mt-3 min-h-[4.5rem] sm:min-h-[5.5rem]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={quoteIdx}
@@ -213,7 +213,7 @@ export default function HeroSection() {
                       exit={{ opacity: 0, x: 10 }}
                       transition={{ duration: 0.22 }}
                     >
-                      <blockquote className="font-editorial text-xl leading-relaxed text-[#F8F4EC] sm:text-2xl">
+                      <blockquote className="font-editorial text-lg leading-relaxed text-[#F8F4EC] sm:text-2xl">
                         {activeQuote.text}
                       </blockquote>
                       <p className="mt-2 text-xs text-[#E2B974]">
@@ -225,10 +225,10 @@ export default function HeroSection() {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
               <a
                 href="#audio"
-                className="inline-flex items-center gap-2 rounded-md bg-[#C89B54] px-6 py-3 text-sm font-semibold text-[#0A1622] transition-colors duration-150 hover:bg-[#D9B06D] whitespace-nowrap shrink-0"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#C89B54] px-5 py-2.5 text-sm font-semibold text-[#0A1622] transition-colors duration-150 hover:bg-[#D9B06D] whitespace-nowrap sm:w-auto sm:px-6 sm:py-3"
               >
                 <Headphones className="h-4 w-4" />
                 <span>الاستماع لصوت الشيعة</span>
@@ -236,7 +236,7 @@ export default function HeroSection() {
 
               <a
                 href="#books"
-                className="inline-flex items-center gap-2 rounded-md border border-[#C89B54]/40 bg-[#12263A]/80 px-6 py-3 text-sm font-medium text-[#F8F4EC] transition-colors duration-150 hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap shrink-0"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#C89B54]/40 bg-[#12263A]/80 px-5 py-2.5 text-sm font-medium text-[#F8F4EC] transition-colors duration-150 hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap sm:w-auto sm:px-6 sm:py-3"
               >
                 <BookOpen className="h-4 w-4 text-[#E2B974]" />
                 <span>استكشاف المؤلفات</span>
@@ -252,7 +252,7 @@ export default function HeroSection() {
             className="flex flex-col lg:col-span-5"
           >
             <div className="flex flex-1 flex-col rounded-lg border border-[#C89B54]/30 bg-[#12263A]/80 p-3">
-              <div className="relative aspect-[3/4] w-full flex-1 overflow-hidden rounded-md bg-[#0A1622] lg:min-h-[430px]">
+              <div className="relative aspect-[3/4] min-h-[300px] w-full flex-1 overflow-hidden rounded-md bg-[#0A1622] sm:min-h-[380px] lg:min-h-[430px]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeShowcase.id}
@@ -308,7 +308,7 @@ export default function HeroSection() {
         </div>
 
         {/* Interactive 7-Portal Command Dock */}
-        <div className="mt-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-7">
           {PORTAL_DOCK.map((portal) => {
             const Icon = portal.icon;
             return (

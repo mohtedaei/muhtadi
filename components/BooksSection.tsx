@@ -72,7 +72,7 @@ export default function BooksSection() {
   return (
     <section
       id="books"
-      className="border-b border-[#D6CBB4] bg-[#ECE3D1] py-16 text-[#1C1917] lg:py-20"
+      className="border-b border-[#D6CBB4] bg-[#ECE3D1] py-11 text-[#1C1917] sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
@@ -81,7 +81,7 @@ export default function BooksSection() {
             <p className="text-xs font-semibold text-[#8C6239]">
               القسم الخامس · مفهرسة عبر المكتبات الرقمية ومحرك البحث قوقل
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] sm:text-4xl">
+            <h2 className="mt-1.5 font-editorial text-2xl font-bold text-[#1C1917] sm:text-4xl">
               ٠٥. خزانة المؤلفات والكتب المطبوعة
             </h2>
           </div>
@@ -153,7 +153,7 @@ export default function BooksSection() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                 {filteredBooks.map((book, index) => {
                   const palette = BINDING_PALETTES[index % BINDING_PALETTES.length];
                   const isActive = selectedBook.id === book.id;
@@ -162,26 +162,26 @@ export default function BooksSection() {
                       <button
                         type="button"
                         onClick={() => setSelectedBook(book)}
-                        className={`book-3d relative flex aspect-[3/4] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-md border-2 p-4 text-right text-[#F8F4EC] shadow-md ${palette.bg} ${
+                        className={`book-3d relative flex aspect-[3/4] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-md border-2 p-3 text-right text-[#F8F4EC] shadow-md sm:p-4 ${palette.bg} ${
                           isActive
                             ? 'ring-2 ring-[#C89B54] ring-offset-2 ring-offset-[#ECE3D1] border-[#E2B974]'
                             : palette.border
                         }`}
                       >
-                        <div className="flex items-center justify-between border-b border-[#C89B54]/30 pb-2 text-[10px] tabular-nums">
+                        <div className="flex items-center justify-between border-b border-[#C89B54]/30 pb-1.5 text-[10px] tabular-nums sm:pb-2">
                           <span className={palette.accent}>
                             {String(index + 1).padStart(2, '0')}
                           </span>
-                          <span className="text-[#D5CEC0]">{book.category}</span>
+                          <span className="truncate text-[#D5CEC0]">{book.category}</span>
                         </div>
 
-                        <div className="my-auto py-2">
-                          <h3 className="font-editorial text-lg font-bold leading-snug text-white">
+                        <div className="my-auto py-1.5 sm:py-2">
+                          <h3 className="font-editorial text-sm font-bold leading-snug text-white sm:text-lg">
                             {book.title}
                           </h3>
                         </div>
 
-                        <div className="border-t border-[#C89B54]/30 pt-2 text-[10px] text-[#D5CEC0]">
+                        <div className="border-t border-[#C89B54]/30 pt-1.5 text-[10px] text-[#D5CEC0] sm:pt-2">
                           الشيخ عبدالعظيم المهتدي
                         </div>
                       </button>
@@ -194,7 +194,7 @@ export default function BooksSection() {
 
           {/* Live Monograph Inspector Panel */}
           <aside className="lg:col-span-5">
-            <div className="sticky top-20 rounded-lg border border-[#C89B54]/35 bg-[#0F2336] p-6 text-[#F8F4EC] shadow-lg">
+            <div className="rounded-lg border border-[#C89B54]/35 bg-[#0F2336] p-4 text-[#F8F4EC] shadow-lg sm:p-6 lg:sticky lg:top-20">
               <div className="flex items-center justify-between gap-2 border-b border-[#C89B54]/20 pb-3">
                 <span className="text-xs font-semibold text-[#E2B974]">
                   البطاقة الببليوغرافية للكتاب المختار
@@ -237,7 +237,7 @@ export default function BooksSection() {
                   <div className="text-xs text-[#E2B974]">
                     {selectedBook.category} · {selectedBook.volumesOrPages}
                   </div>
-                  <h3 className="mt-1.5 font-editorial text-2xl font-bold leading-snug text-white sm:text-3xl">
+                  <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-white sm:text-3xl">
                     {selectedBook.title}
                   </h3>
 

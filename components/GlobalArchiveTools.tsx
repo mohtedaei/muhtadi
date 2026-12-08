@@ -207,7 +207,7 @@ export default function GlobalArchiveTools() {
             role="dialog"
             aria-modal="true"
             aria-label="البحث الشامل في الأرشيف"
-            className="fixed inset-0 z-50 flex items-start justify-center bg-[#060E16]/75 p-4 pt-16 backdrop-blur-sm sm:pt-24"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-[#060E16]/75 p-3 pt-8 backdrop-blur-sm sm:p-4 sm:pt-24"
             onClick={() => setSearchOpen(false)}
           >
             <motion.div
@@ -323,7 +323,7 @@ export default function GlobalArchiveTools() {
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-2.5 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"

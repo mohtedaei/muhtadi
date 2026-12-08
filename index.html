@@ -913,9 +913,272 @@
       display: block;
     }
 
+    /* Audio Console Responsive */
+    .audio-console {
+      margin-top: 2rem;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: #152431;
+      padding: 1.5rem;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .audio-console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .audio-console-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .audio-console-meta {
+      font-size: 0.75rem;
+      color: #E2B974;
+    }
+
+    .audio-console-title {
+      margin-top: 0.375rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #FFFFFF;
+    }
+
+    .audio-console-sum {
+      margin-top: 0.5rem;
+      max-width: 42rem;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #D5CEC0;
+    }
+
+    .audio-console-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .audio-controls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .audio-transport-row,
+    .audio-secondary-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .audio-btn-step {
+      height: 40px;
+      width: 40px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: #0F1B24;
+      color: #F8F4EC;
+      cursor: pointer;
+    }
+
+    .audio-btn-play {
+      height: 44px;
+      padding: 0 1.25rem;
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+
+    .audio-btn-sub {
+      height: 40px;
+      padding: 0 0.75rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-scrub-wrap {
+      margin-top: 1.25rem;
+      border-top: 1px solid rgba(200, 155, 84, 0.2);
+      padding-top: 1rem;
+    }
+
+    .audio-scrub-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .audio-time-label {
+      width: 3rem;
+      font-size: 0.75rem;
+      color: #D5CEC0;
+      flex-shrink: 0;
+    }
+
+    .audio-scrub-footer {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #D5CEC0;
+    }
+
+    /* Section & Component Responsive Helpers */
+    .hero-quote-text {
+      font-size: 1.35rem;
+      line-height: 1.65;
+      color: #F8F4EC;
+    }
+
+    .hero-cta-row {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .bio-article {
+      margin-top: 1.5rem;
+      border-radius: 8px;
+      border: 1px solid #D6CBB4;
+      background: #F8F4EB;
+      padding: 1.75rem;
+    }
+
+    .bio-aside-card {
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.35);
+      background: #0F2336;
+      padding: 1.5rem;
+      color: #F8F4EC;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .audio-list-item {
+      padding: 1.25rem;
+      border-bottom: 1px solid rgba(200, 155, 84, 0.15);
+    }
+
+    .audio-list-expanded {
+      margin-top: 1rem;
+      border-top: 1px solid rgba(200, 155, 84, 0.15);
+      padding-top: 1rem;
+      padding-right: 3.5rem;
+    }
+
+    .audio-list-points {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .video-spotlight-grid {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.4);
+      background: #0F1B24;
+      color: #F8F4EC;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .video-spotlight-pane {
+      position: relative;
+      min-height: 360px;
+    }
+
+    .video-spotlight-title {
+      margin-top: 0.25rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #FFFFFF;
+    }
+
+    .video-spotlight-chapters {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(200, 155, 84, 0.2);
+      padding: 1.5rem;
+    }
+
+    .sermon-reader-card {
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.3);
+      background: #122B24;
+      padding: 1.75rem;
+    }
+
+    .book-inspector-card {
+      position: sticky;
+      top: 5rem;
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.35);
+      background: #0F2336;
+      padding: 1.5rem;
+      color: #F8F4EC;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .gallery-strip-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    .qa-form-card {
+      border-radius: 8px;
+      border: 1px solid rgba(200, 155, 84, 0.35);
+      background: #0F2336;
+      padding: 1.5rem;
+      color: #F8F4EC;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    }
+
     @media (max-width: 1024px) {
-      .hero-grid, .grid-7-5, .grid-4-8, .grid-8-4 {
+      .hero-grid, .grid-7-5, .grid-4-8, .grid-8-4, .video-spotlight-grid {
         grid-template-columns: 1fr;
+      }
+      .grid-7-5 {
+        gap: 1.75rem;
+      }
+      .video-spotlight-chapters {
+        border-right: none;
+        border-top: 1px solid rgba(200, 155, 84, 0.2);
+        padding: 1.25rem;
+      }
+      .book-inspector-card {
+        position: static;
+      }
+      .gallery-strip-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .audio-console-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .audio-console-controls {
+        align-items: flex-start;
+        width: 100%;
       }
       .portal-dock {
         grid-template-columns: repeat(4, 1fr);
@@ -943,6 +1206,161 @@
       }
       .search-box {
         width: 100%;
+      }
+      .audio-console {
+        margin-top: 1.5rem;
+        padding: 1rem;
+      }
+      .audio-console-top {
+        gap: 1rem;
+      }
+      .audio-console-meta {
+        font-size: 0.6875rem;
+      }
+      .audio-console-title {
+        font-size: 1.25rem;
+      }
+      .audio-console-sum {
+        font-size: 0.8125rem;
+      }
+      .audio-console-controls {
+        gap: 0.75rem;
+      }
+      .wave-bars {
+        height: 2rem;
+        padding: 0;
+      }
+      .wave-bar {
+        width: 4px;
+      }
+      .audio-controls-wrap {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+      .audio-transport-row {
+        gap: 0.5rem;
+        width: 100%;
+      }
+      .audio-btn-step {
+        height: 36px;
+        width: 36px;
+      }
+      .audio-btn-play {
+        flex: 1;
+        height: 40px;
+        padding: 0 0.875rem;
+        font-size: 0.8125rem;
+        justify-content: center;
+      }
+      .audio-secondary-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+      .audio-btn-sub {
+        height: 36px;
+        width: 100%;
+        justify-content: center;
+      }
+      .audio-scrub-wrap {
+        margin-top: 1rem;
+        padding-top: 0.875rem;
+      }
+      .audio-scrub-row {
+        gap: 0.5rem;
+      }
+      .audio-time-label {
+        width: 2.5rem;
+        font-size: 0.6875rem;
+      }
+      .audio-scrub-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.375rem;
+        font-size: 0.6875rem;
+      }
+      .container {
+        padding: 0 1rem;
+      }
+      .header-inner {
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+      }
+      .brand-link {
+        font-size: 1rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hero-inner {
+        padding: 1.75rem 0 2.25rem;
+      }
+      .hero-top-strip {
+        margin-bottom: 1.5rem;
+      }
+      .hero-grid {
+        gap: 1.75rem;
+      }
+      .hero-title {
+        font-size: 1.85rem;
+      }
+      .hero-quote-text {
+        font-size: 1.1rem;
+      }
+      .hero-cta-row {
+        margin-top: 1.5rem;
+        gap: 0.75rem;
+      }
+      .hero-cta-row .btn-gold,
+      .hero-cta-row .btn-dark-outline {
+        width: 100%;
+        justify-content: center;
+        padding: 0.65rem 1.25rem;
+      }
+      .showcase-viewport {
+        min-height: 300px;
+      }
+      .sec-sand, .sec-studio, .sec-ivory, .sec-emerald, .sec-parchment, .sec-obsidian {
+        padding: 2.75rem 0;
+      }
+      .sec-title {
+        font-size: 1.5rem;
+      }
+      .bio-article, .bio-aside-card, .sermon-reader-card, .book-inspector-card, .qa-form-card {
+        padding: 1.125rem;
+      }
+      .audio-list-item {
+        padding: 1rem;
+      }
+      .audio-list-expanded {
+        padding-right: 0;
+      }
+      .audio-list-points {
+        grid-template-columns: 1fr;
+      }
+      .video-spotlight-pane {
+        min-height: 245px;
+      }
+      .video-spotlight-title {
+        font-size: 1.2rem;
+      }
+      .grid-shelf {
+        gap: 0.75rem;
+      }
+      .book-3d {
+        padding: 0.75rem;
+      }
+      .book-3d h3 {
+        font-size: 0.925rem !important;
+      }
+      .gallery-strip-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-box {
+        padding: 1rem;
       }
     }
   </style>
@@ -1040,14 +1458,14 @@
                     </button>
                   </div>
                 </div>
-                <div style="margin-top:0.75rem;min-height:5.25rem;">
-                  <blockquote id="heroQuoteText" class="font-editorial" style="font-size:1.35rem;line-height:1.65;color:#F8F4EC;"></blockquote>
+                <div style="margin-top:0.75rem;min-height:4.5rem;">
+                  <blockquote id="heroQuoteText" class="font-editorial hero-quote-text"></blockquote>
                   <p id="heroQuoteSrc" style="margin:0.5rem 0 0;font-size:0.75rem;color:#E2B974;"></p>
                 </div>
               </div>
             </div>
 
-            <div style="margin-top:2rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem;">
+            <div class="hero-cta-row">
               <a href="#audio" class="btn-gold btn-gold-lg">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
                 <span>الاستماع لصوت الشيعة</span>
@@ -1106,18 +1524,18 @@
               </div>
             </div>
 
-            <article id="bioContent" style="margin-top:1.5rem;border-radius:8px;border:1px solid #D6CBB4;background:#F8F4EB;padding:1.75rem;"></article>
+            <article id="bioContent" class="bio-article"></article>
 
             <figure style="margin:1.5rem 0 0;overflow:hidden;border-radius:8px;border:1px solid #D6CBB4;background:#0F2336;padding:0.75rem;color:#F8F4EC;">
               <div style="position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:6px;">
-                <img id="bioStageImg" src="./src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'" />
+                <img id="bioStageImg" src="./src/assets/images/scholar_rooftop_restored_1796743146982.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'" />
               </div>
               <figcaption id="bioStageCap" class="font-editorial" style="margin-top:0.625rem;padding:0 0.25rem;font-size:0.875rem;color:#E2B974;"></figcaption>
             </figure>
           </div>
 
           <aside>
-            <div style="border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 10px 25px rgba(0,0,0,0.18);">
+            <div class="bio-aside-card">
               <div style="border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
                 <div class="tabs-bar" id="bioSideTabs" style="border:1px solid rgba(200,155,84,0.25);background:#0A1622;">
                   <button type="button" class="tab-btn active" data-sidetab="mentors" style="background:#C89B54;color:#0A1622;font-weight:600;">المشايخ والأساتذة</button>
@@ -1129,9 +1547,9 @@
               <div style="margin-top:1.5rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;">
                 <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;">البطاقة التعريفية المختصرة</h4>
                 <div style="margin-top:0.75rem;display:grid;gap:0.5rem;font-size:0.75rem;">
-                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">الاسم الكامل</span><span style="font-weight:500;color:#F8F4EC;">الشيخ عبدالعظيم المهتدي البحراني</span></div>
-                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">تاريخ الميلاد</span><span class="tabular-nums" style="font-weight:500;color:#F8F4EC;">٢١ شوال ١٣٧٩هـ / ١٨ أبريل ١٩٦٠م</span></div>
-                  <div style="display:flex;justify-content:space-between;gap:1rem;"><span style="color:#D5CEC0;">مسقط الرأس</span><span style="font-weight:500;color:#F8F4EC;">المحرق — مملكة البحرين</span></div>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.25rem 1rem;"><span style="color:#D5CEC0;">الاسم الكامل</span><span style="font-weight:500;color:#F8F4EC;">الشيخ عبدالعظيم المهتدي البحراني</span></div>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.25rem 1rem;"><span style="color:#D5CEC0;">تاريخ الميلاد</span><span class="tabular-nums" style="font-weight:500;color:#F8F4EC;">٢١ شوال ١٣٧٩هـ / ١٨ أبريل ١٩٦٠م</span></div>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.25rem 1rem;"><span style="color:#D5CEC0;">مسقط الرأس</span><span style="font-weight:500;color:#F8F4EC;">المحرق — مملكة البحرين</span></div>
                 </div>
               </div>
             </div>
@@ -1157,7 +1575,7 @@
           </a>
         </div>
 
-        <div id="audioPlayerBox" style="margin-top:2rem;border-radius:8px;border:1px solid rgba(200,155,84,0.3);background:#152431;padding:1.5rem;box-shadow:0 12px 24px rgba(0,0,0,0.28);"></div>
+        <div id="audioPlayerBox" class="audio-console"></div>
 
         <div style="margin-top:2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
@@ -1192,7 +1610,7 @@
           <div class="tabs-bar tabs-bar-ivory" id="videoTabs"></div>
         </div>
 
-        <div id="videoSpotlight" style="margin-top:2rem;display:grid;grid-template-columns:7fr 5fr;overflow:hidden;border-radius:8px;border:1px solid rgba(200,155,84,0.4);background:#0F1B24;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.18);"></div>
+        <div id="videoSpotlight" class="video-spotlight-grid"></div>
         <div class="grid-video-strip" id="videoPlaylist"></div>
       </div>
     </section>
@@ -1217,7 +1635,7 @@
 
         <div class="grid-4-8">
           <div id="sermonIndexList" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
-          <div id="sermonReader" style="border-radius:8px;border:1px solid rgba(200,155,84,0.3);background:#122B24;padding:1.75rem;"></div>
+          <div id="sermonReader" class="sermon-reader-card"></div>
         </div>
       </div>
     </section>
@@ -1247,7 +1665,7 @@
         <div class="grid-7-5" style="margin-top:2rem;">
           <div class="grid-shelf" id="bookShelf"></div>
           <aside>
-            <div id="bookInspector" style="position:sticky;top:5rem;border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.2);"></div>
+            <div id="bookInspector" class="book-inspector-card"></div>
           </aside>
         </div>
       </div>
@@ -1273,7 +1691,7 @@
 
         <div class="grid-8-4">
           <div id="galleryStage" style="overflow:hidden;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:#171B22;padding:0.75rem;"></div>
-          <div id="galleryStrip" style="display:grid;gap:0.75rem;"></div>
+          <div id="galleryStrip" class="gallery-strip-grid"></div>
         </div>
       </div>
     </section>
@@ -1299,7 +1717,7 @@
             <div id="qaList" style="display:grid;gap:0.75rem;"></div>
           </div>
 
-          <div id="qa-form" style="border-radius:8px;border:1px solid rgba(200,155,84,0.35);background:#0F2336;padding:1.5rem;color:#F8F4EC;box-shadow:0 12px 24px rgba(0,0,0,0.2);">
+          <div id="qa-form" class="qa-form-card">
             <div style="display:flex;align-items:center;gap:0.5rem;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2B974" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>
               <h3 class="font-editorial" style="font-size:1.5rem;font-weight:700;color:#FFFFFF;">أرسل سؤالاً علمياً أو تربوياً</h3>
@@ -1748,30 +2166,34 @@
       const bars = waveHeights.map((h, i) => `<span class="wave-bar ${state.isPlaying ? 'active' : ''}" style="height:${h}%;animation-delay:${(i % 5) * 0.11}s"></span>`).join('');
 
       byId('audioPlayerBox').innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;">
-          <div style="flex:1;min-width:240px;">
-            <div style="font-size:0.75rem;color:#E2B974;">${tr.category || tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
-            <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${tr.title}</h3>
-            <p style="margin-top:0.5rem;max-width:42rem;font-size:0.875rem;color:#D5CEC0;">${tr.sum}</p>
+        <div class="audio-console-top">
+          <div class="audio-console-info">
+            <div class="audio-console-meta">${tr.category || tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
+            <h3 class="font-editorial audio-console-title">${tr.title}</h3>
+            <p class="audio-console-sum">${tr.sum}</p>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1rem;flex-shrink:0;">
+          <div class="audio-console-controls">
             <div class="wave-bars">${bars}</div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.625rem;">
-              <button type="button" onclick="stepAudio(-1)" aria-label="السابق" style="height:40px;width:40px;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#F8F4EC;cursor:pointer;">⏮</button>
-              <button type="button" onclick="toggleAudioPlay()" class="btn-gold" style="height:44px;padding:0 1.25rem;font-size:0.875rem;">${state.isPlaying ? ICONS.pause + '<span>إيقاف مؤقت</span>' : ICONS.play + '<span>تشغيل المحاضرة</span>'}</button>
-              <button type="button" onclick="stepAudio(1)" aria-label="التالي" style="height:40px;width:40px;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#F8F4EC;cursor:pointer;">⏭</button>
-              <button type="button" onclick="cycleAudioRate()" class="tabular-nums" style="height:40px;padding:0 0.75rem;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#E2B974;font-size:0.75rem;font-weight:500;cursor:pointer;">${state.audioRate}x</button>
-              <button type="button" onclick="toggleNarration()" style="height:40px;padding:0 0.75rem;border-radius:6px;border:1px solid ${state.narration ? '#E2B974' : 'rgba(200,155,84,0.3)'};background:${state.narration ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${state.narration ? '#E2B974' : '#D5CEC0'};font-size:0.75rem;font-weight:500;cursor:pointer;">نطق الملخص</button>
+            <div class="audio-controls-wrap">
+              <div class="audio-transport-row">
+                <button type="button" onclick="stepAudio(-1)" aria-label="السابق" class="audio-btn-step">⏮</button>
+                <button type="button" onclick="toggleAudioPlay()" class="btn-gold audio-btn-play">${state.isPlaying ? ICONS.pause + '<span>إيقاف مؤقت</span>' : ICONS.play + '<span>تشغيل المحاضرة</span>'}</button>
+                <button type="button" onclick="stepAudio(1)" aria-label="التالي" class="audio-btn-step">⏭</button>
+              </div>
+              <div class="audio-secondary-row">
+                <button type="button" onclick="cycleAudioRate()" class="tabular-nums audio-btn-sub" style="border:1px solid rgba(200,155,84,0.3);background:#0F1B24;color:#E2B974;">${state.audioRate}x</button>
+                <button type="button" onclick="toggleNarration()" class="audio-btn-sub" style="border:1px solid ${state.narration ? '#E2B974' : 'rgba(200,155,84,0.3)'};background:${state.narration ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${state.narration ? '#E2B974' : '#D5CEC0'};">نطق الملخص</button>
+              </div>
             </div>
           </div>
         </div>
-        <div style="margin-top:1.25rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1rem;">
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <span class="tabular-nums" style="width:3rem;font-size:0.75rem;color:#D5CEC0;">${fmtTime(state.audioTime)}</span>
+        <div class="audio-scrub-wrap">
+          <div class="audio-scrub-row">
+            <span class="tabular-nums audio-time-label">${fmtTime(state.audioTime)}</span>
             <input type="range" min="0" max="${tr.durSec}" value="${state.audioTime}" oninput="seekAudio(this.value)" style="width:100%;accent-color:#E2B974;cursor:pointer;" />
-            <span class="tabular-nums" style="width:3rem;text-align:left;font-size:0.75rem;color:#D5CEC0;">${tr.dur}</span>
+            <span class="tabular-nums audio-time-label" style="text-align:left;">${tr.dur}</span>
           </div>
-          <div style="margin-top:0.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.75rem;color:#D5CEC0;">
+          <div class="audio-scrub-footer">
             <span class="tabular-nums">نسبة التقدم: ${pct}%</span>
             <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
           </div>
@@ -1791,21 +2213,21 @@
         const isExp = state.expandedAudioId === a.id;
         const isFav = state.favAudio.has(a.id);
         return `
-          <div style="padding:1.25rem;border-bottom:1px solid rgba(200,155,84,0.15);background:${isSel ? '#1A2D3D' : 'transparent'};">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-              <div style="display:flex;align-items:flex-start;gap:1rem;">
-                <button type="button" onclick="selectAudio('${a.id}')" style="height:40px;width:40px;border-radius:6px;border:1px solid ${isSel && state.isPlaying ? '#E2B974' : 'rgba(200,155,84,0.35)'};background:${isSel && state.isPlaying ? '#E2B974' : '#0F1B24'};color:${isSel && state.isPlaying ? '#0A1622' : '#E2B974'};cursor:pointer;">${isSel && state.isPlaying ? ICONS.pause : ICONS.play}</button>
-                <div>
+          <div class="audio-list-item" style="background:${isSel ? '#1A2D3D' : 'transparent'};">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.875rem;">
+              <div style="display:flex;align-items:flex-start;gap:0.875rem;min-width:0;flex:1;">
+                <button type="button" onclick="selectAudio('${a.id}')" style="height:40px;width:40px;flex-shrink:0;border-radius:6px;border:1px solid ${isSel && state.isPlaying ? '#E2B974' : 'rgba(200,155,84,0.35)'};background:${isSel && state.isPlaying ? '#E2B974' : '#0F1B24'};color:${isSel && state.isPlaying ? '#0A1622' : '#E2B974'};cursor:pointer;">${isSel && state.isPlaying ? ICONS.pause : ICONS.play}</button>
+                <div style="min-width:0;flex:1;">
                   <div class="tabular-nums" style="font-size:0.75rem;color:#D5CEC0;"><span style="font-weight:600;color:#E2B974;">${pad2(idx + 1)}</span> · ${a.cat} · ${a.plat} · المدة: ${a.dur}</div>
-                  <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.25rem;font-weight:700;color:#FFFFFF;">${a.title}</h3>
+                  <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.15rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${a.title}</h3>
                 </div>
               </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
                 <button type="button" onclick="toggleFavAudio('${a.id}')" style="height:32px;width:32px;border-radius:6px;border:1px solid ${isFav ? '#E2B974' : 'rgba(200,155,84,0.25)'};background:${isFav ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${isFav ? '#E2B974' : '#D5CEC0'};cursor:pointer;">${isFav ? ICONS.bookmarkFilled : ICONS.bookmark}</button>
                 <button type="button" onclick="toggleAudioExpand('${a.id}')" style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0F1B24;padding:0.375rem 0.75rem;font-size:0.75rem;color:#D5CEC0;cursor:pointer;">${ICONS.headphones}<span>المحاور</span></button>
               </div>
             </div>
-            ${isExp ? `<div style="margin-top:1rem;border-top:1px solid rgba(200,155,84,0.15);padding-top:1rem;padding-right:3.5rem;"><p style="margin:0;font-size:0.875rem;color:#D5CEC0;">${a.sum}</p><ul style="list-style:none;margin:0.75rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;">${a.pts.map(p => `<li style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0F1B24;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;">${p}</li>`).join('')}</ul></div>` : ''}
+            ${isExp ? `<div class="audio-list-expanded"><p style="margin:0;font-size:0.875rem;color:#D5CEC0;">${a.sum}</p><ul class="audio-list-points">${a.pts.map(p => `<li style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0F1B24;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;">${p}</li>`).join('')}</ul></div>` : ''}
           </div>
         `;
       }).join('') : '<div style="padding:2.5rem;text-align:center;color:#D5CEC0;">لم يُعثر على محاضرات مطابقة لبحثك.</div>';
@@ -1868,27 +2290,27 @@
       const cur = VIDEOS.find(v => v.id === state.activeVideoId) || list[0];
 
       byId('videoSpotlight').innerHTML = `
-        <div style="position:relative;min-height:360px;">
+        <div class="video-spotlight-pane">
           <img src="${cur.img}" alt="${cur.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
           <div style="position:absolute;inset:0;background:linear-gradient(to top,#0F1B24,rgba(0,0,0,0.45),rgba(0,0,0,0.2));"></div>
-          <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem;">
+          <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.125rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span style="border-radius:4px;background:#C89B54;padding:0.25rem 0.625rem;font-size:11px;font-weight:600;color:#0A1622;">${cur.series}</span>
               <span class="tabular-nums" style="border-radius:4px;background:rgba(0,0,0,0.65);padding:0.25rem 0.625rem;font-size:0.75rem;color:#FFFFFF;">${cur.dur}</span>
             </div>
             <div>
               <p style="margin:0;font-size:0.75rem;color:#E2B974;">${cur.ep} · ${cur.ch}</p>
-              <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
-              <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:1rem;padding:0.625rem 1.25rem;">تشغيل على يوتيوب ↗</a>
+              <h3 class="font-editorial video-spotlight-title">${cur.title}</h3>
+              <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:0.875rem;padding:0.55rem 1.125rem;">تشغيل على يوتيوب ↗</a>
             </div>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(200,155,84,0.2);padding:1.5rem;">
+        <div class="video-spotlight-chapters">
           <div>
             <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">نبذة المحاضرة وفهرس الدقائق</h4>
             <p style="margin-top:0.625rem;font-size:0.875rem;color:#D5CEC0;">${cur.desc}</p>
             <div style="margin-top:1.25rem;display:grid;gap:0.5rem;">
-              ${cur.chapters.map((c, i) => `<button type="button" onclick="selectChapter(${i})" style="display:flex;justify-content:space-between;align-items:center;border-radius:6px;border:1px solid ${state.activeChapterIdx === i ? '#C89B54' : 'rgba(200,155,84,0.2)'};background:${state.activeChapterIdx === i ? '#182C3D' : '#132230'};padding:0.625rem 0.875rem;font-size:0.75rem;color:${state.activeChapterIdx === i ? '#FFFFFF' : '#D5CEC0'};cursor:pointer;text-align:right;"><span>${c.l}</span><span class="tabular-nums" style="color:#E2B974;font-weight:600;">${c.t}</span></button>`).join('')}
+              ${cur.chapters.map((c, i) => `<button type="button" onclick="selectChapter(${i})" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border-radius:6px;border:1px solid ${state.activeChapterIdx === i ? '#C89B54' : 'rgba(200,155,84,0.2)'};background:${state.activeChapterIdx === i ? '#182C3D' : '#132230'};padding:0.625rem 0.875rem;font-size:0.75rem;color:${state.activeChapterIdx === i ? '#FFFFFF' : '#D5CEC0'};cursor:pointer;text-align:right;"><span>${c.l}</span><span class="tabular-nums" style="color:#E2B974;font-weight:600;flex-shrink:0;">${c.t}</span></button>`).join('')}
             </div>
           </div>
           <div style="margin-top:1.25rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:0.75rem;font-size:11px;color:#D5CEC0;">اختر أي محاضرة من القائمة أدناه لعرضها في شاشة العرض الرئيسية.</div>

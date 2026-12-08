@@ -26,11 +26,11 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#C89B54]/25 bg-[#0A1622]/95 text-[#F6F1E6] backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-6 sm:py-3.5">
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#"
-          className="font-editorial text-lg font-bold tracking-tight text-[#F8F4EC] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] sm:text-xl"
+          className="font-editorial min-w-0 truncate text-base font-bold tracking-tight text-[#F8F4EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] sm:text-xl"
         >
           الشيخ عبدالعظيم المهتدي البحراني
         </a>

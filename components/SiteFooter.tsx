@@ -2,11 +2,11 @@ import { ExternalLink } from 'lucide-react';
 
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-[#1D354D] bg-[#0A1622] py-14 text-[#C2CFDC]">
+    <footer className="border-t border-[#1D354D] bg-[#0A1622] py-10 text-[#C2CFDC] sm:py-14">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 border-b border-[#1D354D] pb-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 border-b border-[#1D354D] pb-8 sm:pb-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-editorial text-2xl font-bold text-[#F8F4EC]">
+            <p className="font-editorial text-xl font-bold text-[#F8F4EC] sm:text-2xl">
               سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني
             </p>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9BB0C4]">

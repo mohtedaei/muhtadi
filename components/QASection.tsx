@@ -161,7 +161,7 @@ export default function QASection() {
   return (
     <section
       id="qa"
-      className="border-b border-[#D6CBB4] bg-[#EFE8DA] py-16 text-[#1C1917] lg:py-20"
+      className="border-b border-[#D6CBB4] bg-[#EFE8DA] py-11 text-[#1C1917] sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
@@ -170,7 +170,7 @@ export default function QASection() {
             <p className="text-xs font-semibold text-[#8C6239]">
               القسم السابع · مستلهم من سلسلة «١٠٠ سؤال وجواب» والحوارات الفكرية
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] sm:text-4xl">
+            <h2 className="mt-1.5 font-editorial text-2xl font-bold text-[#1C1917] sm:text-4xl">
               ٠٧. السؤال والجواب والاستفتاءات التربوية
             </h2>
           </div>
@@ -180,7 +180,7 @@ export default function QASection() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="mt-7 grid grid-cols-1 gap-7 sm:mt-10 sm:gap-10 lg:grid-cols-12">
           {/* Curated Q&A Archive */}
           <div className="lg:col-span-7">
             <div className="flex flex-col gap-3">
@@ -231,7 +231,7 @@ export default function QASection() {
                       type="button"
                       onClick={() => toggleItem(item.id)}
                       aria-expanded={isOpen}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-right transition-colors hover:bg-white"
+                      className="flex w-full cursor-pointer items-start justify-between gap-3 p-4 text-right transition-colors hover:bg-white sm:gap-4 sm:p-5"
                     >
                       <div>
                         <div className="flex items-center gap-2 text-xs font-medium text-[#8C6239] tabular-nums">
@@ -239,7 +239,7 @@ export default function QASection() {
                           <span aria-hidden="true">·</span>
                           <span>{item.category}</span>
                         </div>
-                        <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-[#1C1917]">
+                        <h3 className="mt-1.5 font-editorial text-lg font-bold leading-snug text-[#1C1917] sm:text-xl">
                           {item.question}
                         </h3>
                       </div>
@@ -253,7 +253,7 @@ export default function QASection() {
                     </button>
 
                     {isOpen && (
-                      <div className="border-t border-[#D6CBB4] bg-white px-5 py-4">
+                      <div className="border-t border-[#D6CBB4] bg-white px-4 py-3.5 sm:px-5 sm:py-4">
                         <p className="text-sm leading-[1.9] text-[#292524]">
                           {item.answer}
                         </p>
@@ -313,10 +313,10 @@ export default function QASection() {
 
           {/* Deep Lapis Interactive Ask Form + Smart Matcher */}
           <div id="qa-form" className="lg:col-span-5">
-            <div className="rounded-lg border border-[#C89B54]/35 bg-[#0F2336] p-6 text-[#F8F4EC] shadow-lg">
+            <div className="rounded-lg border border-[#C89B54]/35 bg-[#0F2336] p-4 text-[#F8F4EC] shadow-lg sm:p-6">
               <div className="flex items-center gap-2 border-b border-[#C89B54]/20 pb-4">
                 <MessageSquarePlus className="h-5 w-5 text-[#E2B974]" />
-                <h3 className="font-editorial text-2xl font-bold text-white">
+                <h3 className="font-editorial text-xl font-bold text-white sm:text-2xl">
                   أرسل سؤالاً علمياً أو تربوياً
                 </h3>
               </div>

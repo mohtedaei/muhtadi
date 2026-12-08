@@ -85,7 +85,7 @@ export default function VideoAndSermonsSection() {
       {/* SECTION 03: INTERACTIVE YOUTUBE CINEMA THEATER (Warm Ivory Parchment) */}
       <section
         id="media"
-        className="border-b border-[#D6CBB4] bg-[#F5EFE3] py-16 text-[#1C1917] lg:py-20"
+        className="border-b border-[#D6CBB4] bg-[#F5EFE3] py-11 text-[#1C1917] sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-4 border-b border-[#D6CBB4] pb-6 md:flex-row md:items-end">
@@ -93,7 +93,7 @@ export default function VideoAndSermonsSection() {
               <p className="text-xs font-semibold text-[#8C6239]">
                 القسم الثالث · مستخرج من القنوات الدينية على يوتيوب
               </p>
-              <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] sm:text-4xl">
+              <h2 className="mt-1.5 font-editorial text-2xl font-bold text-[#1C1917] sm:text-4xl">
                 ٠٣. قاعة المرئيات التفاعلية (يوتيوب)
               </h2>
             </div>
@@ -131,8 +131,8 @@ export default function VideoAndSermonsSection() {
           </div>
 
           {/* Interactive Theater Spotlight Stage */}
-          <div className="mt-8 grid grid-cols-1 overflow-hidden rounded-lg border border-[#C89B54]/40 bg-[#0F1B24] text-[#F8F4EC] shadow-lg lg:grid-cols-12">
-            <div className="relative aspect-[16/9] w-full lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
+          <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-lg border border-[#C89B54]/40 bg-[#0F1B24] text-[#F8F4EC] shadow-lg sm:mt-8 lg:grid-cols-12">
+            <div className="relative aspect-auto min-h-[250px] w-full sm:aspect-[16/9] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={spotlightVideo.id}
@@ -140,7 +140,7 @@ export default function VideoAndSermonsSection() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22 }}
-                  className="relative h-full w-full"
+                  className="relative h-full min-h-[250px] w-full"
                 >
                   <Image
                     src={ARCHIVE_IMAGES[spotlightVideo.imageKey]}
@@ -150,11 +150,11 @@ export default function VideoAndSermonsSection() {
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B24] via-black/45 to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B24] via-black/50 to-black/25" />
                 </motion.div>
               </AnimatePresence>
 
-              <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
+              <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded bg-[#C89B54] px-2.5 py-1 text-[11px] font-semibold text-[#0A1622]">
                     {spotlightVideo.series}
@@ -166,18 +166,18 @@ export default function VideoAndSermonsSection() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#E2B974]">
+                  <p className="text-[11px] text-[#E2B974] sm:text-xs">
                     {spotlightVideo.episodeLabel} · {spotlightVideo.channel}
                   </p>
-                  <h3 className="mt-1 font-editorial text-2xl font-bold text-white sm:text-3xl">
+                  <h3 className="mt-1 font-editorial text-lg font-bold leading-snug text-white sm:text-3xl">
                     {spotlightVideo.title}
                   </h3>
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-3 sm:mt-4">
                     <a
                       href={spotlightVideo.youtubeSearchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-md bg-[#C89B54] px-5 py-2.5 text-xs font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D]"
+                      className="inline-flex items-center gap-2 rounded-md bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D] sm:px-5 sm:py-2.5"
                     >
                       <PlayCircle className="h-4 w-4" />
                       <span>تشغيل على يوتيوب</span>
@@ -189,7 +189,7 @@ export default function VideoAndSermonsSection() {
             </div>
 
             {/* Interactive Chapters Panel */}
-            <div className="flex flex-col justify-between border-t border-[#C89B54]/20 p-5 lg:col-span-5 lg:border-t-0 lg:border-r lg:p-6">
+            <div className="flex flex-col justify-between border-t border-[#C89B54]/20 p-4 sm:p-5 lg:col-span-5 lg:border-t-0 lg:border-r lg:p-6">
               <div>
                 <h4 className="text-xs font-semibold text-[#E2B974]">
                   نبذة المحاضرة وفهرس الدقائق
@@ -275,7 +275,7 @@ export default function VideoAndSermonsSection() {
       {/* SECTION 04: FRIDAY SERMONS IN DEEP EMERALD HERITAGE */}
       <section
         id="friday-sermons"
-        className="relative overflow-hidden border-b border-[#C89B54]/25 bg-[#0D211C] py-16 text-[#F8F4EC] lg:py-20"
+        className="relative overflow-hidden border-b border-[#C89B54]/25 bg-[#0D211C] py-11 text-[#F8F4EC] sm:py-16 lg:py-20"
       >
         <GeometricPattern className="opacity-[0.05] text-[#C89B54]" />
 
@@ -285,7 +285,7 @@ export default function VideoAndSermonsSection() {
               <p className="text-xs font-medium text-[#E2B974]">
                 القسم الرابع · منبر المحرق والوعظ الأسبوعي
               </p>
-              <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F8F4EC] sm:text-4xl">
+              <h2 className="mt-1.5 font-editorial text-2xl font-bold text-[#F8F4EC] sm:text-4xl">
                 ٠٤. منبر خطب الجمعة التفاعلي
               </h2>
             </div>
@@ -339,7 +339,7 @@ export default function VideoAndSermonsSection() {
                       </span>
                       <span className="text-[#D5CEC0]">{sermon.hijriDate}</span>
                     </div>
-                    <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-white">
+                    <h3 className="mt-1.5 font-editorial text-lg font-bold leading-snug text-white sm:text-xl">
                       {sermon.title}
                     </h3>
                     <p className="mt-1 text-xs text-[#D5CEC0]">
@@ -351,7 +351,7 @@ export default function VideoAndSermonsSection() {
             </div>
 
             {/* Live Minbar Scroll Reader */}
-            <div className="rounded-lg border border-[#C89B54]/30 bg-[#122B24] p-6 sm:p-8 lg:col-span-8">
+            <div className="rounded-lg border border-[#C89B54]/30 bg-[#122B24] p-4 sm:p-8 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4">
                 <div className="text-xs text-[#E2B974] tabular-nums">
                   {activeSermon.number} · {activeSermon.mosque} ·{' '}
@@ -411,7 +411,7 @@ export default function VideoAndSermonsSection() {
                   transition={{ duration: 0.2 }}
                   className="mt-6"
                 >
-                  <h3 className="font-editorial text-2xl font-bold text-white sm:text-3xl">
+                  <h3 className="font-editorial text-xl font-bold text-white sm:text-3xl">
                     {activeSermon.title}
                   </h3>
 

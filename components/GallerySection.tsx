@@ -70,7 +70,7 @@ export default function GallerySection() {
   return (
     <section
       id="gallery"
-      className="border-b border-[#C89B54]/20 bg-[#101318] py-16 text-[#F8F4EC] lg:py-20"
+      className="border-b border-[#C89B54]/20 bg-[#101318] py-11 text-[#F8F4EC] sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
@@ -79,7 +79,7 @@ export default function GallerySection() {
             <p className="text-xs font-medium text-[#E2B974]">
               القسم السادس · التوثيق البصري والصور الأرشيفية
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-white sm:text-4xl">
+            <h2 className="mt-1.5 font-editorial text-2xl font-bold text-white sm:text-4xl">
               ٠٦. رواق الصور والمعالم العلمية
             </h2>
           </div>
@@ -156,15 +156,15 @@ export default function GallerySection() {
               </button>
             </div>
 
-            <div className="mt-4 flex flex-col justify-between gap-4 px-2 pb-1 sm:flex-row sm:items-end">
+            <div className="mt-4 flex flex-col justify-between gap-4 px-1 pb-1 sm:flex-row sm:items-end sm:px-2">
               <div>
                 <div className="text-xs font-semibold text-[#E2B974]">
                   {activeShowcase.figureNumber} · {activeShowcase.location}
                 </div>
-                <h3 className="mt-1 font-editorial text-2xl font-bold text-white">
+                <h3 className="mt-1 font-editorial text-xl font-bold text-white sm:text-2xl">
                   {activeShowcase.title}
                 </h3>
-                <p className="mt-1 text-sm text-[#D5CEC0]">
+                <p className="mt-1 text-xs leading-relaxed text-[#D5CEC0] sm:text-sm">
                   {activeShowcase.caption}
                 </p>
               </div>
@@ -191,7 +191,7 @@ export default function GallerySection() {
           </div>
 
           {/* Interactive Exhibition Thumbnails */}
-          <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-3">
             {filteredItems.map((item) => {
               const isSelected = item.id === activeShowcase.id;
               return (
@@ -254,7 +254,7 @@ export default function GallerySection() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.18 }}
-              className="w-full max-w-4xl overflow-hidden rounded-lg border border-white/15 bg-[#14181F] p-4 text-white sm:p-6"
+              className="w-full max-w-4xl overflow-hidden rounded-lg border border-white/15 bg-[#14181F] p-3.5 text-white sm:p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
@@ -308,7 +308,7 @@ export default function GallerySection() {
                 <div>
                   <h3
                     id="lightbox-title"
-                    className="font-editorial text-2xl font-bold text-white"
+                    className="font-editorial text-lg font-bold text-white sm:text-2xl"
                   >
                     {activeShowcase.title}
                   </h3>

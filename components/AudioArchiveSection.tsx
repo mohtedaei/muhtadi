@@ -82,7 +82,7 @@ export default function AudioArchiveSection() {
   return (
     <section
       id="audio"
-      className="relative overflow-hidden border-b border-[#C89B54]/20 bg-[#0F1B24] py-16 text-[#F8F4EC] lg:py-20"
+      className="relative overflow-hidden border-b border-[#C89B54]/20 bg-[#0F1B24] py-11 text-[#F8F4EC] sm:py-16 lg:py-20"
     >
       <GeometricPattern className="opacity-[0.04] text-[#C89B54]" />
 
@@ -93,7 +93,7 @@ export default function AudioArchiveSection() {
             <p className="text-xs font-medium text-[#E2B974]">
               القسم الثاني · مستخرج ومفهرس من موقع صوت الشيعة
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F8F4EC] sm:text-4xl">
+            <h2 className="mt-1.5 font-editorial text-2xl font-bold text-[#F8F4EC] sm:text-4xl">
               ٠٢. الاستوديو الصوتي (أرشيف صوت الشيعة)
             </h2>
           </div>
@@ -110,25 +110,28 @@ export default function AudioArchiveSection() {
         </div>
 
         {/* Active Audio Studio Console */}
-        <div className="mt-8 rounded-lg border border-[#C89B54]/30 bg-[#152431] p-5 shadow-lg sm:p-6">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="mt-6 rounded-lg border border-[#C89B54]/30 bg-[#152431] p-4 shadow-lg sm:mt-8 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 sm:gap-6 lg:flex-row lg:items-center">
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2B974]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#E2B974] sm:text-xs">
                 <span>{activeTrack.category}</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-[#D5CEC0]">{activeTrack.sourcePlatform}</span>
               </div>
-              <h3 className="mt-1.5 font-editorial text-2xl font-bold text-white sm:text-3xl">
+              <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-white sm:text-3xl">
                 {activeTrack.title}
               </h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#D5CEC0]">
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#D5CEC0] sm:text-sm">
                 {activeTrack.summary}
               </p>
             </div>
 
             {/* Waveform & Controls */}
-            <div className="flex flex-col items-start gap-4 sm:items-end shrink-0">
-              <div aria-hidden="true" className="flex h-10 items-end gap-1 px-1">
+            <div className="flex w-full flex-col items-stretch gap-3 sm:items-end sm:gap-4 lg:w-auto lg:shrink-0">
+              <div
+                aria-hidden="true"
+                className="flex h-8 items-end justify-start gap-1 px-0 sm:h-10 sm:justify-end sm:px-1"
+              >
                 {WAVE_HEIGHTS.map((height, idx) => (
                   <span
                     key={idx}
@@ -136,84 +139,88 @@ export default function AudioArchiveSection() {
                       height: `${height}%`,
                       animationDelay: `${(idx % 5) * 0.11}s`,
                     }}
-                    className={`w-1.5 rounded-full transition-colors ${
+                    className={`w-1 rounded-full transition-colors sm:w-1.5 ${
                       isPlaying ? 'wave-bar-active bg-[#E2B974]' : 'bg-[#2C4459]'
                     }`}
                   />
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => stepTrack('prev')}
-                  aria-label="المحاضرة السابقة"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54]"
-                >
-                  <SkipForward className="h-4 w-4" />
-                </button>
+              <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => stepTrack('prev')}
+                    aria-label="المحاضرة السابقة"
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54] sm:h-10 sm:w-10"
+                  >
+                    <SkipForward className="h-4 w-4" />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل المحاضرة'}
-                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-[#C89B54] px-5 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D] whitespace-nowrap shrink-0"
-                >
-                  {isPlaying ? (
-                    <>
-                      <Pause className="h-4 w-4" />
-                      <span>إيقاف مؤقت</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="h-4 w-4" />
-                      <span>تشغيل المحاضرة</span>
-                    </>
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل المحاضرة'}
+                    className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#C89B54] px-4 text-xs font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D] whitespace-nowrap sm:h-11 sm:flex-initial sm:px-5 sm:text-sm"
+                  >
+                    {isPlaying ? (
+                      <>
+                        <Pause className="h-4 w-4" />
+                        <span>إيقاف مؤقت</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4" />
+                        <span>تشغيل المحاضرة</span>
+                      </>
+                    )}
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => stepTrack('next')}
-                  aria-label="المحاضرة التالية"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54]"
-                >
-                  <SkipBack className="h-4 w-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => stepTrack('next')}
+                    aria-label="المحاضرة التالية"
+                    className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54] sm:h-10 sm:w-10"
+                  >
+                    <SkipBack className="h-4 w-4" />
+                  </button>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={cycleRate}
-                  className="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] px-3 text-xs font-medium text-[#E2B974] tabular-nums transition-colors hover:border-[#C89B54]"
-                >
-                  {playbackRate}x
-                </button>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+                  <button
+                    type="button"
+                    onClick={cycleRate}
+                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] px-3 text-xs font-medium text-[#E2B974] tabular-nums transition-colors hover:border-[#C89B54] sm:h-10"
+                  >
+                    {playbackRate}x
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={toggleNarration}
-                  title="قراءة صوتية لملخص المحاضرة"
-                  className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    voiceNarration
-                      ? 'border-[#E2B974] bg-[#E2B974]/20 text-[#E2B974]'
-                      : 'border-[#C89B54]/30 bg-[#0F1B24] text-[#D5CEC0] hover:border-[#C89B54]'
-                  }`}
-                >
-                  {voiceNarration ? (
-                    <Volume2 className="h-4 w-4" />
-                  ) : (
-                    <VolumeX className="h-4 w-4" />
-                  )}
-                  <span>نطق الملخص</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={toggleNarration}
+                    title="قراءة صوتية لملخص المحاضرة"
+                    className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors whitespace-nowrap sm:h-10 ${
+                      voiceNarration
+                        ? 'border-[#E2B974] bg-[#E2B974]/20 text-[#E2B974]'
+                        : 'border-[#C89B54]/30 bg-[#0F1B24] text-[#D5CEC0] hover:border-[#C89B54]'
+                    }`}
+                  >
+                    {voiceNarration ? (
+                      <Volume2 className="h-4 w-4" />
+                    ) : (
+                      <VolumeX className="h-4 w-4" />
+                    )}
+                    <span>نطق الملخص</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Scrub Bar */}
-          <div className="mt-5 border-t border-[#C89B54]/20 pt-4">
-            <div className="flex items-center gap-3">
-              <span className="w-12 text-xs font-medium text-[#D5CEC0] tabular-nums">
+          <div className="mt-4 border-t border-[#C89B54]/20 pt-3.5 sm:mt-5 sm:pt-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="w-10 text-[11px] font-medium text-[#D5CEC0] tabular-nums sm:w-12 sm:text-xs">
                 {formatSeconds(currentTime)}
               </span>
               <input
@@ -225,11 +232,11 @@ export default function AudioArchiveSection() {
                 onChange={(e) => seekTo(Number(e.target.value))}
                 className="h-1.5 w-full cursor-pointer accent-[#E2B974]"
               />
-              <span className="w-12 text-left text-xs font-medium text-[#D5CEC0] tabular-nums">
+              <span className="w-10 text-left text-[11px] font-medium text-[#D5CEC0] tabular-nums sm:w-12 sm:text-xs">
                 {activeTrack.durationLabel}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#D5CEC0]">
+            <div className="mt-2.5 flex flex-col gap-1.5 text-[11px] text-[#D5CEC0] sm:flex-row sm:items-center sm:justify-between sm:text-xs">
               <span className="tabular-nums">نسبة التقدم: {progressPct}%</span>
               <a
                 href={activeTrack.shiaVoiceUrl}
@@ -323,12 +330,12 @@ export default function AudioArchiveSection() {
               return (
                 <div
                   key={lecture.id}
-                  className={`p-5 transition-colors ${
+                  className={`p-4 transition-colors sm:p-5 ${
                     isSelected ? 'bg-[#1A2D3D]' : 'hover:bg-[#182938]'
                   }`}
                 >
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="flex items-start gap-4">
+                  <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="flex items-start gap-3 sm:gap-4">
                       <button
                         type="button"
                         onClick={() => {
@@ -349,8 +356,8 @@ export default function AudioArchiveSection() {
                         )}
                       </button>
 
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#D5CEC0] tabular-nums">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#D5CEC0] tabular-nums sm:text-xs">
                           <span className="font-semibold text-[#E2B974]">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
@@ -361,7 +368,7 @@ export default function AudioArchiveSection() {
                           <span aria-hidden="true">·</span>
                           <span>المدة: {lecture.durationLabel}</span>
                         </div>
-                        <h3 className="mt-1 font-editorial text-xl font-bold text-white">
+                        <h3 className="mt-1 font-editorial text-lg font-bold leading-snug text-white sm:text-xl">
                           {lecture.title}
                         </h3>
                       </div>
@@ -403,7 +410,7 @@ export default function AudioArchiveSection() {
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-4 border-t border-[#C89B54]/15 pt-4 pr-14">
+                    <div className="mt-4 border-t border-[#C89B54]/15 pt-4 pr-0 sm:pr-14">
                       <p className="text-sm leading-relaxed text-[#D5CEC0]">
                         {lecture.summary}
                       </p>
