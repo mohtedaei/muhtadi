@@ -344,7 +344,7 @@ export default function BiographySection() {
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#D5CEC0]">الاسم الكامل</dt>
                     <dd className="font-medium text-[#F8F4EC]">
-                      عبدالعظيم غلوم عباس المهتدي
+                      الشيخ عبدالعظيم المهتدي البحراني
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
