@@ -18,6 +18,7 @@ import {
   Video,
 } from 'lucide-react';
 import { ARCHIVE_IMAGES } from '@/lib/scholar-data';
+import youthPortraitImg from '@/src/assets/images/scholar_youth_library_1796742521582.jpg';
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
@@ -26,7 +27,7 @@ const HERO_SHOWCASES = [
     id: 'portrait',
     label: 'البورتريه الأرشيفي',
     caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق',
-    image: ARCHIVE_IMAGES.scholarPortrait,
+    image: youthPortraitImg,
     isPortrait: true,
   },
   {
