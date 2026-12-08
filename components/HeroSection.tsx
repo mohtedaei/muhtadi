@@ -4,24 +4,45 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowDownLeft,
   BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  Moon,
+  Headphones,
+  HelpCircle,
+  ImageIcon,
+  Landmark,
+  Mic2,
   Search,
-  Sun,
+  Video,
 } from 'lucide-react';
 import { ARCHIVE_IMAGES } from '@/lib/scholar-data';
+import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
-const SCHOLARLY_STATS = [
-  { value: '١٩٦٠م / ١٣٧٩هـ', label: 'المولد في مدينة المحرق' },
-  { value: '+١٠٠ مصنّف', label: 'في الفكر والتفسير والتراجم' },
-  { value: '٥٠+ عاماً', label: 'في الحوزة والمنبر والتبليغ' },
-  { value: '٤ حوزات', label: 'النجف وقم ومشهد والبحرين' },
+const HERO_SHOWCASES = [
+  {
+    id: 'portrait',
+    label: 'البورتريه الأرشيفي',
+    caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق',
+    image: ARCHIVE_IMAGES.scholarPortrait,
+    isPortrait: true,
+  },
+  {
+    id: 'library',
+    label: 'المكتبة العلمية',
+    caption: 'مكتبة غريب الطف ومصادر التفسير والتراجم',
+    image: ARCHIVE_IMAGES.heroLibrary,
+    isPortrait: false,
+  },
+  {
+    id: 'mosque',
+    label: 'مساجد المحرق',
+    caption: 'العمارة البحرينية التراثية ومنطلق الخطابة وإمامة الجماعة',
+    image: ARCHIVE_IMAGES.bahrainMosque,
+    isPortrait: false,
+  },
 ];
 
 const CURATED_QUOTES = [
@@ -37,13 +58,29 @@ const CURATED_QUOTES = [
     text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»',
     source: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب',
   },
+  {
+    text: '«إذا أحيينا ذكرى الإمام الحسين عليه السلام، فليكن أثرها أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة.»',
+    source: 'من كتاب: الحسين مدرسة الأجيال',
+  },
+];
+
+const PORTAL_DOCK = [
+  { href: '#biography', title: 'السيرة الذاتية', sub: '١٩٦٠م — الحاضر', icon: Landmark },
+  { href: '#audio', title: 'صوت الشيعة', sub: 'المكتبة الصوتية', icon: Headphones },
+  { href: '#media', title: 'المرئيات', sub: 'سلاسل يوتيوب', icon: Video },
+  { href: '#friday-sermons', title: 'خطب الجمعة', sub: 'منبر المحرق', icon: Mic2 },
+  { href: '#books', title: 'المؤلفات', sub: '+١٠٠ مصنّف', icon: BookOpen },
+  { href: '#gallery', title: 'معرض الصور', sub: 'لوحات وثائقية', icon: ImageIcon },
+  { href: '#qa', title: 'سؤال وجواب', sub: 'استفتاءات وحوارات', icon: HelpCircle },
 ];
 
 export default function HeroSection() {
-  const { isDark, toggleTheme, setSearchOpen } = useScholar();
+  const { setSearchOpen } = useScholar();
+  const [showcaseIdx, setShowcaseIdx] = useState(0);
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [copied, setCopied] = useState(false);
 
+  const activeShowcase = HERO_SHOWCASES[showcaseIdx];
   const activeQuote = CURATED_QUOTES[quoteIdx];
 
   const handleCopyQuote = () => {
@@ -57,47 +94,41 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="border-b border-[#E4DEC9] bg-[#FBF9F5] dark:border-[#28374B] dark:bg-[#0F1620]">
-      <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-14">
-        {/* Interactive Study Toolbar */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4 dark:border-[#28374B]">
-          <p className="text-xs font-medium text-[#8C6239] dark:text-[#D2A36A]">
-            الأرشيف العلمي والتبليغي · المحرق — مملكة البحرين
+    <section className="relative overflow-hidden border-b border-[#C89B54]/25 bg-[#0C1B2A] text-[#F8F4EC]">
+      {/* Atmospheric Library Backdrop + Geometric Islamic Pattern */}
+      <div className="pointer-events-none absolute inset-0">
+        <Image
+          src={ARCHIVE_IMAGES.heroLibrary}
+          alt=""
+          fill
+          priority
+          referrerPolicy="no-referrer"
+          sizes="100vw"
+          className="object-cover opacity-20"
+        />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#0C1B2A] via-[#0C1B2A]/90 to-[#0C1B2A]/75" />
+        <GeometricPattern className="opacity-[0.07] text-[#C89B54]" />
+      </div>
+
+      <div className="relative mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-14">
+        {/* Top Action Strip */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4">
+          <p className="text-xs font-medium text-[#E2B974]">
+            البوابة العلمية والتبليغية · المحرق — مملكة البحرين
           </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E4DEC9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0 dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
-            >
-              <Search className="h-3.5 w-3.5 text-[#8C6239] dark:text-[#D2A36A]" />
-              <span>بحث شامل في الأرشيف</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى وضع المطالعة الليلي'}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E4DEC9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0 dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
-            >
-              {isDark ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-[#D2A36A]" />
-                  <span>الوضع النهاري</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-[#1B3B5A]" />
-                  <span>مطالعة ليلية</span>
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#C89B54]/35 bg-[#13283D]/80 px-4 py-2 text-xs font-medium text-[#F8F4EC] transition-colors hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap shrink-0"
+          >
+            <Search className="h-3.5 w-3.5 text-[#E2B974]" />
+            <span>البحث السريع في جميع الأقسام</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Editorial Intro Column */}
+          {/* Editorial & Interactive Quote Deck Column */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -105,40 +136,38 @@ export default function HeroSection() {
             className="flex flex-col justify-between lg:col-span-7"
           >
             <div>
-              <h1 className="font-editorial text-4xl font-bold leading-[1.3] text-[#1C1917] [text-wrap:balance] dark:text-[#F5F2EB] sm:text-5xl lg:text-[3.35rem]">
-                سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني
+              <h1 className="font-editorial text-4xl font-bold leading-[1.28] text-[#F8F4EC] [text-wrap:balance] sm:text-5xl lg:text-[3.45rem]">
+                سماحة العلامة الشيخ{' '}
+                <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
+                البحراني
               </h1>
 
-              <div className="my-6 h-px w-full bg-[#E4DEC9] dark:bg-[#28374B]" />
-
-              <p className="max-w-2xl text-base leading-[1.85] text-[#57534E] dark:text-[#B4BCC8] sm:text-[17px]">
-                عالم دين، ومؤلف، وخطيب منبري وباحث إسلامي بحريني. كرّس مسيرته العلمية
-                الممتدة لأكثر من خمسة عقود بين حوزات النجف الأشرف وقم ومشهد والبحرين
-                في التأليف المعرفي، وإحياء المنبر الحسيني وخطب الجمعة، وتأسيس المراكز
-                القرآنية والعلمية.
+              <p className="mt-5 max-w-2xl text-base leading-[1.85] text-[#D5CEC0] sm:text-[17px]">
+                عالم دين، ومؤلف لأكثر من مائة مصنّف، وخطيب منبري وباحث إسلامي
+                بحريني. امتد عطاؤه بين حوزات النجف الأشرف وقم ومشهد والبحرين في
+                التفسير والتراجم وتوجيه الشباب وإحياء المنبر الحسيني.
               </p>
 
-              {/* Interactive Wisdom Quote Switcher */}
-              <div className="mt-6 border-y border-[#E4DEC9] py-4 dark:border-[#28374B]">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-[#8C6239] dark:text-[#D2A36A]">
-                    مختارات من فكر سماحته
+              {/* Interactive Flipping Quote Card */}
+              <div className="mt-7 rounded-lg border border-[#C89B54]/30 bg-[#12263A]/85 p-5 backdrop-blur-sm">
+                <div className="flex items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-3">
+                  <span className="text-xs font-semibold text-[#E2B974] tabular-nums">
+                    إضاءة فكرية · {quoteIdx + 1} من {CURATED_QUOTES.length}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={handleCopyQuote}
-                      aria-label="نسخ الاقتباس"
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded border border-[#E4DEC9] bg-white px-2 text-[11px] font-medium text-[#57534E] transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#B4BCC8]"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded border border-[#C89B54]/30 bg-[#0C1B2A] px-2.5 text-[11px] font-medium text-[#F8F4EC] transition-colors hover:border-[#C89B54]"
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3 w-3 text-[#14532D] dark:text-emerald-400" />
+                          <Check className="h-3 w-3 text-emerald-400" />
                           <span>تم النسخ</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3 w-3 text-[#E2B974]" />
                           <span>نسخ</span>
                         </>
                       )}
@@ -150,8 +179,8 @@ export default function HeroSection() {
                           (prev) => (prev - 1 + CURATED_QUOTES.length) % CURATED_QUOTES.length
                         )
                       }
-                      aria-label="الاقتباس السابق"
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E4DEC9] bg-white text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB]"
+                      aria-label="البطاقة السابقة"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#C89B54]/30 bg-[#0C1B2A] text-[#F8F4EC] hover:border-[#C89B54]"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
@@ -160,27 +189,27 @@ export default function HeroSection() {
                       onClick={() =>
                         setQuoteIdx((prev) => (prev + 1) % CURATED_QUOTES.length)
                       }
-                      aria-label="الاقتباس التالي"
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E4DEC9] bg-white text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB]"
+                      aria-label="البطاقة التالية"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#C89B54]/30 bg-[#0C1B2A] text-[#F8F4EC] hover:border-[#C89B54]"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-2 min-h-[5.5rem]">
+                <div className="mt-3 min-h-[5.5rem]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={quoteIdx}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ duration: 0.22 }}
                     >
-                      <blockquote className="font-editorial text-xl leading-relaxed text-[#1C1917] dark:text-[#F5F2EB] sm:text-2xl">
+                      <blockquote className="font-editorial text-xl leading-relaxed text-[#F8F4EC] sm:text-2xl">
                         {activeQuote.text}
                       </blockquote>
-                      <p className="mt-1.5 text-xs text-[#57534E] dark:text-[#B4BCC8]">
+                      <p className="mt-2 text-xs text-[#E2B974]">
                         {activeQuote.source}
                       </p>
                     </motion.div>
@@ -191,66 +220,108 @@ export default function HeroSection() {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
-                href="#books"
-                className="inline-flex items-center gap-2 rounded-md bg-[#1B3B5A] px-6 py-3 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#142D46] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] focus-visible:ring-offset-2 dark:bg-[#4D88BD] dark:hover:bg-[#3A72A5]"
+                href="#audio"
+                className="inline-flex items-center gap-2 rounded-md bg-[#C89B54] px-6 py-3 text-sm font-semibold text-[#0A1622] transition-colors duration-150 hover:bg-[#D9B06D] whitespace-nowrap shrink-0"
               >
-                <BookOpen className="h-4 w-4" />
-                <span>تصفح المكتبة والمؤلفات</span>
+                <Headphones className="h-4 w-4" />
+                <span>الاستماع لصوت الشيعة</span>
               </a>
 
               <a
-                href="#biography"
-                className="inline-flex items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-6 py-3 text-sm font-medium text-[#1C1917] transition-colors duration-150 hover:bg-[#F3EFE6] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
+                href="#books"
+                className="inline-flex items-center gap-2 rounded-md border border-[#C89B54]/40 bg-[#12263A]/80 px-6 py-3 text-sm font-medium text-[#F8F4EC] transition-colors duration-150 hover:border-[#C89B54] hover:bg-[#19344E] whitespace-nowrap shrink-0"
               >
-                <span>قراءة السيرة الذاتية</span>
-                <ArrowDownLeft className="h-4 w-4 text-[#8C6239] dark:text-[#D2A36A]" />
+                <BookOpen className="h-4 w-4 text-[#E2B974]" />
+                <span>استكشاف المؤلفات</span>
               </a>
             </div>
           </motion.div>
 
-          {/* Archival Portrait Frame */}
+          {/* Interactive Archival Showcase Frame */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col lg:col-span-5"
           >
-            <div className="relative flex-1 overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#F3EFE6] p-3 dark:border-[#28374B] dark:bg-[#16202E]">
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-[#EBE6DF] dark:bg-[#1A2636] lg:h-full lg:min-h-[460px]">
-                <Image
-                  src={ARCHIVE_IMAGES.scholarPortrait}
-                  alt="صورة أرشيفية لسماحة العلامة الشيخ عبدالعظيم المهتدي البحراني في رحاب المكتبة العلمية"
-                  fill
-                  priority
-                  referrerPolicy="no-referrer"
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover object-top"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5">
-                  <p className="font-editorial text-base font-medium text-white">
-                    الشيخ عبدالعظيم غلوم المهتدي البحراني
+            <div className="flex flex-1 flex-col rounded-lg border border-[#C89B54]/30 bg-[#12263A]/80 p-3">
+              <div className="relative aspect-[3/4] w-full flex-1 overflow-hidden rounded-md bg-[#0A1622] lg:min-h-[430px]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeShowcase.id}
+                    initial={{ opacity: 0, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={activeShowcase.image}
+                      alt={activeShowcase.caption}
+                      fill
+                      priority
+                      referrerPolicy="no-referrer"
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className={`object-cover ${
+                        activeShowcase.isPortrait ? 'object-top' : 'object-center'
+                      }`}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0A1622] via-[#0A1622]/55 to-transparent p-5">
+                  <p className="font-editorial text-lg font-bold text-[#F8F4EC]">
+                    {activeShowcase.label}
                   </p>
-                  <p className="mt-0.5 text-xs text-stone-200">
-                    بورتريه أرشيفي · المكتبة العلمية بالمحرق
+                  <p className="mt-0.5 text-xs text-[#D5CEC0]">
+                    {activeShowcase.caption}
                   </p>
                 </div>
+              </div>
+
+              {/* Interactive Frame Switcher */}
+              <div className="mt-3 grid grid-cols-3 gap-1.5">
+                {HERO_SHOWCASES.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setShowcaseIdx(idx)}
+                    className={`cursor-pointer rounded px-2 py-2 text-[11px] font-medium transition-colors whitespace-nowrap truncate ${
+                      idx === showcaseIdx
+                        ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
+                        : 'bg-[#0C1B2A] text-[#D5CEC0] hover:bg-[#19344E] hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Full-Width 4-Column Scholarly Record Strip */}
-        <div className="mt-10 grid grid-cols-2 divide-y divide-[#E4DEC9] rounded-lg border border-[#E4DEC9] bg-white dark:divide-[#28374B] dark:border-[#28374B] dark:bg-[#16202E] sm:grid-cols-4 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
-          {SCHOLARLY_STATS.map((stat) => (
-            <div key={stat.label} className="px-5 py-4">
-              <div className="font-editorial text-xl font-bold text-[#1B3B5A] tabular-nums dark:text-[#D2A36A] sm:text-2xl">
-                {stat.value}
-              </div>
-              <div className="mt-1 text-xs text-[#57534E] dark:text-[#B4BCC8]">
-                {stat.label}
-              </div>
-            </div>
-          ))}
+        {/* Interactive 7-Portal Command Dock */}
+        <div className="mt-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+          {PORTAL_DOCK.map((portal) => {
+            const Icon = portal.icon;
+            return (
+              <a
+                key={portal.href}
+                href={portal.href}
+                className="group flex flex-col justify-between rounded-lg border border-[#C89B54]/25 bg-[#12263A]/85 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#C89B54] hover:bg-[#18324B]"
+              >
+                <Icon className="h-4 w-4 text-[#E2B974] transition-transform duration-150 group-hover:scale-110" />
+                <div className="mt-3">
+                  <div className="font-editorial text-base font-bold text-[#F8F4EC]">
+                    {portal.title}
+                  </div>
+                  <div className="text-[11px] text-[#D5CEC0] tabular-nums">
+                    {portal.sub}
+                  </div>
+                </div>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

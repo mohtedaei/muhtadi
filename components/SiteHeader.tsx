@@ -20,18 +20,17 @@ export default function SiteHeader() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     } else {
-      const qaSection = document.getElementById('qa');
-      qaSection?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('qa')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4DEC9] bg-[#FBF9F5]/95 backdrop-blur-sm dark:border-[#28374B] dark:bg-[#0F1620]/95">
+    <header className="sticky top-0 z-40 border-b border-[#C89B54]/25 bg-[#0A1622]/95 text-[#F6F1E6] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
         {/* Zone 1: Single-line brand wordmark */}
         <a
           href="#"
-          className="font-editorial text-lg font-bold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] dark:text-[#F5F2EB] sm:text-xl"
+          className="font-editorial text-lg font-bold tracking-tight text-[#F8F4EC] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] sm:text-xl"
         >
           الشيخ عبدالعظيم المهتدي البحراني
         </a>
@@ -39,25 +38,25 @@ export default function SiteHeader() {
         {/* Zone 2: Concise single-line nav links */}
         <nav
           aria-label="التنقل الرئيسي"
-          className="hidden items-center gap-6 text-sm font-medium text-[#57534E] dark:text-[#B4BCC8] lg:flex"
+          className="hidden items-center gap-6 text-sm font-medium text-[#D5CEC0] lg:flex"
         >
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="border-b border-transparent py-1 transition-colors duration-150 hover:border-[#1B3B5A] hover:text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] dark:hover:border-[#D2A36A] dark:hover:text-white"
+              className="border-b border-transparent py-1 transition-colors duration-150 hover:border-[#C89B54] hover:text-[#F8F4EC] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Single primary action + mobile menu toggle */}
+        {/* Zone 3: Single primary action + mobile toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={handleAskClick}
-            className="hidden cursor-pointer rounded-md bg-[#1B3B5A] px-4 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#142D46] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] focus-visible:ring-offset-2 dark:bg-[#4D88BD] dark:hover:bg-[#3A72A5] sm:inline-flex"
+            className="hidden cursor-pointer rounded-md bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#0A1622] transition-colors duration-150 hover:bg-[#D9B06D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1622] sm:inline-flex"
           >
             اسأل سماحته
           </button>
@@ -67,7 +66,7 @@ export default function SiteHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#F5F2EB] dark:hover:bg-[#16202E] lg:hidden"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 text-[#F6F1E6] transition-colors hover:bg-[#13283D] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -76,14 +75,14 @@ export default function SiteHeader() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#E4DEC9] bg-[#FBF9F5] px-4 py-4 dark:border-[#28374B] dark:bg-[#0F1620] lg:hidden">
+        <div className="border-t border-[#C89B54]/20 bg-[#0A1622] px-4 py-4 lg:hidden">
           <nav aria-label="قائمة الجوال" className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-md px-3 py-2.5 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:text-[#F5F2EB] dark:hover:bg-[#16202E]"
+                className="rounded-md px-3 py-2.5 text-sm font-medium text-[#F6F1E6] transition-colors hover:bg-[#13283D]"
               >
                 {link.label}
               </a>
@@ -91,7 +90,7 @@ export default function SiteHeader() {
             <button
               type="button"
               onClick={handleAskClick}
-              className="mt-2 w-full cursor-pointer rounded-md bg-[#1B3B5A] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#142D46] dark:bg-[#4D88BD]"
+              className="mt-2 w-full cursor-pointer rounded-md bg-[#C89B54] px-4 py-2.5 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D]"
             >
               اسأل سماحته
             </button>

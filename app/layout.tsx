@@ -43,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" className={`${amiri.variable} ${ibmPlexArabic.variable}`}>
       <body
-        className="min-h-screen bg-[#FBF9F5] text-[#1C1917] antialiased selection:bg-[#1B3B5A]/15 selection:text-[#1B3B5A] dark:bg-[#0F1620] dark:text-[#F5F2EB] dark:selection:bg-[#4D88BD]/25 dark:selection:text-white"
+        className="min-h-screen bg-[#0C1B2A] text-[#F8F4EC] antialiased selection:bg-[#C89B54]/25 selection:text-[#F8F4EC]"
         suppressHydrationWarning
       >
         {children}

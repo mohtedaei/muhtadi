@@ -169,13 +169,13 @@ export default function GlobalArchiveTools() {
       {/* Top Reading Progress Hairline */}
       <motion.div
         style={{ scaleX, transformOrigin: 'right' }}
-        className="fixed inset-x-0 top-0 z-50 h-[2px] bg-[#8C6239] dark:bg-[#D2A36A]"
+        className="fixed inset-x-0 top-0 z-50 h-[2px] bg-[#C89B54]"
       />
 
       {/* Desktop Floating Section Compass */}
       <nav
         aria-label="بوصلة الأقسام"
-        className="fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1.5 rounded-lg border border-[#E4DEC9] bg-[#FBF9F5]/90 p-1.5 backdrop-blur-sm dark:border-[#28374B] dark:bg-[#16202E]/90 2xl:flex"
+        className="fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1 rounded-xl border border-[#243B53] bg-[#0A1622]/90 p-1.5 shadow-xl backdrop-blur-md 2xl:flex"
       >
         {COMPASS_SECTIONS.map((sec) => {
           const active = activeSectionId === sec.id;
@@ -183,10 +183,10 @@ export default function GlobalArchiveTools() {
             <a
               key={sec.id}
               href={`#${sec.id}`}
-              className={`flex items-center gap-2 rounded px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                 active
-                  ? 'bg-[#1B3B5A] text-white dark:bg-[#4D88BD]'
-                  : 'text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#1C1917] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636] dark:hover:text-white'
+                  ? 'bg-[#C89B54] font-semibold text-[#0C1B2A]'
+                  : 'text-[#C2CFDC] hover:bg-[#162C42] hover:text-white'
               }`}
             >
               <span className="tabular-nums opacity-80">{sec.num}</span>
@@ -207,7 +207,7 @@ export default function GlobalArchiveTools() {
             role="dialog"
             aria-modal="true"
             aria-label="البحث الشامل في الأرشيف"
-            className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-16 backdrop-blur-xs sm:pt-24"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-[#060E16]/75 p-4 pt-16 backdrop-blur-sm sm:pt-24"
             onClick={() => setSearchOpen(false)}
           >
             <motion.div
@@ -215,24 +215,24 @@ export default function GlobalArchiveTools() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-2xl overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#FBF9F5] shadow-xl dark:border-[#28374B] dark:bg-[#16202E]"
+              className="w-full max-w-2xl overflow-hidden rounded-xl border border-[#2A425B] bg-[#0F2336] text-[#F8F4EC] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-3 border-b border-[#E4DEC9] px-4 py-3.5 dark:border-[#28374B]">
-                <Search className="h-5 w-5 shrink-0 text-[#8C6239] dark:text-[#D2A36A]" />
+              <div className="flex items-center gap-3 border-b border-[#243B53] px-4 py-3.5">
+                <Search className="h-5 w-5 shrink-0 text-[#E6BA73]" />
                 <input
                   type="search"
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="ابحث في المؤلفات، الصوتيات، المرئيات، خطب الجمعة، والأسئلة..."
-                  className="w-full bg-transparent text-sm text-[#1C1917] placeholder:text-[#57534E]/70 focus:outline-none dark:text-[#F5F2EB] dark:placeholder:text-[#B4BCC8]/70"
+                  className="w-full bg-transparent text-sm text-[#F8F4EC] placeholder:text-[#98ACB9] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
                   aria-label="إغلاق البحث"
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded border border-[#E4DEC9] text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#243B53] text-[#C2CFDC] hover:bg-[#162C42] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -241,10 +241,10 @@ export default function GlobalArchiveTools() {
               <div className="max-h-[60vh] overflow-y-auto p-4">
                 {!query.trim() ? (
                   <div className="py-6 text-center">
-                    <p className="font-editorial text-lg text-[#1C1917] dark:text-[#F5F2EB]">
+                    <p className="font-editorial text-lg text-[#F8F4EC]">
                       فهرس البحث الموحد في مكتبة سماحة الشيخ
                     </p>
-                    <p className="mt-1 text-xs text-[#57534E] dark:text-[#B4BCC8]">
+                    <p className="mt-1 text-xs text-[#98ACB9]">
                       جرّب كلمات مثل: التسقيط، المتقين، البحرين، المحرق، الشباب، القرآن
                     </p>
                     <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -254,7 +254,7 @@ export default function GlobalArchiveTools() {
                             key={suggestion}
                             type="button"
                             onClick={() => setQuery(suggestion)}
-                            className="cursor-pointer rounded-md border border-[#E4DEC9] bg-white px-3 py-1.5 text-xs text-[#1B3B5A] transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#1A2636] dark:text-[#D2A36A] dark:hover:bg-[#223247]"
+                            className="cursor-pointer rounded-lg border border-[#2A425B] bg-[#152D44] px-3 py-1.5 text-xs text-[#E6BA73] transition-colors hover:bg-[#1E3B58]"
                           >
                             {suggestion}
                           </button>
@@ -263,11 +263,11 @@ export default function GlobalArchiveTools() {
                     </div>
                   </div>
                 ) : searchResults.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-[#57534E] dark:text-[#B4BCC8]">
+                  <p className="py-8 text-center text-sm text-[#98ACB9]">
                     لا توجد نتائج مطابقة لعبارة «{query}».
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#E4DEC9] dark:divide-[#28374B]">
+                  <ul className="divide-y divide-[#1D344C]">
                     {searchResults.map((res) => (
                       <li key={`${res.kind}-${res.id}`}>
                         <a
@@ -276,10 +276,10 @@ export default function GlobalArchiveTools() {
                             res.onAction?.();
                             setSearchOpen(false);
                           }}
-                          className="flex items-center justify-between gap-4 rounded-md px-3 py-3 transition-colors hover:bg-[#F3EFE6] dark:hover:bg-[#1A2636]"
+                          className="flex items-center justify-between gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-[#152D44]"
                         >
                           <div className="flex items-start gap-3">
-                            <span className="mt-0.5 text-[#1B3B5A] dark:text-[#D2A36A]">
+                            <span className="mt-0.5 text-[#E6BA73]">
                               {res.kind === 'book' && <BookOpen className="h-4 w-4" />}
                               {res.kind === 'audio' && <Headphones className="h-4 w-4" />}
                               {res.kind === 'video' && <Video className="h-4 w-4" />}
@@ -287,15 +287,15 @@ export default function GlobalArchiveTools() {
                               {res.kind === 'qa' && <HelpCircle className="h-4 w-4" />}
                             </span>
                             <div>
-                              <div className="text-xs text-[#8C6239] dark:text-[#D2A36A]">
+                              <div className="text-xs text-[#E6BA73]">
                                 {res.type} · {res.subtitle}
                               </div>
-                              <div className="font-editorial text-lg font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+                              <div className="font-editorial text-lg font-bold text-[#F8F4EC]">
                                 {res.title}
                               </div>
                             </div>
                           </div>
-                          <ArrowLeft className="h-4 w-4 shrink-0 text-[#57534E] dark:text-[#B4BCC8]" />
+                          <ArrowLeft className="h-4 w-4 shrink-0 text-[#98ACB9]" />
                         </a>
                       </li>
                     ))}
@@ -315,11 +315,11 @@ export default function GlobalArchiveTools() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-[680px] overflow-hidden rounded-lg border border-[#D6CEBE] bg-[#1C1917]/95 text-white shadow-lg backdrop-blur-md dark:border-[#28374B] dark:bg-[#16202E]/95"
+            className="fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-[680px] overflow-hidden rounded-xl border border-[#2A425B] bg-[#0A1622]/95 text-[#F8F4EC] shadow-2xl backdrop-blur-md"
           >
             <div className="h-[2px] w-full bg-white/15">
               <div
-                className="h-full bg-[#D2A36A] transition-all duration-300"
+                className="h-full bg-[#C89B54] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -329,7 +329,7 @@ export default function GlobalArchiveTools() {
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md bg-[#1B3B5A] text-white transition-colors hover:bg-[#142D46]"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#C89B54] text-[#0C1B2A] transition-colors hover:bg-[#D8AD66]"
                 >
                   {isPlaying ? (
                     <Pause className="h-4 w-4" />
@@ -340,11 +340,11 @@ export default function GlobalArchiveTools() {
                 <div className="min-w-0">
                   <a
                     href="#audio"
-                    className="block truncate font-editorial text-base font-bold text-white hover:underline"
+                    className="block truncate font-editorial text-base font-bold text-[#F8F4EC] hover:text-[#E6BA73]"
                   >
                     {activeTrack.title}
                   </a>
-                  <span className="block truncate text-[11px] text-stone-300">
+                  <span className="block truncate text-[11px] text-[#B7C6D5]">
                     صوت الشيعة · {activeTrack.category}
                   </span>
                 </div>
@@ -354,7 +354,7 @@ export default function GlobalArchiveTools() {
                 type="button"
                 onClick={dismissMiniPlayer}
                 aria-label="إخفاء المشغل المصغر"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded text-stone-300 hover:bg-white/10 hover:text-white"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#B7C6D5] hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

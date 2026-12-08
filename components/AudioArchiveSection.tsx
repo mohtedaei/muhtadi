@@ -16,6 +16,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { AUDIO_LECTURES, type AudioCategory } from '@/lib/scholar-data';
+import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
 const AUDIO_CATEGORIES: AudioCategory[] = [
@@ -27,7 +28,7 @@ const AUDIO_CATEGORIES: AudioCategory[] = [
 ];
 
 const WAVE_HEIGHTS = [
-  40, 68, 52, 88, 60, 95, 45, 76, 84, 50, 92, 62, 48, 78, 86, 54, 70, 94, 58, 44,
+  38, 72, 54, 92, 64, 96, 44, 80, 86, 50, 94, 60, 46, 82, 88, 56, 72, 95, 62, 42,
 ];
 
 function formatSeconds(sec: number): string {
@@ -81,17 +82,19 @@ export default function AudioArchiveSection() {
   return (
     <section
       id="audio"
-      className="border-b border-[#E4DEC9] bg-[#FBF9F5] py-16 dark:border-[#28374B] dark:bg-[#0F1620] lg:py-20"
+      className="relative overflow-hidden border-b border-[#C89B54]/20 bg-[#0F1B24] py-16 text-[#F8F4EC] lg:py-20"
     >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <GeometricPattern className="opacity-[0.04] text-[#C89B54]" />
+
+      <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E4DEC9] pb-6 dark:border-[#28374B] md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#C89B54]/20 pb-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-medium text-[#8C6239] dark:text-[#D2A36A]">
+            <p className="text-xs font-medium text-[#E2B974]">
               القسم الثاني · مستخرج ومفهرس من موقع صوت الشيعة
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB] sm:text-4xl">
-              ٠٢. المكتبة الصوتية (صوت الشيعة)
+            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#F8F4EC] sm:text-4xl">
+              ٠٢. الاستوديو الصوتي (أرشيف صوت الشيعة)
             </h2>
           </div>
 
@@ -99,48 +102,42 @@ export default function AudioArchiveSection() {
             href="https://shiavoice.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start rounded-md border border-[#D6CEBE] bg-white px-4 py-2 text-xs font-medium text-[#1B3B5A] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0 dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#D2A36A] dark:hover:bg-[#1A2636] md:self-auto"
+            className="inline-flex items-center gap-2 self-start rounded-md border border-[#C89B54]/35 bg-[#162735] px-4 py-2 text-xs font-medium text-[#E2B974] transition-colors hover:border-[#C89B54] hover:bg-[#1D3345] whitespace-nowrap shrink-0 md:self-auto"
           >
             <span>زيارة أرشيف صوت الشيعة</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
 
-        {/* Active Audio Console with Acoustic Waveform */}
-        <div className="mt-8 rounded-lg border border-[#E4DEC9] bg-white p-5 dark:border-[#28374B] dark:bg-[#16202E] sm:p-6">
+        {/* Active Audio Studio Console */}
+        <div className="mt-8 rounded-lg border border-[#C89B54]/30 bg-[#152431] p-5 shadow-lg sm:p-6">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#8C6239] dark:text-[#D2A36A]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2B974]">
                 <span>{activeTrack.category}</span>
                 <span aria-hidden="true">·</span>
-                <span>{activeTrack.sourcePlatform}</span>
+                <span className="text-[#D5CEC0]">{activeTrack.sourcePlatform}</span>
               </div>
-              <h3 className="mt-1.5 font-editorial text-2xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+              <h3 className="mt-1.5 font-editorial text-2xl font-bold text-white sm:text-3xl">
                 {activeTrack.title}
               </h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] dark:text-[#B4BCC8]">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#D5CEC0]">
                 {activeTrack.summary}
               </p>
             </div>
 
             {/* Waveform & Controls */}
             <div className="flex flex-col items-start gap-4 sm:items-end shrink-0">
-              {/* Live Acoustic Waveform Bars */}
-              <div
-                aria-hidden="true"
-                className="flex h-8 items-end gap-1 px-1"
-              >
+              <div aria-hidden="true" className="flex h-10 items-end gap-1 px-1">
                 {WAVE_HEIGHTS.map((height, idx) => (
                   <span
                     key={idx}
                     style={{
                       height: `${height}%`,
-                      animationDelay: `${(idx % 5) * 0.12}s`,
+                      animationDelay: `${(idx % 5) * 0.11}s`,
                     }}
-                    className={`w-1 rounded-full transition-colors ${
-                      isPlaying
-                        ? 'wave-bar-active bg-[#1B3B5A] dark:bg-[#D2A36A]'
-                        : 'bg-[#D6CEBE] dark:bg-[#28374B]'
+                    className={`w-1.5 rounded-full transition-colors ${
+                      isPlaying ? 'wave-bar-active bg-[#E2B974]' : 'bg-[#2C4459]'
                     }`}
                   />
                 ))}
@@ -151,7 +148,7 @@ export default function AudioArchiveSection() {
                   type="button"
                   onClick={() => stepTrack('prev')}
                   aria-label="المحاضرة السابقة"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54]"
                 >
                   <SkipForward className="h-4 w-4" />
                 </button>
@@ -160,7 +157,7 @@ export default function AudioArchiveSection() {
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل المحاضرة'}
-                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-[#1B3B5A] px-5 text-sm font-medium text-white transition-colors hover:bg-[#142D46] whitespace-nowrap shrink-0 dark:bg-[#4D88BD] dark:hover:bg-[#3A72A5]"
+                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-[#C89B54] px-5 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D] whitespace-nowrap shrink-0"
                 >
                   {isPlaying ? (
                     <>
@@ -170,7 +167,7 @@ export default function AudioArchiveSection() {
                   ) : (
                     <>
                       <Play className="h-4 w-4" />
-                      <span>تشغيل</span>
+                      <span>تشغيل المحاضرة</span>
                     </>
                   )}
                 </button>
@@ -179,7 +176,7 @@ export default function AudioArchiveSection() {
                   type="button"
                   onClick={() => stepTrack('next')}
                   aria-label="المحاضرة التالية"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] text-[#F8F4EC] transition-colors hover:border-[#C89B54]"
                 >
                   <SkipBack className="h-4 w-4" />
                 </button>
@@ -187,7 +184,7 @@ export default function AudioArchiveSection() {
                 <button
                   type="button"
                   onClick={cycleRate}
-                  className="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] px-3 text-xs font-medium text-[#1C1917] tabular-nums transition-colors hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#F5F2EB] dark:hover:bg-[#1A2636]"
+                  className="inline-flex h-10 cursor-pointer items-center justify-center rounded-md border border-[#C89B54]/30 bg-[#0F1B24] px-3 text-xs font-medium text-[#E2B974] tabular-nums transition-colors hover:border-[#C89B54]"
                 >
                   {playbackRate}x
                 </button>
@@ -198,8 +195,8 @@ export default function AudioArchiveSection() {
                   title="قراءة صوتية لملخص المحاضرة"
                   className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     voiceNarration
-                      ? 'border-[#1B3B5A] bg-[#1B3B5A]/10 text-[#1B3B5A] dark:border-[#4D88BD] dark:bg-[#4D88BD]/20 dark:text-[#D2A36A]'
-                      : 'border-[#E4DEC9] text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636]'
+                      ? 'border-[#E2B974] bg-[#E2B974]/20 text-[#E2B974]'
+                      : 'border-[#C89B54]/30 bg-[#0F1B24] text-[#D5CEC0] hover:border-[#C89B54]'
                   }`}
                 >
                   {voiceNarration ? (
@@ -214,9 +211,9 @@ export default function AudioArchiveSection() {
           </div>
 
           {/* Scrub Bar */}
-          <div className="mt-5 border-t border-[#E4DEC9] pt-4 dark:border-[#28374B]">
+          <div className="mt-5 border-t border-[#C89B54]/20 pt-4">
             <div className="flex items-center gap-3">
-              <span className="w-12 text-xs font-medium text-[#57534E] tabular-nums dark:text-[#B4BCC8]">
+              <span className="w-12 text-xs font-medium text-[#D5CEC0] tabular-nums">
                 {formatSeconds(currentTime)}
               </span>
               <input
@@ -226,19 +223,19 @@ export default function AudioArchiveSection() {
                 max={activeTrack.durationSec}
                 value={currentTime}
                 onChange={(e) => seekTo(Number(e.target.value))}
-                className="h-1.5 w-full cursor-pointer accent-[#1B3B5A] dark:accent-[#D2A36A]"
+                className="h-1.5 w-full cursor-pointer accent-[#E2B974]"
               />
-              <span className="w-12 text-left text-xs font-medium text-[#57534E] tabular-nums dark:text-[#B4BCC8]">
+              <span className="w-12 text-left text-xs font-medium text-[#D5CEC0] tabular-nums">
                 {activeTrack.durationLabel}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E] dark:text-[#B4BCC8]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#D5CEC0]">
               <span className="tabular-nums">نسبة التقدم: {progressPct}%</span>
               <a
                 href={activeTrack.shiaVoiceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#1B3B5A] hover:underline dark:text-[#D2A36A]"
+                className="inline-flex items-center gap-1 font-medium text-[#E2B974] hover:underline"
               >
                 <span>فتح التسجيل الكامل في موقع صوت الشيعة</span>
                 <ExternalLink className="h-3 w-3" />
@@ -250,7 +247,7 @@ export default function AudioArchiveSection() {
         {/* Filter & Search Toolbar */}
         <div className="mt-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#E4DEC9] bg-white p-1 dark:border-[#28374B] dark:bg-[#16202E]">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#C89B54]/25 bg-[#152431] p-1">
               {AUDIO_CATEGORIES.map((category) => {
                 const active = selectedCategory === category;
                 return (
@@ -260,8 +257,8 @@ export default function AudioArchiveSection() {
                     onClick={() => setSelectedCategory(category)}
                     className={`cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#1B3B5A] text-white dark:bg-[#4D88BD]'
-                        : 'text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#1C1917] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636] dark:hover:text-white'
+                        ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
+                        : 'text-[#D5CEC0] hover:bg-[#1C3042] hover:text-white'
                     }`}
                   >
                     {category}
@@ -275,8 +272,8 @@ export default function AudioArchiveSection() {
               onClick={() => setOnlyFavorites((prev) => !prev)}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 onlyFavorites
-                  ? 'border-[#8C6239] bg-[#8C6239] text-white dark:border-[#D2A36A] dark:bg-[#D2A36A] dark:text-[#0F1620]'
-                  : 'border-[#E4DEC9] bg-white text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#B4BCC8]'
+                  ? 'border-[#E2B974] bg-[#E2B974] text-[#0A1622] font-semibold'
+                  : 'border-[#C89B54]/25 bg-[#152431] text-[#D5CEC0] hover:border-[#C89B54]'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" />
@@ -287,22 +284,22 @@ export default function AudioArchiveSection() {
           </div>
 
           <div className="relative w-full lg:w-72">
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E] dark:text-[#B4BCC8]" />
+            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D5CEC0]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث في المحاضرات الصوتية..."
               aria-label="البحث في المحاضرات الصوتية"
-              className="w-full rounded-md border border-[#E4DEC9] bg-white py-2.5 pr-9 pl-3 text-sm text-[#1C1917] placeholder:text-[#57534E]/70 focus:border-[#1B3B5A] focus:outline-none dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB] dark:placeholder:text-[#B4BCC8]/70"
+              className="w-full rounded-md border border-[#C89B54]/25 bg-[#152431] py-2.5 pr-9 pl-3 text-sm text-white placeholder:text-[#D5CEC0]/60 focus:border-[#E2B974] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Audio Lecture List */}
         {filteredLectures.length === 0 ? (
-          <div className="mt-6 rounded-lg border border-[#E4DEC9] bg-white p-10 text-center dark:border-[#28374B] dark:bg-[#16202E]">
-            <p className="font-editorial text-xl text-[#1C1917] dark:text-[#F5F2EB]">
+          <div className="mt-6 rounded-lg border border-[#C89B54]/25 bg-[#152431] p-10 text-center">
+            <p className="font-editorial text-xl text-white">
               لم يُعثر على محاضرات صوتية مطابقة لبحثك
             </p>
             <button
@@ -312,13 +309,13 @@ export default function AudioArchiveSection() {
                 setOnlyFavorites(false);
                 setSearchQuery('');
               }}
-              className="mt-4 cursor-pointer rounded-md border border-[#D6CEBE] px-4 py-2 text-xs font-medium text-[#1B3B5A] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:text-[#D2A36A] dark:hover:bg-[#1A2636]"
+              className="mt-4 cursor-pointer rounded-md border border-[#C89B54]/40 px-4 py-2 text-xs font-medium text-[#E2B974] hover:bg-[#1C3042]"
             >
               إعادة ضبط الفلاتر
             </button>
           </div>
         ) : (
-          <div className="mt-6 divide-y divide-[#E4DEC9] rounded-lg border border-[#E4DEC9] bg-white dark:divide-[#28374B] dark:border-[#28374B] dark:bg-[#16202E]">
+          <div className="mt-6 divide-y divide-[#C89B54]/15 rounded-lg border border-[#C89B54]/25 bg-[#152431]">
             {filteredLectures.map((lecture, idx) => {
               const isSelected = activeTrack.id === lecture.id;
               const isExpanded = expandedId === lecture.id;
@@ -326,7 +323,9 @@ export default function AudioArchiveSection() {
               return (
                 <div
                   key={lecture.id}
-                  className="p-5 transition-colors hover:bg-[#FBF9F5]/70 dark:hover:bg-[#1A2636]/70"
+                  className={`p-5 transition-colors ${
+                    isSelected ? 'bg-[#1A2D3D]' : 'hover:bg-[#182938]'
+                  }`}
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-4">
@@ -339,8 +338,8 @@ export default function AudioArchiveSection() {
                         aria-label={`تشغيل ${lecture.title}`}
                         className={`mt-0.5 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${
                           isSelected && isPlaying
-                            ? 'border-[#1B3B5A] bg-[#1B3B5A] text-white dark:border-[#4D88BD] dark:bg-[#4D88BD]'
-                            : 'border-[#D6CEBE] bg-[#FBF9F5] text-[#1B3B5A] hover:bg-[#1B3B5A] hover:text-white dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#D2A36A] dark:hover:bg-[#4D88BD] dark:hover:text-white'
+                            ? 'border-[#E2B974] bg-[#E2B974] text-[#0A1622]'
+                            : 'border-[#C89B54]/35 bg-[#0F1B24] text-[#E2B974] hover:bg-[#E2B974] hover:text-[#0A1622]'
                         }`}
                       >
                         {isSelected && isPlaying ? (
@@ -351,8 +350,8 @@ export default function AudioArchiveSection() {
                       </button>
 
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E] tabular-nums dark:text-[#B4BCC8]">
-                          <span className="font-medium text-[#8C6239] dark:text-[#D2A36A]">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#D5CEC0] tabular-nums">
+                          <span className="font-semibold text-[#E2B974]">
                             {String(idx + 1).padStart(2, '0')}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -362,7 +361,7 @@ export default function AudioArchiveSection() {
                           <span aria-hidden="true">·</span>
                           <span>المدة: {lecture.durationLabel}</span>
                         </div>
-                        <h3 className="mt-1 font-editorial text-xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+                        <h3 className="mt-1 font-editorial text-xl font-bold text-white">
                           {lecture.title}
                         </h3>
                       </div>
@@ -375,11 +374,14 @@ export default function AudioArchiveSection() {
                         aria-label={isFav ? 'إزالة من المحفوظات' : 'حفظ المحاضرة'}
                         className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition-colors ${
                           isFav
-                            ? 'border-[#8C6239] bg-[#8C6239]/10 text-[#8C6239] dark:border-[#D2A36A] dark:text-[#D2A36A]'
-                            : 'border-[#E4DEC9] bg-white text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#B4BCC8]'
+                            ? 'border-[#E2B974] bg-[#E2B974]/20 text-[#E2B974]'
+                            : 'border-[#C89B54]/25 bg-[#0F1B24] text-[#D5CEC0] hover:border-[#C89B54]'
                         }`}
                       >
-                        <Bookmark className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
+                        <Bookmark
+                          className="h-3.5 w-3.5"
+                          fill={isFav ? 'currentColor' : 'none'}
+                        />
                       </button>
 
                       <button
@@ -387,9 +389,9 @@ export default function AudioArchiveSection() {
                         onClick={() =>
                           setExpandedId(isExpanded ? null : lecture.id)
                         }
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E4DEC9] bg-white px-3 py-1.5 text-xs font-medium text-[#57534E] transition-colors hover:bg-[#F3EFE6] hover:text-[#1C1917] whitespace-nowrap shrink-0 dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636] dark:hover:text-white"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#C89B54]/25 bg-[#0F1B24] px-3 py-1.5 text-xs font-medium text-[#D5CEC0] transition-colors hover:border-[#C89B54] hover:text-white whitespace-nowrap shrink-0"
                       >
-                        <Headphones className="h-3.5 w-3.5" />
+                        <Headphones className="h-3.5 w-3.5 text-[#E2B974]" />
                         <span>المحاور</span>
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -401,15 +403,15 @@ export default function AudioArchiveSection() {
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-4 border-t border-[#E4DEC9] pt-4 pr-14 dark:border-[#28374B]">
-                      <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#B4BCC8]">
+                    <div className="mt-4 border-t border-[#C89B54]/15 pt-4 pr-14">
+                      <p className="text-sm leading-relaxed text-[#D5CEC0]">
                         {lecture.summary}
                       </p>
                       <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {lecture.keyPoints.map((point) => (
                           <li
                             key={point}
-                            className="rounded-md border border-[#E4DEC9] bg-[#FBF9F5] px-3 py-2 text-xs leading-relaxed text-[#292524] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#D5DCE4]"
+                            className="rounded-md border border-[#C89B54]/20 bg-[#0F1B24] px-3 py-2 text-xs leading-relaxed text-[#F8F4EC]"
                           >
                             {point}
                           </li>

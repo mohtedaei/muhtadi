@@ -97,6 +97,20 @@ export default function QASection() {
     });
   }, [selectedCategory, searchQuery]);
 
+  // Smart real-time matcher while typing a new question
+  const liveSuggestedMatches = useMemo(() => {
+    const words = questionText
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+    if (words.length === 0) return [];
+    return QA_ITEMS.filter((item) =>
+      words.some(
+        (w) => item.question.includes(w) || item.answer.includes(w)
+      )
+    ).slice(0, 2);
+  }, [questionText]);
+
   const toggleItem = (id: string) => {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -147,22 +161,22 @@ export default function QASection() {
   return (
     <section
       id="qa"
-      className="border-b border-[#E4DEC9] bg-[#F3EFE6]/55 py-16 dark:border-[#28374B] dark:bg-[#0B1018] lg:py-20"
+      className="border-b border-[#D6CBB4] bg-[#EFE8DA] py-16 text-[#1C1917] lg:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E4DEC9] pb-6 dark:border-[#28374B] md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#D6CBB4] pb-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-medium text-[#8C6239] dark:text-[#D2A36A]">
+            <p className="text-xs font-semibold text-[#8C6239]">
               القسم السابع · مستلهم من سلسلة «١٠٠ سؤال وجواب» والحوارات الفكرية
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB] sm:text-4xl">
+            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] sm:text-4xl">
               ٠٧. السؤال والجواب والاستفتاءات التربوية
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#57534E] dark:text-[#B4BCC8]">
-            إجابات مؤصلة عن أبرز القضايا الفكرية والأخلاقية والأسرية، مع إمكانية
-            البحث وتوجيه سؤال جديد.
+          <p className="max-w-md text-sm leading-relaxed text-[#44403C]">
+            تصفح الإجابات المؤصلة أو ابدأ بكتابة سؤالك ليقترح الأرشيف أقرب
+            المسائل المشابهة فوراً.
           </p>
         </div>
 
@@ -170,7 +184,7 @@ export default function QASection() {
           {/* Curated Q&A Archive */}
           <div className="lg:col-span-7">
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#E4DEC9] bg-white p-1.5 dark:border-[#28374B] dark:bg-[#16202E]">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#D6CBB4] bg-[#F7F3EA] p-1.5">
                 {QA_CATEGORIES.map((category) => {
                   const active = selectedCategory === category;
                   return (
@@ -180,8 +194,8 @@ export default function QASection() {
                       onClick={() => setSelectedCategory(category)}
                       className={`cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                         active
-                          ? 'bg-[#1B3B5A] text-white dark:bg-[#4D88BD]'
-                          : 'text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#1C1917] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636] dark:hover:text-white'
+                          ? 'bg-[#0F2336] text-white'
+                          : 'text-[#44403C] hover:bg-white/80 hover:text-[#1C1917]'
                       }`}
                     >
                       {category}
@@ -191,14 +205,14 @@ export default function QASection() {
               </div>
 
               <div className="relative">
-                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E] dark:text-[#B4BCC8]" />
+                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ابحث داخل الأسئلة والأجوبة..."
                   aria-label="البحث في الأسئلة والأجوبة"
-                  className="w-full rounded-md border border-[#E4DEC9] bg-white py-2.5 pr-9 pl-3 text-sm text-[#1C1917] placeholder:text-[#57534E]/70 focus:border-[#1B3B5A] focus:outline-none dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#F5F2EB] dark:placeholder:text-[#B4BCC8]/70"
+                  className="w-full rounded-md border border-[#D6CBB4] bg-[#FAF6EE] py-2.5 pr-9 pl-3 text-sm text-[#1C1917] placeholder:text-[#57534E]/70 focus:border-[#0F2336] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -211,25 +225,25 @@ export default function QASection() {
                 return (
                   <div
                     key={item.id}
-                    className="overflow-hidden rounded-lg border border-[#E4DEC9] bg-white dark:border-[#28374B] dark:bg-[#16202E]"
+                    className="overflow-hidden rounded-lg border border-[#D6CBB4] bg-[#FAF6EE]"
                   >
                     <button
                       type="button"
                       onClick={() => toggleItem(item.id)}
                       aria-expanded={isOpen}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-right transition-colors hover:bg-[#FBF9F5] dark:hover:bg-[#1A2636]"
+                      className="flex w-full cursor-pointer items-start justify-between gap-4 p-5 text-right transition-colors hover:bg-white"
                     >
                       <div>
-                        <div className="flex items-center gap-2 text-xs text-[#8C6239] tabular-nums dark:text-[#D2A36A]">
+                        <div className="flex items-center gap-2 text-xs font-medium text-[#8C6239] tabular-nums">
                           <span>سؤال {String(idx + 1).padStart(2, '0')}</span>
                           <span aria-hidden="true">·</span>
                           <span>{item.category}</span>
                         </div>
-                        <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-[#1C1917] dark:text-[#F5F2EB]">
+                        <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-[#1C1917]">
                           {item.question}
                         </h3>
                       </div>
-                      <span className="mt-1 shrink-0 text-[#57534E] dark:text-[#B4BCC8]">
+                      <span className="mt-1 shrink-0 text-[#57534E]">
                         {isOpen ? (
                           <ChevronUp className="h-5 w-5" />
                         ) : (
@@ -239,13 +253,13 @@ export default function QASection() {
                     </button>
 
                     {isOpen && (
-                      <div className="border-t border-[#E4DEC9] bg-[#FBF9F5]/60 px-5 py-4 dark:border-[#28374B] dark:bg-[#0F1620]/60">
-                        <p className="text-sm leading-[1.9] text-[#292524] dark:text-[#D5DCE4]">
+                      <div className="border-t border-[#D6CBB4] bg-white px-5 py-4">
+                        <p className="text-sm leading-[1.9] text-[#292524]">
                           {item.answer}
                         </p>
 
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DEC9] pt-3 dark:border-[#28374B]">
-                          <p className="text-xs font-medium text-[#8C6239] dark:text-[#D2A36A]">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DEC9] pt-3">
+                          <p className="text-xs font-medium text-[#8C6239]">
                             المرجع: {item.reference}
                           </p>
 
@@ -260,8 +274,8 @@ export default function QASection() {
                               }
                               className={`inline-flex cursor-pointer items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                                 isHelpful
-                                  ? 'border-[#1B3B5A] bg-[#1B3B5A] text-white dark:border-[#4D88BD] dark:bg-[#4D88BD]'
-                                  : 'border-[#E4DEC9] bg-white text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#B4BCC8]'
+                                  ? 'border-[#0F2336] bg-[#0F2336] text-white'
+                                  : 'border-[#D6CBB4] bg-[#FAF6EE] text-[#44403C] hover:bg-[#EFE8DA]'
                               }`}
                             >
                               <ThumbsUp className="h-3 w-3" />
@@ -273,11 +287,11 @@ export default function QASection() {
                               onClick={() =>
                                 handleCopyAnswer(item.id, item.question, item.answer)
                               }
-                              className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E4DEC9] bg-white px-2.5 py-1 text-[11px] font-medium text-[#57534E] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#B4BCC8]"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#D6CBB4] bg-[#FAF6EE] px-2.5 py-1 text-[11px] font-medium text-[#44403C] hover:bg-[#EFE8DA]"
                             >
                               {isCopied ? (
                                 <>
-                                  <Check className="h-3 w-3 text-emerald-600" />
+                                  <Check className="h-3 w-3 text-emerald-700" />
                                   <span>تم النسخ</span>
                                 </>
                               ) : (
@@ -297,12 +311,12 @@ export default function QASection() {
             </div>
           </div>
 
-          {/* Ask a Question Form */}
+          {/* Deep Lapis Interactive Ask Form + Smart Matcher */}
           <div id="qa-form" className="lg:col-span-5">
-            <div className="rounded-lg border border-[#E4DEC9] bg-white p-6 dark:border-[#28374B] dark:bg-[#16202E]">
-              <div className="flex items-center gap-2 border-b border-[#E4DEC9] pb-4 dark:border-[#28374B]">
-                <MessageSquarePlus className="h-5 w-5 text-[#1B3B5A] dark:text-[#4D88BD]" />
-                <h3 className="font-editorial text-2xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+            <div className="rounded-lg border border-[#C89B54]/35 bg-[#0F2336] p-6 text-[#F8F4EC] shadow-lg">
+              <div className="flex items-center gap-2 border-b border-[#C89B54]/20 pb-4">
+                <MessageSquarePlus className="h-5 w-5 text-[#E2B974]" />
+                <h3 className="font-editorial text-2xl font-bold text-white">
                   أرسل سؤالاً علمياً أو تربوياً
                 </h3>
               </div>
@@ -311,7 +325,7 @@ export default function QASection() {
                 <div>
                   <label
                     htmlFor="qa-sender"
-                    className="block text-xs font-medium text-[#1C1917] dark:text-[#F5F2EB]"
+                    className="block text-xs font-medium text-[#D5CEC0]"
                   >
                     الاسم (اختياري)
                   </label>
@@ -321,14 +335,14 @@ export default function QASection() {
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder="مثال: أبو محمد — المحرق"
-                    className="mt-1.5 w-full rounded-md border border-[#E4DEC9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#57534E]/60 focus:border-[#1B3B5A] focus:bg-white focus:outline-none dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB] dark:placeholder:text-[#B4BCC8]/60"
+                    className="mt-1.5 w-full rounded-md border border-[#C89B54]/25 bg-[#0A1622] px-3.5 py-2.5 text-sm text-white placeholder:text-[#D5CEC0]/50 focus:border-[#C89B54] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="qa-category"
-                    className="block text-xs font-medium text-[#1C1917] dark:text-[#F5F2EB]"
+                    className="block text-xs font-medium text-[#D5CEC0]"
                   >
                     مجال السؤال
                   </label>
@@ -340,7 +354,7 @@ export default function QASection() {
                         e.target.value as Exclude<QACategory, 'الكل'>
                       )
                     }
-                    className="mt-1.5 w-full rounded-md border border-[#E4DEC9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#1B3B5A] focus:bg-white focus:outline-none dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB]"
+                    className="mt-1.5 w-full rounded-md border border-[#C89B54]/25 bg-[#0A1622] px-3.5 py-2.5 text-sm text-white focus:border-[#C89B54] focus:outline-none"
                   >
                     <option value="الشباب والأسرة">الشباب والأسرة</option>
                     <option value="الأخلاق والآداب">الأخلاق والآداب</option>
@@ -352,7 +366,7 @@ export default function QASection() {
                 <div>
                   <label
                     htmlFor="qa-text"
-                    className="block text-xs font-medium text-[#1C1917] dark:text-[#F5F2EB]"
+                    className="block text-xs font-medium text-[#D5CEC0]"
                   >
                     نص السؤال
                   </label>
@@ -364,26 +378,51 @@ export default function QASection() {
                       setQuestionText(e.target.value);
                       if (formError) setFormError('');
                     }}
-                    placeholder="اكتب سؤالك بوضوح وإيجاز..."
-                    className="mt-1.5 w-full rounded-md border border-[#E4DEC9] bg-[#FBF9F5] px-3.5 py-2.5 text-sm leading-relaxed text-[#1C1917] placeholder:text-[#57534E]/60 focus:border-[#1B3B5A] focus:bg-white focus:outline-none dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB] dark:placeholder:text-[#B4BCC8]/60"
+                    placeholder="اكتب سؤالك هنا وسيقترح الأرشيف إجابات مشابهة فوراً..."
+                    className="mt-1.5 w-full rounded-md border border-[#C89B54]/25 bg-[#0A1622] px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-[#D5CEC0]/50 focus:border-[#C89B54] focus:outline-none"
                   />
                   {formError && (
-                    <p className="mt-1.5 text-xs font-medium text-[#9A3412] dark:text-amber-400">
+                    <p className="mt-1.5 text-xs font-medium text-amber-300">
                       {formError}
                     </p>
                   )}
                 </div>
 
+                {/* Real-time Smart Matcher */}
+                {liveSuggestedMatches.length > 0 && (
+                  <div className="rounded-md border border-[#C89B54]/30 bg-[#152B40] p-3">
+                    <p className="text-[11px] font-semibold text-[#E2B974]">
+                      إجابات من الأرشيف ذات صلة بسؤالك:
+                    </p>
+                    <ul className="mt-2 space-y-1.5">
+                      {liveSuggestedMatches.map((m) => (
+                        <li key={m.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenIds((prev) => ({ ...prev, [m.id]: true }));
+                              setSelectedCategory('الكل');
+                            }}
+                            className="w-full cursor-pointer text-right text-xs text-[#F8F4EC] underline-offset-4 hover:text-[#E2B974] hover:underline"
+                          >
+                            {m.question}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#1B3B5A] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#142D46] dark:bg-[#4D88BD] dark:hover:bg-[#3A72A5]"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#C89B54] px-5 py-3 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D]"
                 >
                   <Send className="h-4 w-4" />
                   <span>إرسال السؤال للأرشيف</span>
                 </button>
 
                 {submittedNotice && (
-                  <div className="flex items-center gap-2 rounded-md border border-[#14532D]/20 bg-[#14532D]/5 px-3.5 py-2.5 text-xs font-medium text-[#14532D] dark:border-emerald-400/20 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <div className="flex items-center gap-2 rounded-md border border-emerald-400/30 bg-emerald-950/50 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>تم استلام سؤالك وتسجيله بنجاح في قائمة المراجعة.</span>
                   </div>
@@ -391,24 +430,24 @@ export default function QASection() {
               </form>
 
               {userQuestions.length > 0 && (
-                <div className="mt-6 border-t border-[#E4DEC9] pt-5 dark:border-[#28374B]">
-                  <h4 className="text-xs font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
+                <div className="mt-6 border-t border-[#C89B54]/20 pt-5">
+                  <h4 className="text-xs font-semibold text-[#E2B974]">
                     الأسئلة المرسلة حديثاً (قيد المراجعة)
                   </h4>
                   <ul className="mt-3 space-y-2.5">
                     {userQuestions.slice(0, 4).map((uq) => (
                       <li
                         key={uq.id}
-                        className="rounded-md border border-[#E4DEC9] bg-[#FBF9F5] p-3 text-xs dark:border-[#28374B] dark:bg-[#0F1620]"
+                        className="rounded-md border border-[#C89B54]/20 bg-[#0A1622] p-3 text-xs"
                       >
-                        <div className="flex items-center justify-between text-[#8C6239] dark:text-[#D2A36A]">
+                        <div className="flex items-center justify-between text-[#E2B974]">
                           <span>{uq.senderName}</span>
                           <span>{uq.category}</span>
                         </div>
-                        <p className="mt-1.5 leading-relaxed text-[#1C1917] dark:text-[#F5F2EB]">
+                        <p className="mt-1.5 leading-relaxed text-[#F8F4EC]">
                           {uq.question}
                         </p>
-                        <span className="mt-1 block text-[11px] text-[#57534E] dark:text-[#B4BCC8]">
+                        <span className="mt-1 block text-[11px] text-[#D5CEC0]">
                           أُرسل في {uq.submittedAt}
                         </span>
                       </li>

@@ -27,7 +27,8 @@ const GALLERY_CATEGORIES: GalleryCategory[] = [
 
 export default function GallerySection() {
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>('الكل');
-  const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
+  const [featuredItem, setFeaturedItem] = useState<GalleryItem>(GALLERY_ITEMS[0]);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
   const filteredItems = useMemo(() => {
@@ -36,47 +37,50 @@ export default function GallerySection() {
     );
   }, [selectedCategory]);
 
+  const activeShowcase =
+    filteredItems.find((i) => i.id === featuredItem.id) ??
+    filteredItems[0] ??
+    GALLERY_ITEMS[0];
+
   const handleNavigate = useCallback(
     (dir: 'prev' | 'next') => {
-      if (!lightboxItem) return;
-      const idx = filteredItems.findIndex((i) => i.id === lightboxItem.id);
+      const idx = filteredItems.findIndex((i) => i.id === activeShowcase.id);
       if (idx === -1) return;
       const nextIdx =
         dir === 'next'
           ? (idx + 1) % filteredItems.length
           : (idx - 1 + filteredItems.length) % filteredItems.length;
       setZoomed(false);
-      setLightboxItem(filteredItems[nextIdx]);
+      setFeaturedItem(filteredItems[nextIdx]);
     },
-    [lightboxItem, filteredItems]
+    [activeShowcase.id, filteredItems]
   );
 
-  // Keyboard navigation in Lightbox
   useEffect(() => {
-    if (!lightboxItem) return;
+    if (!lightboxOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxItem(null);
+      if (e.key === 'Escape') setLightboxOpen(false);
       if (e.key === 'ArrowLeft') handleNavigate('next');
       if (e.key === 'ArrowRight') handleNavigate('prev');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxItem, handleNavigate]);
+  }, [lightboxOpen, handleNavigate]);
 
   return (
     <section
       id="gallery"
-      className="border-b border-[#E4DEC9] bg-white py-16 dark:border-[#28374B] dark:bg-[#131C28] lg:py-20"
+      className="border-b border-[#C89B54]/20 bg-[#101318] py-16 text-[#F8F4EC] lg:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         {/* Section Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#E4DEC9] pb-6 dark:border-[#28374B] md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
           <div>
-            <p className="text-xs font-medium text-[#8C6239] dark:text-[#D2A36A]">
+            <p className="text-xs font-medium text-[#E2B974]">
               القسم السادس · التوثيق البصري والصور الأرشيفية
             </p>
-            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB] sm:text-4xl">
-              ٠٦. معرض الصور والمعالم العلمية
+            <h2 className="mt-1.5 font-editorial text-3xl font-bold text-white sm:text-4xl">
+              ٠٦. رواق الصور والمعالم العلمية
             </h2>
           </div>
 
@@ -84,7 +88,7 @@ export default function GallerySection() {
             href="https://www.google.com/search?tbm=isch&q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 self-start rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-4 py-2 text-xs font-medium text-[#1B3B5A] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0 dark:border-[#28374B] dark:bg-[#16202E] dark:text-[#D2A36A] dark:hover:bg-[#1A2636] md:self-auto"
+            className="inline-flex items-center gap-2 self-start rounded-md border border-[#C89B54]/35 bg-[#191E26] px-4 py-2 text-xs font-medium text-[#E2B974] transition-colors hover:border-[#C89B54] whitespace-nowrap shrink-0 md:self-auto"
           >
             <span>بحث الصور في قوقل</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -92,7 +96,7 @@ export default function GallerySection() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="mt-8 flex flex-wrap items-center gap-1.5 rounded-lg border border-[#E4DEC9] bg-[#FBF9F5] p-1.5 dark:border-[#28374B] dark:bg-[#16202E]">
+        <div className="mt-8 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-[#171B22] p-1.5">
           {GALLERY_CATEGORIES.map((category) => {
             const active = selectedCategory === category;
             return (
@@ -102,8 +106,8 @@ export default function GallerySection() {
                 onClick={() => setSelectedCategory(category)}
                 className={`cursor-pointer rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#1B3B5A] text-white dark:bg-[#4D88BD]'
-                    : 'text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#1C1917] dark:text-[#B4BCC8] dark:hover:bg-[#1A2636] dark:hover:text-white'
+                    ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
+                    : 'text-[#D5CEC0] hover:bg-white/5 hover:text-white'
                 }`}
               >
                 {category}
@@ -112,58 +116,128 @@ export default function GallerySection() {
           })}
         </div>
 
-        {/* Museum Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredItems.map((item) => (
-            <figure
-              key={item.id}
-              className="flex flex-col overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#FBF9F5] p-3 transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#28374B] dark:bg-[#16202E]"
-            >
+        {/* Featured Exhibition Stage */}
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="overflow-hidden rounded-lg border border-white/10 bg-[#171B22] p-3 lg:col-span-8">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeShowcase.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="relative h-full w-full"
+                >
+                  <Image
+                    src={activeShowcase.image}
+                    alt={activeShowcase.title}
+                    fill
+                    referrerPolicy="no-referrer"
+                    sizes="(max-width: 1024px) 100vw, 66vw"
+                    className={`object-cover ${
+                      activeShowcase.id === 'gal-01' ? 'object-top' : 'object-center'
+                    }`}
+                  />
+                </motion.div>
+              </AnimatePresence>
+
               <button
                 type="button"
                 onClick={() => {
                   setZoomed(false);
-                  setLightboxItem(item);
+                  setLightboxOpen(true);
                 }}
-                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-md bg-[#EBE6DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B5A] dark:bg-[#0F1620]"
+                aria-label="عرض اللوحة بملء الشاشة"
+                className="absolute left-3 top-3 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-black/70 px-3 text-xs font-medium text-white backdrop-blur-xs transition-colors hover:bg-black"
               >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  referrerPolicy="no-referrer"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className={`object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
-                    item.id === 'gal-01' ? 'object-top' : 'object-center'
-                  }`}
-                />
-                <div className="absolute left-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/90 text-[#1C1917] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                  <Maximize2 className="h-4 w-4" />
-                </div>
+                <Maximize2 className="h-3.5 w-3.5 text-[#E2B974]" />
+                <span>تكبير ومعاينة</span>
               </button>
+            </div>
 
-              <figcaption className="mt-3 px-1 pb-1">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#8C6239] dark:text-[#D2A36A]">
-                  <span className="font-semibold">{item.figureNumber}</span>
-                  <span className="text-[#57534E] dark:text-[#B4BCC8]">
-                    {item.location}
-                  </span>
+            <div className="mt-4 flex flex-col justify-between gap-4 px-2 pb-1 sm:flex-row sm:items-end">
+              <div>
+                <div className="text-xs font-semibold text-[#E2B974]">
+                  {activeShowcase.figureNumber} · {activeShowcase.location}
                 </div>
-                <h3 className="mt-1.5 font-editorial text-xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-                  {item.title}
+                <h3 className="mt-1 font-editorial text-2xl font-bold text-white">
+                  {activeShowcase.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#B4BCC8]">
-                  {item.caption}
+                <p className="mt-1 text-sm text-[#D5CEC0]">
+                  {activeShowcase.caption}
                 </p>
-              </figcaption>
-            </figure>
-          ))}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('prev')}
+                  aria-label="اللوحة السابقة"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-[#101318] text-white hover:border-[#C89B54]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('next')}
+                  aria-label="اللوحة التالية"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-[#101318] text-white hover:border-[#C89B54]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Exhibition Thumbnails */}
+          <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1">
+            {filteredItems.map((item) => {
+              const isSelected = item.id === activeShowcase.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setFeaturedItem(item)}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-right transition-all duration-150 ${
+                    isSelected
+                      ? 'border-[#C89B54] bg-[#1F252F]'
+                      : 'border-white/10 bg-[#171B22] hover:border-white/25'
+                  }`}
+                >
+                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded bg-black">
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      referrerPolicy="no-referrer"
+                      sizes="80px"
+                      className={`object-cover ${
+                        item.id === 'gal-01' ? 'object-top' : 'object-center'
+                      }`}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-medium text-[#E2B974]">
+                      {item.figureNumber}
+                    </div>
+                    <div className="mt-0.5 line-clamp-1 font-editorial text-base font-bold text-white">
+                      {item.title}
+                    </div>
+                    <div className="truncate text-[11px] text-[#D5CEC0]">
+                      {item.location}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Lightbox Modal with Zoom & Keyboard Controls */}
+      {/* Fullscreen Lightbox */}
       <AnimatePresence>
-        {lightboxItem && (
+        {lightboxOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -172,28 +246,27 @@ export default function GallerySection() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="lightbox-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-            onClick={() => setLightboxItem(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xs"
+            onClick={() => setLightboxOpen(false)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.18 }}
-              className="w-full max-w-3xl overflow-hidden rounded-lg border border-[#E4DEC9] bg-[#FBF9F5] p-4 dark:border-[#28374B] dark:bg-[#16202E] sm:p-6"
+              className="w-full max-w-4xl overflow-hidden rounded-lg border border-white/15 bg-[#14181F] p-4 text-white sm:p-6"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between gap-4 border-b border-[#E4DEC9] pb-3 dark:border-[#28374B]">
-                <div className="text-xs text-[#8C6239] dark:text-[#D2A36A]">
-                  {lightboxItem.figureNumber} · {lightboxItem.location}
+              <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
+                <div className="text-xs text-[#E2B974]">
+                  {activeShowcase.figureNumber} · {activeShowcase.location}
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setZoomed((prev) => !prev)}
-                    aria-label={zoomed ? 'تصغير اللوحة' : 'تكبير اللوحة'}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[#E4DEC9] bg-white px-3 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB]"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-white/15 bg-[#1C222C] px-3 text-xs font-medium text-white hover:border-[#C89B54]"
                   >
                     {zoomed ? (
                       <>
@@ -209,25 +282,25 @@ export default function GallerySection() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLightboxItem(null)}
+                    onClick={() => setLightboxOpen(false)}
                     aria-label="إغلاق المعرض"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] bg-white text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-[#1C222C] text-white hover:border-[#C89B54]"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-md bg-[#EBE6DF] dark:bg-[#0F1620]">
+              <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
                 <Image
-                  src={lightboxItem.image}
-                  alt={lightboxItem.title}
+                  src={activeShowcase.image}
+                  alt={activeShowcase.title}
                   fill
                   referrerPolicy="no-referrer"
-                  sizes="(max-width: 1024px) 100vw, 768px"
+                  sizes="(max-width: 1024px) 100vw, 896px"
                   className={`object-contain transition-transform duration-300 ${
                     zoomed ? 'scale-125' : 'scale-100'
-                  } ${lightboxItem.id === 'gal-01' ? 'object-top' : 'object-center'}`}
+                  } ${activeShowcase.id === 'gal-01' ? 'object-top' : 'object-center'}`}
                 />
               </div>
 
@@ -235,35 +308,33 @@ export default function GallerySection() {
                 <div>
                   <h3
                     id="lightbox-title"
-                    className="font-editorial text-2xl font-bold text-[#1C1917] dark:text-[#F5F2EB]"
+                    className="font-editorial text-2xl font-bold text-white"
                   >
-                    {lightboxItem.title}
+                    {activeShowcase.title}
                   </h3>
-                  <p className="mt-1 text-sm text-[#57534E] dark:text-[#B4BCC8]">
-                    {lightboxItem.caption}
+                  <p className="mt-1 text-sm text-[#D5CEC0]">
+                    {activeShowcase.caption}
                   </p>
                 </div>
 
-                {filteredItems.length > 1 && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('prev')}
-                      aria-label="الصورة السابقة"
-                      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] bg-white text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('next')}
-                      aria-label="الصورة التالية"
-                      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[#E4DEC9] bg-white text-[#1C1917] hover:bg-[#F3EFE6] dark:border-[#28374B] dark:bg-[#0F1620] dark:text-[#F5F2EB]"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('prev')}
+                    aria-label="الصورة السابقة"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-[#1C222C] text-white hover:border-[#C89B54]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('next')}
+                    aria-label="الصورة التالية"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-[#1C222C] text-white hover:border-[#C89B54]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
