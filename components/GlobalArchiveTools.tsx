@@ -40,6 +40,7 @@ export default function GlobalArchiveTools() {
     activeTrack,
     isPlaying,
     currentTime,
+    durationSec,
     miniPlayerDismissed,
     togglePlay,
     dismissMiniPlayer,
@@ -159,9 +160,10 @@ export default function GlobalArchiveTools() {
     return results.slice(0, 12);
   }, [query, selectTrack]);
 
+  const effectiveDuration = durationSec > 0 ? durationSec : activeTrack.durationSec;
   const progressPct = Math.min(
     100,
-    Math.round((currentTime / activeTrack.durationSec) * 100)
+    Math.round((currentTime / effectiveDuration) * 100)
   );
 
   return (

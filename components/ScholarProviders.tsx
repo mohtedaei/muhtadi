@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import { AUDIO_LECTURES, type AudioLecture } from '@/lib/scholar-data';
@@ -21,7 +22,11 @@ interface ScholarContextValue {
   // Shared Audio Player state across section + persistent mini-player
   activeTrack: AudioLecture;
   isPlaying: boolean;
+  isBuffering: boolean;
+  audioError: boolean;
+  useEmbedFallback: boolean;
   currentTime: number;
+  durationSec: number;
   playbackRate: 1 | 1.25 | 1.5;
   voiceNarration: boolean;
   miniPlayerDismissed: boolean;
@@ -44,11 +49,21 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
 
   const [activeTrack, setActiveTrack] = useState<AudioLecture>(AUDIO_LECTURES[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const [useProxySource, setUseProxySource] = useState(false);
+  const [useEmbedFallback, setUseEmbedFallback] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [durationSec, setDurationSec] = useState(AUDIO_LECTURES[0].durationSec);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [voiceNarration, setVoiceNarration] = useState(false);
   const [miniPlayerDismissed, setMiniPlayerDismissed] = useState(false);
   const [favoriteAudioIds, setFavoriteAudioIds] = useState<string[]>([]);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const shouldResumeAfterFallbackRef = useRef(false);
+  const intendedPlayingRef = useRef(false);
+  const switchingTrackRef = useRef(false);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
@@ -70,31 +85,46 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Audio timer progression
-  useEffect(() => {
-    if (!isPlaying) return;
-    const intervalMs = Math.round(1000 / playbackRate);
-    const id = window.setInterval(() => {
-      setCurrentTime((prev) => {
-        if (prev + 1 >= activeTrack.durationSec) {
-          setIsPlaying(false);
-          return 0;
-        }
-        return prev + 1;
-      });
-    }, intervalMs);
-    return () => window.clearInterval(id);
-  }, [isPlaying, playbackRate, activeTrack.durationSec]);
+  const resolvedAudioSrc = useProxySource
+    ? `/api/audio?code=${activeTrack.streamCode}`
+    : activeTrack.streamUrl;
 
-  // Arabic speech synthesis summary readout
+  // Keep playbackRate synced on the HTMLAudioElement
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
+
+  // If proxy fallback kicks in while user wanted playback, reload and resume
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (shouldResumeAfterFallbackRef.current) {
+      shouldResumeAfterFallbackRef.current = false;
+      audio.load();
+      audio.playbackRate = playbackRate;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setIsBuffering(false);
+          setIsPlaying(false);
+        });
+      }
+    }
+  }, [resolvedAudioSrc, playbackRate]);
+
+  // Arabic speech synthesis summary readout (independent of MP3 playback)
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    if (isPlaying && voiceNarration) {
+    if (voiceNarration) {
       const text = `${activeTrack.title}. ${activeTrack.summary}`;
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'ar-SA';
       utterance.rate = playbackRate;
+      utterance.onend = () => setVoiceNarration(false);
+      utterance.onerror = () => setVoiceNarration(false);
       window.speechSynthesis.speak(utterance);
     }
     return () => {
@@ -102,45 +132,108 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
         window.speechSynthesis.cancel();
       }
     };
-  }, [isPlaying, voiceNarration, activeTrack, playbackRate]);
+  }, [voiceNarration, activeTrack, playbackRate]);
+
+  const startPlaybackOnElement = useCallback(
+    (track: AudioLecture, resetTime: boolean) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      intendedPlayingRef.current = true;
+      const targetSrc = track.streamUrl;
+      if (audio.getAttribute('src') !== targetSrc) {
+        switchingTrackRef.current = true;
+        audio.setAttribute('src', targetSrc);
+        audio.load();
+      }
+      if (resetTime) {
+        audio.currentTime = 0;
+      }
+      audio.playbackRate = playbackRate;
+      setIsBuffering(true);
+      setAudioError(false);
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          switchingTrackRef.current = false;
+          setIsBuffering(false);
+        });
+      }
+    },
+    [playbackRate]
+  );
 
   const selectTrack = useCallback(
     (lecture: AudioLecture) => {
       setMiniPlayerDismissed(false);
+      setUseEmbedFallback(false);
+      setUseProxySource(false);
+      setAudioError(false);
+
+      const audio = audioRef.current;
       if (activeTrack.id === lecture.id) {
-        setIsPlaying((prev) => !prev);
+        if (isPlaying) {
+          intendedPlayingRef.current = false;
+          audio?.pause();
+          setIsPlaying(false);
+          setIsBuffering(false);
+        } else {
+          setIsPlaying(true);
+          startPlaybackOnElement(lecture, false);
+        }
         return;
       }
+
       setActiveTrack(lecture);
       setCurrentTime(0);
+      setDurationSec(lecture.durationSec);
       setIsPlaying(true);
+      startPlaybackOnElement(lecture, true);
     },
-    [activeTrack.id]
+    [activeTrack.id, isPlaying, startPlaybackOnElement]
   );
 
   const togglePlay = useCallback(() => {
     setMiniPlayerDismissed(false);
-    setIsPlaying((prev) => !prev);
-  }, []);
+    const audio = audioRef.current;
+    if (isPlaying) {
+      intendedPlayingRef.current = false;
+      audio?.pause();
+      setIsPlaying(false);
+      setIsBuffering(false);
+      return;
+    }
+    setIsPlaying(true);
+    startPlaybackOnElement(activeTrack, false);
+  }, [activeTrack, isPlaying, startPlaybackOnElement]);
 
   const stepTrack = useCallback(
     (dir: 'prev' | 'next') => {
       setMiniPlayerDismissed(false);
+      setUseEmbedFallback(false);
+      setUseProxySource(false);
+      setAudioError(false);
+
       const idx = AUDIO_LECTURES.findIndex((item) => item.id === activeTrack.id);
       if (idx === -1) return;
       const nextIndex =
         dir === 'next'
           ? (idx + 1) % AUDIO_LECTURES.length
           : (idx - 1 + AUDIO_LECTURES.length) % AUDIO_LECTURES.length;
-      setActiveTrack(AUDIO_LECTURES[nextIndex]);
+      const nextLecture = AUDIO_LECTURES[nextIndex];
+      setActiveTrack(nextLecture);
       setCurrentTime(0);
+      setDurationSec(nextLecture.durationSec);
       setIsPlaying(true);
+      startPlaybackOnElement(nextLecture, true);
     },
-    [activeTrack.id]
+    [activeTrack.id, startPlaybackOnElement]
   );
 
   const seekTo = useCallback((sec: number) => {
     setCurrentTime(sec);
+    if (audioRef.current && Number.isFinite(sec)) {
+      audioRef.current.currentTime = sec;
+    }
   }, []);
 
   const cycleRate = useCallback(() => {
@@ -148,11 +241,22 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleNarration = useCallback(() => {
-    setVoiceNarration((prev) => !prev);
+    setVoiceNarration((prev) => {
+      const next = !prev;
+      if (next && audioRef.current && !audioRef.current.paused) {
+        intendedPlayingRef.current = false;
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+      return next;
+    });
   }, []);
 
   const dismissMiniPlayer = useCallback(() => {
+    intendedPlayingRef.current = false;
+    audioRef.current?.pause();
     setIsPlaying(false);
+    setIsBuffering(false);
     setMiniPlayerDismissed(true);
   }, []);
 
@@ -171,7 +275,11 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
         setSearchOpen,
         activeTrack,
         isPlaying,
+        isBuffering,
+        audioError,
+        useEmbedFallback,
         currentTime,
+        durationSec,
         playbackRate,
         voiceNarration,
         miniPlayerDismissed,
@@ -186,6 +294,62 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
         toggleFavoriteAudio,
       }}
     >
+      <audio
+        ref={audioRef}
+        src={resolvedAudioSrc}
+        preload="metadata"
+        playsInline
+        className="hidden"
+        onLoadStart={() => {
+          if (isPlaying) setIsBuffering(true);
+        }}
+        onWaiting={() => setIsBuffering(true)}
+        onCanPlay={() => {
+          switchingTrackRef.current = false;
+          setIsBuffering(false);
+        }}
+        onPlaying={() => {
+          switchingTrackRef.current = false;
+          setIsPlaying(true);
+          setIsBuffering(false);
+          setAudioError(false);
+        }}
+        onPause={() => {
+          if (switchingTrackRef.current) return;
+          intendedPlayingRef.current = false;
+          setIsBuffering(false);
+          setIsPlaying(false);
+        }}
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration;
+          if (Number.isFinite(d) && d > 0) {
+            setDurationSec(Math.round(d));
+          }
+        }}
+        onTimeUpdate={(e) => {
+          setCurrentTime(Math.floor(e.currentTarget.currentTime));
+        }}
+        onEnded={() => {
+          intendedPlayingRef.current = false;
+          switchingTrackRef.current = false;
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setCurrentTime(0);
+        }}
+        onError={() => {
+          switchingTrackRef.current = false;
+          setIsBuffering(false);
+          if (!useProxySource) {
+            shouldResumeAfterFallbackRef.current = intendedPlayingRef.current;
+            setUseProxySource(true);
+            return;
+          }
+          intendedPlayingRef.current = false;
+          setIsPlaying(false);
+          setAudioError(true);
+          setUseEmbedFallback(true);
+        }}
+      />
       {children}
     </ScholarContext.Provider>
   );

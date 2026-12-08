@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني | الأرشيف العلمي والتبليغي</title>
   <meta
     name="description"
@@ -1569,12 +1570,13 @@
             <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">القسم الثاني · مستخرج ومفهرس من موقع صوت الشيعة</p>
             <h2 class="sec-title" style="color:#F8F4EC;">٠٢. الاستوديو الصوتي (أرشيف صوت الشيعة)</h2>
           </div>
-          <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#162735;padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#E2B974;">
+          <a href="https://shiavoice.com/@eabdaleazim-almuhtadi" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#162735;padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#E2B974;">
             <span>زيارة أرشيف صوت الشيعة</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
           </a>
         </div>
 
+        <audio id="scholarAudioEl" preload="metadata" playsinline style="display:none;"></audio>
         <div id="audioPlayerBox" class="audio-console"></div>
 
         <div style="margin-top:2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
@@ -1932,12 +1934,18 @@
     ];
 
     const AUDIO = [
-      { id: 'sv-1', title: 'فن العلاقات العامة في ضوء الأخلاق الإسلامية', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · قسم المحاضرات المتفرقة', durSec: 2540, dur: '٤٢:٢٠', sum: 'محاضرة تأسيسية تستعرض القواعد القرآنية والنبوية في كسب القلوب، وإدارة الخلاف الإنساني بالحكمة والرفق، وبناء الثقة المجتمعية.', pts: ['أثر الكلمة الطيبة وحسن الإصغاء في تأليف القلوب.', 'الفرق بين المجاملة المحمودة والمداهنة المذمومة.', 'ضوابط النصيحة الأخوية في السر والعلن.'] },
-      { id: 'sv-2', title: 'الرحمة الإلهية وسعتها في حياة المؤمن', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · الدروس القرآنية', durSec: 2180, dur: '٣٦:٢٠', sum: 'تأملات قرآنية في مظاهر الرحمة الإلهية الواسعة، وكيف يوازن الإنسان بين الخوف والرجاء في مسيرة التوبة والعمل الصالح.', pts: ['دلالة تصدير السور بالبسملة: الرحمن الرحيم.', 'أسباب استجلاب الرحمة في الأسرة والمجتمع.', 'مخاطر القنوط من روح الله وكيفية معالجتها.'] },
-      { id: 'sv-3', title: 'ميثاق الخطاب الحسيني بين الأصالة والتجديد', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · المنبر الحسيني', durSec: 3120, dur: '٥٢:٠٠', sum: 'قراءة معمّقة في مسؤولية الخطيب الحسيني، وضرورة توثيق المادة التاريخية، وتوجيه العاطفة الصادقة نحو الإصلاح الأخلاقي.', pts: ['التحري العلمي في نقل الحوادث التاريخية.', 'ربط قضايا كربلاء بواقع الشباب وتحديات العصر.', 'توازن البعد العاطفي والفكري على أعواد المنبر.'] },
-      { id: 'sv-4', title: 'الأخوة الإيمانية وخطر التسقيط الداخلي', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · التوجيه الاجتماعي', durSec: 2790, dur: '٤٦:٣٠', sum: 'تحليل لظاهرة الغيبة والتسقيط والتنابز بالألقاب في المجتمعات المتدينة، وبيان الحرمة الشرعية والآثار المترتبة عليها.', pts: ['الأدلة الروائية الصارمة في صيانة عرض المؤمن.', 'كيف نحول النقد إلى بناء لا إلى هدم وتشهير.', 'أدب الاختلاف مع العلماء والمؤمنين.'] },
-      { id: 'sv-5', title: 'سعادة الحياة الزوجية وبناء البيت المطمئن', cat: 'الأسرة والشباب', plat: 'صوت الشيعة · شؤون الأسرة', durSec: 2415, dur: '٤٠:١٥', sum: 'إرشادات عملية للزوجين والشباب المقبلين على الزواج حول المودة والرحمة، وإدارة الأزمات الأسرية، وتربية الأبناء.', pts: ['مبدأ التغافل عن الهفوات الصغيرة لاستدامة المودة.', 'القدوة السلوكية للوالدين في تنشئة الأبناء.', 'دور الحوار الهادئ في تجنب النزاعات الأسرية.'] },
-      { id: 'sv-6', title: 'شخصية الإمام الحسين (ع) مدرسة للأجيال', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · مجالس عاشوراء', durSec: 2950, dur: '٤٩:١٠', sum: 'استخلاص الدروس التربوية والقيادية من نهضة الإمام الحسين عليه السلام، وتحويل الشعائر إلى مشروع نهضة وبناء للضمير.', pts: ['ثنائية العقل والعاطفة في النهضة الحسينية.', 'أدب أصحاب الإمام الحسين (ع) وإخلاصهم.', 'الأمر بالمعروف بالرفق والبصيرة.'] }
+      { id: 'sv-1', code: 'Kb52b', title: 'التعامل الشرعي في الموقف', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1388, dur: '٢٣:٠٨', sum: 'محاضرة توجيهية في ضوابط الموقف الشرعي والأخلاقي للمؤمن عند الفتن والأزمات، وضرورة تحكيم البصيرة والعقل والورع في الحكم على الأحداث.', pts: ['معيار التكليف الشرعي في المواقف العامة والخاصة.', 'اجتناب التسرع والعاطفة غير المنضبطة بالشرع.', 'صيانة الدين وكرامة المؤمن عند الاختلاف.'], streamUrl: 'https://shiavoice.com/stream-Kb52b', playUrl: 'https://shiavoice.com/play-Kb52b' },
+      { id: 'sv-2', code: 'KI2Vf', title: 'النقد بين الجائز منه والممنوع', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 2518, dur: '٤١:٥٨', sum: 'دراسة معمقة في الفرق الجوهري بين النقد العلمي البنّاء الهادف إلى الإصلاح وبين التسقيط والغيبة والتشهير المحرّم شرعاً.', pts: ['ضوابط النصيحة والنقد الموضوعي للفكرة لا للشخص.', 'خطورة التسقيط المعنوي وتفكيك الثقة في المجتمع.', 'أدب الاختلاف وصيانة الأعراض في الكلمة والكتابة.'], streamUrl: 'https://shiavoice.com/stream-KI2Vf', playUrl: 'https://shiavoice.com/play-KI2Vf' },
+      { id: 'sv-3', code: 'A7w80', title: 'محاسبة النفس بالنظرة الأخروية', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1339, dur: '٢٢:١٩', sum: 'وقفة تربوية في منهجية محاسبة النفس يومياً، وكيف تصنع الرؤية الأخروية يقظة الضمير وتقوّم السلوك والنية في كل عمل.', pts: ['معنى «حاسبوا أنفسكم قبل أن تحاسبوا» عملياً.', 'تأثير استحضار الآخرة في تهذيب اللسان والقلب.', 'الوقاية من الغفلة وتدارك التقصير بالتوبة الصادقة.'], streamUrl: 'https://shiavoice.com/stream-A7w80', playUrl: 'https://shiavoice.com/play-A7w80' },
+      { id: 'sv-4', code: 'vsK6S', title: 'بناء شخصية العالم الرباني', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 2340, dur: '٣٩:٠٠', sum: 'بيان السمات الروحية والعلمية التي تميّز العالم الرباني العامل بعلمه، من الزهد والتواضع والورع إلى حمل همّ هداية الناس.', pts: ['اقتران العلم النافع بتزكية النفس والإخلاص.', 'الربانية في التعامل مع الناس وطلبة العلم.', 'أثر القدوة العلمية في ترسيخ القيم الإيمانية.'], streamUrl: 'https://shiavoice.com/stream-vsK6S', playUrl: 'https://shiavoice.com/play-vsK6S' },
+      { id: 'sv-5', code: 'gXCv6', title: 'معنى الذكر في القرآن الكريم', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · الدروس القرآنية', durSec: 1303, dur: '٢١:٤٣', sum: 'تأملات تفسيرية في مفهوم الذكر الإلهي في كتاب الله، وأنه يتجاوز الألفاظ اللسانية إلى حضور القلب والالتزام العملي بأمر الله.', pts: ['دلالات الذكر في الآيات القرآنية المتعددة.', 'أثر ذكر الله في طمأنينة القلب ودفع الوساوس.', 'تحويل الذكر إلى وعي سلوكي في الحياة اليومية.'], streamUrl: 'https://shiavoice.com/stream-gXCv6', playUrl: 'https://shiavoice.com/play-gXCv6' },
+      { id: 'sv-6', code: '1csBa', title: 'يا أيها الناس إنا خلقناكم من ذكر وأنثى وجعلناكم شعوباً وقبائل لتعارفوا', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · الدروس القرآنية', durSec: 2497, dur: '٤١:٣٧', sum: 'قراءة قرآنية في قاعدة التعارف والتعايش الإنساني، وميزان الكرامة والتفاضل عند الله بالتقوى لا بالعرق أو العصبية.', pts: ['وحدة الأصل الإنساني في الخطاب القرآني.', 'منهجية التعارف والتعاون بدل التنافر والتعصب.', 'ميزان «إن أكرمكم عند الله أتقاكم» في بناء المجتمع.'], streamUrl: 'https://shiavoice.com/stream-1csBa', playUrl: 'https://shiavoice.com/play-1csBa' },
+      { id: 'sv-7', code: 'fOMEK', title: 'النعم الإلهية وشكرها', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1400, dur: '٢٣:٢٠', sum: 'استعراض لفيض النعم الإلهية الظاهرة والباطنة على الإنسان، وبيان مراتب الشكر القلبي واللساني والعملي في استدامة الفضل.', pts: ['الالتفات إلى نعمتي الهداية والعقل فوق سائر النعم.', 'حقيقة الشكر العملي بتوظيف النعم في طاعة الله.', 'آثار الغفلة وكفران النعم على الفرد والمجتمع.'], streamUrl: 'https://shiavoice.com/stream-fOMEK', playUrl: 'https://shiavoice.com/play-fOMEK' },
+      { id: 'sv-8', code: 'RMpwo', title: 'الإمام المهدي في القرآن الكريم', cat: 'التفسير والقرآن', plat: 'صوت الشيعة · التفسير الموضوعي', durSec: 1296, dur: '٢١:٣٦', sum: 'بيان الآيات المباركة التي أشارت إليها الروايات المعتبرة في البشارة بدولة العدل الإلهي الموعودة على يد الإمام المهدي (عج).', pts: ['السنن القرآنية في وراثة الأرض للصالحين.', 'دلالات الوعد الإلهي بالتمكين والاستخلاف.', 'مسؤولية المؤمن في الإعداد الأخلاقي لعصر الظهور.'], streamUrl: 'https://shiavoice.com/stream-RMpwo', playUrl: 'https://shiavoice.com/play-RMpwo' },
+      { id: 'sv-9', code: 'HKuvU', title: 'الزهراء البتول قدوة الجميع', cat: 'الأسرة والشباب', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 2755, dur: '٤٥:٥٥', sum: 'دراسة في الأبعاد التربوية والأسرية والاجتماعية لشخصية السيدة فاطمة الزهراء عليها السلام بوصفها أسوة جامعة للرجال والنساء والشباب.', pts: ['بناء البيت النبوي على الإيثار والمودة والعبادة.', 'الوعي الرسالي ودفاع السيدة الزهراء عن الحق.', 'دروس تربوية للأسرة المسلمة والشباب المعاصر.'], streamUrl: 'https://shiavoice.com/stream-HKuvU', playUrl: 'https://shiavoice.com/play-HKuvU' },
+      { id: 'sv-10', code: 'eDcXv', title: 'معرفة الخير والشر', cat: 'الأسرة والشباب', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1478, dur: '٢٤:٣٨', sum: 'توجيه شبابي وأسري حول التمييز الدقيق بين سبل الخير والشر، وكيف يحصّن الإنسان نفسه من التلبيس الفكري والأخلاقي.', pts: ['أهمية البصيرة الشرعية في تقييم المواقف والأعمال.', 'معرفة الشر لتوقّيه لا للوقوع فيه.', 'دور الأسرة والبيئة الصالحة في تنمية الوعي الأخلاقي.'], streamUrl: 'https://shiavoice.com/stream-eDcXv', playUrl: 'https://shiavoice.com/play-eDcXv' },
+      { id: 'sv-11', code: 'HVhVZ', title: 'ولادة الإمام علي بن الحسين عليهما السلام', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · المناسبات الإسلامية', durSec: 2013, dur: '٣٣:٣٣', sum: 'إضاءة على سيرة الإمام زين العابدين عليه السلام بعد واقعة كربلاء، ودور الصحيفة السجادية ورسالة الحقوق في حفظ الدين والنهضة الحسينية.', pts: ['الرسالة الإعلامية والروحية للإمام السجاد بعد الطف.', 'مضامين الدعاء والتربية الأخلاقية في الصحيفة السجادية.', 'ثبات الخط الحسيني عبر العبادة والوعي.'], streamUrl: 'https://shiavoice.com/stream-HVhVZ', playUrl: 'https://shiavoice.com/play-HVhVZ' },
+      { id: 'sv-12', code: 'Dy7V2', title: 'ولادة أبي الفضل العباس عليه السلام', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · المناسبات الإسلامية', durSec: 1596, dur: '٢٦:٣٦', sum: 'قراءة في مناقب قمر بني هاشم أبي الفضل العباس عليه السلام في البصيرة والوفاء والإيثار، واستخلاص الدروس من مواقفه يوم عاشوراء.', pts: ['البصيرة النافذة والإيمان الصلب في شخصية العباس (ع).', 'أسمى صور الوفاء والأخوة الصادقة في كربلاء.', 'كيف نترجم الولاء لأبي الفضل العباس إلى خلق وعطاء.'], streamUrl: 'https://shiavoice.com/stream-Dy7V2', playUrl: 'https://shiavoice.com/play-Dy7V2' }
     ];
 
     const VIDEOS = [
@@ -2007,8 +2015,11 @@
       expandedAudioId: AUDIO[0].id,
       activeAudioId: AUDIO[0].id,
       isPlaying: false,
+      isBuffering: false,
+      audioError: false,
       miniDismissed: false,
       audioTime: 0,
+      audioDurSec: AUDIO[0].durSec,
       audioRate: 1,
       narration: false,
       videoCat: 'الكل',
@@ -2158,17 +2169,34 @@
       renderBio();
     });
 
-    // 02 Audio Studio
+    // 02 Audio Studio (Real HTML5 Audio Playback + ShiaVoice Embed Fallback)
+    const audioEl = byId('scholarAudioEl');
+    function updateAudioProgressUI() {
+      const tr = AUDIO.find(a => a.id === state.activeAudioId) || AUDIO[0];
+      const dur = state.audioDurSec > 0 ? state.audioDurSec : tr.durSec;
+      const pct = Math.min(100, Math.round((state.audioTime / dur) * 100));
+      const curEl = byId('audioCurTime');
+      const durEl = byId('audioDurTime');
+      const rngEl = byId('audioRangeInput');
+      const pctEl = byId('audioPctLabel');
+      if (curEl) curEl.textContent = fmtTime(state.audioTime);
+      if (durEl) durEl.textContent = fmtTime(dur);
+      if (rngEl) { rngEl.max = String(dur); rngEl.value = String(Math.min(state.audioTime, dur)); }
+      if (pctEl) pctEl.textContent = `نسبة التقدم: ${pct}%${state.isBuffering ? ' · جاري الاتصال بالبث الصوتي...' : ''}`;
+      byId('miniProgressBar').style.width = `${pct}%`;
+    }
+
     function renderAudio() {
       const tr = AUDIO.find(a => a.id === state.activeAudioId) || AUDIO[0];
-      const pct = Math.min(100, Math.round((state.audioTime / tr.durSec) * 100));
+      const dur = state.audioDurSec > 0 ? state.audioDurSec : tr.durSec;
+      const pct = Math.min(100, Math.round((state.audioTime / dur) * 100));
       const waveHeights = [38, 72, 54, 92, 64, 96, 44, 80, 86, 50, 94, 60, 46, 82, 88, 56, 72, 95, 62, 42];
       const bars = waveHeights.map((h, i) => `<span class="wave-bar ${state.isPlaying ? 'active' : ''}" style="height:${h}%;animation-delay:${(i % 5) * 0.11}s"></span>`).join('');
 
       byId('audioPlayerBox').innerHTML = `
         <div class="audio-console-top">
           <div class="audio-console-info">
-            <div class="audio-console-meta">${tr.category || tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
+            <div class="audio-console-meta">${tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
             <h3 class="font-editorial audio-console-title">${tr.title}</h3>
             <p class="audio-console-sum">${tr.sum}</p>
           </div>
@@ -2177,7 +2205,7 @@
             <div class="audio-controls-wrap">
               <div class="audio-transport-row">
                 <button type="button" onclick="stepAudio(-1)" aria-label="السابق" class="audio-btn-step">⏮</button>
-                <button type="button" onclick="toggleAudioPlay()" class="btn-gold audio-btn-play">${state.isPlaying ? ICONS.pause + '<span>إيقاف مؤقت</span>' : ICONS.play + '<span>تشغيل المحاضرة</span>'}</button>
+                <button type="button" onclick="toggleAudioPlay()" class="btn-gold audio-btn-play">${state.isPlaying ? ICONS.pause + '<span>' + (state.isBuffering ? 'جاري التحميل...' : 'إيقاف مؤقت') + '</span>' : ICONS.play + '<span>تشغيل المحاضرة</span>'}</button>
                 <button type="button" onclick="stepAudio(1)" aria-label="التالي" class="audio-btn-step">⏭</button>
               </div>
               <div class="audio-secondary-row">
@@ -2189,15 +2217,16 @@
         </div>
         <div class="audio-scrub-wrap">
           <div class="audio-scrub-row">
-            <span class="tabular-nums audio-time-label">${fmtTime(state.audioTime)}</span>
-            <input type="range" min="0" max="${tr.durSec}" value="${state.audioTime}" oninput="seekAudio(this.value)" style="width:100%;accent-color:#E2B974;cursor:pointer;" />
-            <span class="tabular-nums audio-time-label" style="text-align:left;">${tr.dur}</span>
+            <span id="audioCurTime" class="tabular-nums audio-time-label">${fmtTime(state.audioTime)}</span>
+            <input id="audioRangeInput" type="range" min="0" max="${dur}" value="${Math.min(state.audioTime, dur)}" oninput="seekAudio(this.value)" style="width:100%;accent-color:#E2B974;cursor:pointer;" />
+            <span id="audioDurTime" class="tabular-nums audio-time-label" style="text-align:left;">${fmtTime(dur)}</span>
           </div>
           <div class="audio-scrub-footer">
-            <span class="tabular-nums">نسبة التقدم: ${pct}%</span>
-            <a href="https://shiavoice.com" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
+            <span id="audioPctLabel" class="tabular-nums">نسبة التقدم: ${pct}%${state.isBuffering ? ' · جاري الاتصال بالبث الصوتي...' : ''}</span>
+            <a href="${tr.playUrl}" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
           </div>
         </div>
+        ${state.audioError ? `<div style="margin-top:1rem;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#0F1B24;padding:0.5rem;"><p style="margin:0 0 0.5rem;font-size:0.75rem;color:#E2B974;">تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:</p><iframe src="https://shiavoice.com/embed-${tr.code}" title="${tr.title}" style="width:100%;height:96px;border:0;border-radius:4px;" allow="autoplay"></iframe></div>` : ''}
       `;
 
       const cats = ['الكل', 'الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب'];
@@ -2239,48 +2268,110 @@
       byId('miniPlayBtn').innerHTML = state.isPlaying ? ICONS.pause : ICONS.play;
     }
 
-    setInterval(() => {
-      if (!state.isPlaying) return;
-      const tr = AUDIO.find(a => a.id === state.activeAudioId);
-      state.audioTime = state.audioTime + 1 >= tr.durSec ? 0 : state.audioTime + 1;
-      renderAudio();
-    }, 1000);
+    let switchingAudioTrack = false;
+    function playTrackOnAudioEl(tr, resetTime) {
+      if (audioEl.getAttribute('src') !== tr.streamUrl) {
+        switchingAudioTrack = true;
+        audioEl.setAttribute('src', tr.streamUrl);
+        audioEl.load();
+      }
+      if (resetTime) audioEl.currentTime = 0;
+      audioEl.playbackRate = state.audioRate;
+      state.isBuffering = true;
+      state.audioError = false;
+      const p = audioEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { switchingAudioTrack = false; state.isBuffering = false; renderAudio(); });
+      }
+    }
+
+    audioEl.addEventListener('loadstart', () => { if (state.isPlaying) { state.isBuffering = true; updateAudioProgressUI(); } });
+    audioEl.addEventListener('waiting', () => { state.isBuffering = true; updateAudioProgressUI(); });
+    audioEl.addEventListener('canplay', () => { switchingAudioTrack = false; state.isBuffering = false; updateAudioProgressUI(); });
+    audioEl.addEventListener('playing', () => { switchingAudioTrack = false; state.isPlaying = true; state.isBuffering = false; state.audioError = false; renderAudio(); });
+    audioEl.addEventListener('pause', () => { if (switchingAudioTrack) return; state.isPlaying = false; state.isBuffering = false; renderAudio(); });
+    audioEl.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+        state.audioDurSec = Math.round(audioEl.duration);
+        updateAudioProgressUI();
+      }
+    });
+    audioEl.addEventListener('timeupdate', () => {
+      state.audioTime = Math.floor(audioEl.currentTime);
+      updateAudioProgressUI();
+    });
+    audioEl.addEventListener('ended', () => {
+      switchingAudioTrack = false; state.isPlaying = false; state.isBuffering = false; state.audioTime = 0; renderAudio();
+    });
+    audioEl.addEventListener('error', () => {
+      switchingAudioTrack = false; state.isPlaying = false; state.isBuffering = false; state.audioError = true; renderAudio();
+    });
+
     window.setAudioCat = (c) => { state.audioCat = c; renderAudio(); };
     window.selectAudio = (id) => {
       state.miniDismissed = false;
       state.expandedAudioId = id;
-      if (state.activeAudioId === id) { state.isPlaying = !state.isPlaying; }
-      else { state.activeAudioId = id; state.audioTime = 0; state.isPlaying = true; }
-      speakIfEnabled();
+      const tr = AUDIO.find(a => a.id === id) || AUDIO[0];
+      if (state.activeAudioId === id) {
+        if (state.isPlaying) { audioEl.pause(); state.isPlaying = false; state.isBuffering = false; renderAudio(); }
+        else { state.isPlaying = true; playTrackOnAudioEl(tr, false); renderAudio(); }
+        return;
+      }
+      state.activeAudioId = tr.id; state.audioTime = 0; state.audioDurSec = tr.durSec; state.isPlaying = true;
+      playTrackOnAudioEl(tr, true);
       renderAudio();
     };
     window.stepAudio = (d) => {
       const idx = AUDIO.findIndex(a => a.id === state.activeAudioId);
       const next = AUDIO[(idx + d + AUDIO.length) % AUDIO.length];
-      state.activeAudioId = next.id; state.audioTime = 0; state.isPlaying = true; state.miniDismissed = false;
+      state.activeAudioId = next.id; state.audioTime = 0; state.audioDurSec = next.durSec; state.isPlaying = true; state.miniDismissed = false;
+      playTrackOnAudioEl(next, true);
+      renderAudio();
+    };
+    window.toggleAudioPlay = () => {
+      state.miniDismissed = false;
+      const tr = AUDIO.find(a => a.id === state.activeAudioId) || AUDIO[0];
+      if (state.isPlaying) { audioEl.pause(); state.isPlaying = false; state.isBuffering = false; renderAudio(); return; }
+      state.isPlaying = true;
+      playTrackOnAudioEl(tr, false);
+      renderAudio();
+    };
+    window.seekAudio = (v) => {
+      const sec = Number(v);
+      state.audioTime = sec;
+      if (Number.isFinite(sec)) audioEl.currentTime = sec;
+      updateAudioProgressUI();
+    };
+    window.cycleAudioRate = () => {
+      state.audioRate = state.audioRate === 1 ? 1.25 : state.audioRate === 1.25 ? 1.5 : 1;
+      audioEl.playbackRate = state.audioRate;
+      renderAudio();
+    };
+    window.toggleFavAudio = (id) => { if (state.favAudio.has(id)) state.favAudio.delete(id); else state.favAudio.add(id); renderAudio(); };
+    window.toggleAudioExpand = (id) => { state.expandedAudioId = state.expandedAudioId === id ? null : id; renderAudio(); };
+    window.toggleNarration = () => {
+      state.narration = !state.narration;
+      if (state.narration && !audioEl.paused) { audioEl.pause(); state.isPlaying = false; }
       speakIfEnabled();
       renderAudio();
     };
-    window.toggleAudioPlay = () => { state.miniDismissed = false; state.isPlaying = !state.isPlaying; speakIfEnabled(); renderAudio(); };
-    window.seekAudio = (v) => { state.audioTime = Number(v); renderAudio(); };
-    window.cycleAudioRate = () => { state.audioRate = state.audioRate === 1 ? 1.25 : state.audioRate === 1.25 ? 1.5 : 1; renderAudio(); };
-    window.toggleFavAudio = (id) => { if (state.favAudio.has(id)) state.favAudio.delete(id); else state.favAudio.add(id); renderAudio(); };
-    window.toggleAudioExpand = (id) => { state.expandedAudioId = state.expandedAudioId === id ? null : id; renderAudio(); };
-    window.toggleNarration = () => { state.narration = !state.narration; speakIfEnabled(); renderAudio(); };
     function speakIfEnabled() {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      if (state.isPlaying && state.narration) {
+      if (state.narration) {
         const tr = AUDIO.find(a => a.id === state.activeAudioId);
         const u = new SpeechSynthesisUtterance(tr.title + '. ' + tr.sum);
         u.lang = 'ar-SA';
+        u.rate = state.audioRate;
+        u.onend = () => { state.narration = false; renderAudio(); };
+        u.onerror = () => { state.narration = false; renderAudio(); };
         window.speechSynthesis.speak(u);
       }
     }
     byId('audioSearch').addEventListener('input', (e) => { state.audioQuery = e.target.value.trim(); renderAudio(); });
     byId('audioFavFilterBtn').addEventListener('click', () => { state.audioFavOnly = !state.audioFavOnly; renderAudio(); });
     byId('miniPlayBtn').addEventListener('click', () => window.toggleAudioPlay());
-    byId('miniDismissBtn').addEventListener('click', () => { state.isPlaying = false; state.miniDismissed = true; renderAudio(); });
+    byId('miniDismissBtn').addEventListener('click', () => { audioEl.pause(); state.isPlaying = false; state.isBuffering = false; state.miniDismissed = true; renderAudio(); });
 
     // 03 Videos Theater
     function renderVideos() {

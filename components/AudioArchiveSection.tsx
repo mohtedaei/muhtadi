@@ -41,7 +41,11 @@ export default function AudioArchiveSection() {
   const {
     activeTrack,
     isPlaying,
+    isBuffering,
+    audioError,
+    useEmbedFallback,
     currentTime,
+    durationSec,
     playbackRate,
     voiceNarration,
     favoriteAudioIds,
@@ -74,9 +78,10 @@ export default function AudioArchiveSection() {
     });
   }, [selectedCategory, onlyFavorites, favoriteAudioIds, searchQuery]);
 
+  const effectiveDuration = durationSec > 0 ? durationSec : activeTrack.durationSec;
   const progressPct = Math.min(
     100,
-    Math.round((currentTime / activeTrack.durationSec) * 100)
+    Math.round((currentTime / effectiveDuration) * 100)
   );
 
   return (
@@ -99,7 +104,7 @@ export default function AudioArchiveSection() {
           </div>
 
           <a
-            href="https://shiavoice.com"
+            href="https://shiavoice.com/@eabdaleazim-almuhtadi"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 self-start rounded-md border border-[#C89B54]/35 bg-[#162735] px-4 py-2 text-xs font-medium text-[#E2B974] transition-colors hover:border-[#C89B54] hover:bg-[#1D3345] whitespace-nowrap shrink-0 md:self-auto"
@@ -166,7 +171,7 @@ export default function AudioArchiveSection() {
                     {isPlaying ? (
                       <>
                         <Pause className="h-4 w-4" />
-                        <span>إيقاف مؤقت</span>
+                        <span>{isBuffering ? 'جاري التحميل...' : 'إيقاف مؤقت'}</span>
                       </>
                     ) : (
                       <>
@@ -227,17 +232,20 @@ export default function AudioArchiveSection() {
                 type="range"
                 aria-label="شريط التقدم الصوتي"
                 min={0}
-                max={activeTrack.durationSec}
-                value={currentTime}
+                max={effectiveDuration}
+                value={Math.min(currentTime, effectiveDuration)}
                 onChange={(e) => seekTo(Number(e.target.value))}
                 className="h-1.5 w-full cursor-pointer accent-[#E2B974]"
               />
               <span className="w-10 text-left text-[11px] font-medium text-[#D5CEC0] tabular-nums sm:w-12 sm:text-xs">
-                {activeTrack.durationLabel}
+                {formatSeconds(effectiveDuration)}
               </span>
             </div>
             <div className="mt-2.5 flex flex-col gap-1.5 text-[11px] text-[#D5CEC0] sm:flex-row sm:items-center sm:justify-between sm:text-xs">
-              <span className="tabular-nums">نسبة التقدم: {progressPct}%</span>
+              <span className="tabular-nums">
+                نسبة التقدم: {progressPct}%
+                {isBuffering ? ' · جاري الاتصال بالبث الصوتي...' : ''}
+              </span>
               <a
                 href={activeTrack.shiaVoiceUrl}
                 target="_blank"
@@ -249,6 +257,21 @@ export default function AudioArchiveSection() {
               </a>
             </div>
           </div>
+
+          {/* Embedded Fallback Player if direct MP3 stream is blocked by browser/network */}
+          {(audioError || useEmbedFallback) && (
+            <div className="mt-4 overflow-hidden rounded-md border border-[#C89B54]/35 bg-[#0F1B24] p-2">
+              <p className="mb-2 text-xs text-[#E2B974]">
+                تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:
+              </p>
+              <iframe
+                src={`https://shiavoice.com/embed-${activeTrack.streamCode}`}
+                title={activeTrack.title}
+                className="h-24 w-full rounded border-0"
+                allow="autoplay"
+              />
+            </div>
+          )}
         </div>
 
         {/* Filter & Search Toolbar */}
