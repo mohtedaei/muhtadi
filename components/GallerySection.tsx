@@ -136,7 +136,7 @@ export default function GallerySection() {
                     referrerPolicy="no-referrer"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     className={`object-cover ${
-                      activeShowcase.id === 'gal-01' ? 'object-top' : 'object-center'
+                      activeShowcase.focusTop ? 'object-top' : 'object-center'
                     }`}
                   />
                 </motion.div>
@@ -191,7 +191,7 @@ export default function GallerySection() {
           </div>
 
           {/* Interactive Exhibition Thumbnails */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-4 lg:max-h-[580px] lg:grid-cols-1 lg:gap-3 lg:overflow-y-auto lg:pl-1.5">
             {filteredItems.map((item) => {
               const isSelected = item.id === activeShowcase.id;
               return (
@@ -213,7 +213,7 @@ export default function GallerySection() {
                       referrerPolicy="no-referrer"
                       sizes="80px"
                       className={`object-cover ${
-                        item.id === 'gal-01' ? 'object-top' : 'object-center'
+                        item.focusTop ? 'object-top' : 'object-center'
                       }`}
                     />
                   </div>
@@ -298,9 +298,9 @@ export default function GallerySection() {
                   fill
                   referrerPolicy="no-referrer"
                   sizes="(max-width: 1024px) 100vw, 896px"
-                  className={`object-contain transition-transform duration-300 ${
+                  className={`object-contain object-center transition-transform duration-300 ${
                     zoomed ? 'scale-125' : 'scale-100'
-                  } ${activeShowcase.id === 'gal-01' ? 'object-top' : 'object-center'}`}
+                  }`}
                 />
               </div>
 

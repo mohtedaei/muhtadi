@@ -1,6 +1,10 @@
 import type { StaticImageData } from 'next/image';
 import heroLibraryImg from '@/src/assets/images/hero_scholar_library_1796559518756.jpg';
 import scholarPortraitImg from '@/src/assets/images/scholar_portrait_library_1796741169610.jpg';
+import youthPortraitImg from '@/src/assets/images/scholar_youth_library_1796742521582.jpg';
+import scholarRooftopImg from '@/src/assets/images/scholar_rooftop_restored_1796743146982.jpg';
+import scholarReadingImg from '@/src/assets/images/scholar_reading_restored_1796769825888.jpg';
+import scholarWritingImg from '@/src/assets/images/scholar_writing_cleanbox_1796770433858.jpg';
 import bahrainMosqueImg from '@/src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg';
 import manuscriptBooksImg from '@/src/assets/images/islamic_manuscript_books_1796559520194.jpg';
 import minbarSermonImg from '@/src/assets/images/minbar_friday_sermon_1796559519730.jpg';
@@ -9,6 +13,10 @@ import najafSeminaryImg from '@/src/assets/images/najaf_qom_seminary_17965595205
 export const ARCHIVE_IMAGES = {
   heroLibrary: heroLibraryImg,
   scholarPortrait: scholarPortraitImg,
+  youthPortrait: youthPortraitImg,
+  scholarRooftop: scholarRooftopImg,
+  scholarReading: scholarReadingImg,
+  scholarWriting: scholarWritingImg,
   bahrainMosque: bahrainMosqueImg,
   manuscriptBooks: manuscriptBooksImg,
   minbarSermon: minbarSermonImg,
@@ -852,8 +860,9 @@ export interface GalleryItem {
   caption: string;
   location: string;
   category: Exclude<GalleryCategory, 'الكل'>;
-  image: StaticImageData;
+  image: StaticImageData | string;
   aspectClass: string;
+  focusTop?: boolean;
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
@@ -866,56 +875,117 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     category: 'بورتريه',
     image: scholarPortraitImg,
     aspectClass: 'aspect-[3/4]',
+    focusTop: true,
   },
   {
     id: 'gal-02',
     figureNumber: 'لوحة ٠٢',
+    title: 'بورتريه الشباب في بواكير المسيرة العلمية',
+    caption: 'صورة أرشيفية مرمّمة من سنوات الشباب وطلب العلوم الدينية في رحاب المكتبة الحوزوية.',
+    location: 'النجف الأشرف — أرشيف السيرة',
+    category: 'بورتريه',
+    image: youthPortraitImg,
+    aspectClass: 'aspect-[3/4]',
+    focusTop: true,
+  },
+  {
+    id: 'gal-03',
+    figureNumber: 'لوحة ٠٣',
+    title: 'بواكير الطلب والنشأة الحوزوية',
+    caption: 'صورة تاريخية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية والتفقه الشرعي.',
+    location: 'أرشيف البدايات العلمية',
+    category: 'بورتريه',
+    image: '/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg',
+    aspectClass: 'aspect-[3/4]',
+    focusTop: true,
+  },
+  {
+    id: 'gal-04',
+    figureNumber: 'لوحة ٠٤',
+    title: 'النجف الأشرف — رحلة طلب العلم منذ الصغر',
+    caption: 'لقطة تاريخية مرمّمة توثق الهجرة المبكرة إلى حوزة النجف الأشرف وطلب العلم منذ الصغر.',
+    location: 'النجف الأشرف — العراق',
+    category: 'بورتريه',
+    image: scholarRooftopImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: true,
+  },
+  {
+    id: 'gal-05',
+    figureNumber: 'لوحة ٠٥',
+    title: 'المطالعة والبحث في حوزتي قم ومشهد',
+    caption: 'صورة وثائقية مرمّمة لسماحته أثناء المطالعة العلمية في مرحلة الدراسات العليا والتأليف بالمهجر.',
+    location: 'قم المقدسة · مشهد — ١٩٨٠–٢٠٠١م',
+    category: 'المكتبة والمخطوطات',
+    image: scholarReadingImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: true,
+  },
+  {
+    id: 'gal-06',
+    figureNumber: 'لوحة ٠٦',
+    title: 'التأليف والتحقيق في المكتبة الخاصة',
+    caption: 'سماحة العلامة على مكتب التأليف بعد العودة إلى البحرين، حيث أُنجزت عشرات المؤلفات والموسوعات.',
+    location: 'عراد — مملكة البحرين',
+    category: 'المكتبة والمخطوطات',
+    image: scholarWritingImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: true,
+  },
+  {
+    id: 'gal-07',
+    figureNumber: 'لوحة ٠٧',
     title: 'رحاب المكتبة والمطالعة العلمية',
     caption: 'خزانة المصادر التفسيرية والتراثية حيث أُنجزت عشرات المصنفات في التاريخ والتراجم والأخلاق.',
     location: 'مكتبة غريب الطف — المحرق',
     category: 'المكتبة والمخطوطات',
     image: heroLibraryImg,
     aspectClass: 'aspect-[16/9]',
+    focusTop: false,
   },
   {
-    id: 'gal-03',
-    figureNumber: 'لوحة ٠٣',
-    title: 'عمارة المساجد البحرينية العريقة في المحرق',
-    caption: 'الأقواس الحجرية والأبواب الخشبية المنقوشة في مساجد المحرق التي انطلقت منها بواكير خطبه وإمامته.',
-    location: 'المحرق — مملكة البحرين',
-    category: 'العمارة والمساجد',
-    image: bahrainMosqueImg,
-    aspectClass: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-04',
-    figureNumber: 'لوحة ٠٤',
-    title: 'المنبر الحسيني ومجالس الوعظ والجمعة',
-    caption: 'منبر الخطابة في إطلالة ضوئية هادئة تستحضر دروس التزكية والخطاب الحسيني الأصيل.',
-    location: 'مساجد ومآتم البحرين',
-    category: 'العمارة والمساجد',
-    image: minbarSermonImg,
-    aspectClass: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-05',
-    figureNumber: 'لوحة ٠٥',
-    title: 'أروقة الحوزة العلمية في النجف وقم ومشهد',
-    caption: 'مشهد معماري للأروقة الحوزوية حيث تلقّى سماحته دروس السطوح والبحث الخارج على يد كبار الفقهاء.',
-    location: 'النجف الأشرف · قم · مشهد',
-    category: 'العمارة والمساجد',
-    image: najafSeminaryImg,
-    aspectClass: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-06',
-    figureNumber: 'لوحة ٠٦',
+    id: 'gal-08',
+    figureNumber: 'لوحة ٠٨',
     title: 'نصوص ومخطوطات في التفسير والتراجم',
     caption: 'مجلدات ومصنفات مطبوعة ومخطوطات بحثية تعكس العناية بالتراث البحراني والتربية القرآنية.',
     location: 'أرشيف المؤلفات',
     category: 'المكتبة والمخطوطات',
     image: manuscriptBooksImg,
     aspectClass: 'aspect-[4/3]',
+    focusTop: false,
+  },
+  {
+    id: 'gal-09',
+    figureNumber: 'لوحة ٠٩',
+    title: 'عمارة المساجد البحرينية العريقة في المحرق',
+    caption: 'الأقواس الحجرية والأبواب الخشبية المنقوشة في مساجد المحرق التي انطلقت منها بواكير خطبه وإمامته.',
+    location: 'المحرق — مملكة البحرين',
+    category: 'العمارة والمساجد',
+    image: bahrainMosqueImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: false,
+  },
+  {
+    id: 'gal-10',
+    figureNumber: 'لوحة ١٠',
+    title: 'المنبر الحسيني ومجالس الوعظ والجمعة',
+    caption: 'منبر الخطابة في إطلالة ضوئية هادئة تستحضر دروس التزكية والخطاب الحسيني الأصيل.',
+    location: 'مساجد ومآتم البحرين',
+    category: 'العمارة والمساجد',
+    image: minbarSermonImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: false,
+  },
+  {
+    id: 'gal-11',
+    figureNumber: 'لوحة ١١',
+    title: 'أروقة الحوزة العلمية في النجف وقم ومشهد',
+    caption: 'مشهد معماري للأروقة الحوزوية حيث تلقّى سماحته دروس السطوح والبحث الخارج على يد كبار الفقهاء.',
+    location: 'النجف الأشرف · قم · مشهد',
+    category: 'العمارة والمساجد',
+    image: najafSeminaryImg,
+    aspectClass: 'aspect-[4/3]',
+    focusTop: false,
   },
 ];
 
