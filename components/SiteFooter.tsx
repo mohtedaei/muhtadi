@@ -6,8 +6,12 @@ export default function SiteFooter() {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-8 border-b border-[#1D354D] pb-8 sm:pb-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-editorial text-xl font-bold text-[#F8F4EC] sm:text-2xl">
-              سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني
+            <p className="font-editorial text-xl font-bold leading-snug text-[#F8F4EC] sm:text-2xl">
+              سماحة العلامة الشيخ
+              <span className="mt-0.5 block">
+                <span className="text-[#E6BA73]">عبدالعظيم المهتدي</span>{' '}
+                البحراني
+              </span>
             </p>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9BB0C4]">
               أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب

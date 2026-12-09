@@ -143,10 +143,12 @@ export default function HeroSection() {
             className="flex flex-col justify-between lg:col-span-7"
           >
             <div>
-              <h1 className="font-editorial text-[1.75rem] font-bold leading-[1.35] text-right text-[#F8F4EC] sm:text-5xl sm:leading-[1.3] sm:[text-wrap:balance] lg:text-[3.45rem]">
-                سماحة العلامة الشيخ{' '}
-                <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
-                البحراني
+              <h1 className="font-editorial text-[1.55rem] font-bold leading-[1.35] text-right text-[#F8F4EC] sm:text-5xl sm:leading-[1.3] lg:text-[3.25rem]">
+                سماحة العلامة الشيخ
+                <span className="mt-1 block">
+                  <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
+                  البحراني
+                </span>
               </h1>
 
               <p className="mt-4 max-w-2xl text-sm leading-[1.85] text-[#D5CEC0] sm:mt-5 sm:text-[17px]">
