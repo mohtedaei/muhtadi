@@ -379,8 +379,23 @@ export default function AdminDashboardPage() {
           `الحساب (${user.email ?? ''}) غير مصرح له بالدخول إلى لوحة الإدارة.`
         );
       }
-    } catch {
-      setAuthError('تعذر إتمام تسجيل الدخول عبر Google.');
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code ?? '')
+          : '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        if (code === 'auth/unauthorized-domain') {
+          setAuthError(
+            `النطاق (${host}) غير مضاف ضمن Authorized Domains في Firebase Authentication.`
+          );
+        } else if (code === 'auth/popup-blocked') {
+          setAuthError('المتصفح حظر النافذة المنبثقة لتسجيل الدخول.');
+        } else {
+          setAuthError(`تعذر إتمام تسجيل الدخول عبر Google (${code || 'خطأ غير معروف'}).`);
+        }
+      }
     } finally {
       setAuthActionBusy(false);
     }

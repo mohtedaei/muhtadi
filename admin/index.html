@@ -1749,9 +1749,18 @@
           try {
             await signInWithPopup(auth, provider);
           } catch (err) {
-            const msg = err && err.message ? err.message : '';
-            if (!msg.includes('popup-closed-by-user')) {
-              gateErrorBox.textContent = 'تعذر إتمام تسجيل الدخول عبر Google.';
+            const code = (err && err.code) || '';
+            const host = window.location.hostname || 'هذا النطاق';
+            if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+              let msg = 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || (err && err.message) || 'خطأ غير معروف') + ').';
+              if (code === 'auth/unauthorized-domain') {
+                msg = 'النطاق (' + host + ') غير مضاف في قائمة النطاقات المصرح بها (Authorized Domains) في Firebase Authentication. يرجى إضافة "' + host + '" في إعدادات Firebase Console → Authentication → Settings → Authorized domains.';
+              } else if (code === 'auth/popup-blocked') {
+                msg = 'المتصفح حظر النافذة المنبثقة لتسجيل الدخول. يرجى السماح بالنوافذ المنبثقة (Pop-ups) لهذا الموقع والمحاولة مجدداً.';
+              } else if (code === 'auth/operation-not-allowed') {
+                msg = 'مزود تسجيل الدخول عبر Google غير مفعل في مشروع Firebase.';
+              }
+              gateErrorBox.textContent = msg;
               gateErrorBox.style.display = 'block';
             }
           } finally {

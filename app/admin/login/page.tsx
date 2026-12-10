@@ -66,11 +66,25 @@ export default function AdminLoginPage() {
         );
       }
     } catch (error) {
-      const msg = error instanceof Error ? error.message : '';
-      if (!msg.includes('popup-closed-by-user')) {
-        setErrorMsg(
-          'تعذر إتمام تسجيل الدخول عبر Google. تأكد من السماح بالنوافذ المنبثقة والمحاولة مجدداً.'
-        );
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code ?? '')
+          : '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        if (code === 'auth/unauthorized-domain') {
+          setErrorMsg(
+            `النطاق (${host}) غير مضاف ضمن Authorized Domains في Firebase Console → Authentication → Settings.`
+          );
+        } else if (code === 'auth/popup-blocked') {
+          setErrorMsg(
+            'المتصفح حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة ثم المحاولة مجدداً.'
+          );
+        } else {
+          setErrorMsg(
+            `تعذر إتمام تسجيل الدخول عبر Google (${code || 'خطأ غير معروف'}).`
+          );
+        }
       }
     } finally {
       setSigningIn(false);

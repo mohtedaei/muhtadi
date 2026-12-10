@@ -276,6 +276,24 @@
       window.location.replace(isFileProto ? '../index.html' : '/admin/');
     }
 
+    function formatAuthError(err) {
+      const code = (err && err.code) || '';
+      const host = window.location.hostname || 'هذا النطاق';
+      if (code === 'auth/unauthorized-domain') {
+        return 'النطاق (' + host + ') غير مضاف في قائمة النطاقات المصرح بها (Authorized Domains) في Firebase Authentication. يرجى إضافة "' + host + '" في إعدادات Firebase Console → Authentication → Settings → Authorized domains.';
+      }
+      if (code === 'auth/popup-blocked') {
+        return 'المتصفح حظر النافذة المنبثقة لتسجيل الدخول. يرجى السماح بالنوافذ المنبثقة (Pop-ups) لهذا الموقع ثم المحاولة مجدداً.';
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return 'مزود تسجيل الدخول عبر Google غير مفعل في مشروع Firebase (Authentication → Sign-in method).';
+      }
+      if (code === 'auth/network-request-failed') {
+        return 'تعذر الاتصال بخوادم Google. يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.';
+      }
+      return 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || (err && err.message) || 'خطأ غير معروف') + '). تأكد من السماح بالنوافذ المنبثقة وإضافة النطاق في Firebase.';
+    }
+
     (async () => {
       try {
         const firebaseConfig = await loadFirebaseConfig();
@@ -314,9 +332,9 @@
               unauthorizedBox.style.display = 'block';
             }
           } catch (err) {
-            const msg = err && err.message ? err.message : '';
-            if (!msg.includes('popup-closed-by-user')) {
-              showError('تعذر إتمام تسجيل الدخول عبر Google. تأكد من السماح بالنوافذ المنبثقة والمحاولة مجدداً.');
+            const code = (err && err.code) || '';
+            if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+              showError(formatAuthError(err));
             }
           } finally {
             googleSignInBtn.disabled = false;
