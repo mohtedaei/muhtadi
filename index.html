@@ -1405,8 +1405,8 @@
   <header class="site-header">
     <div class="container">
       <div class="header-inner">
-        <a href="#" class="brand-link">الشيخ عبدالعظيم المهتدي البحراني</a>
-        <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#" id="siteBrandLink" class="brand-link">الشيخ عبدالعظيم المهتدي البحراني</a>
+        <nav id="desktopNavLinks" class="nav-links" aria-label="التنقل الرئيسي">
           <a href="#biography">السيرة الذاتية</a>
           <a href="#audio">الصوتيات</a>
           <a href="#media">المرئيات والخطب</a>
@@ -1451,7 +1451,7 @@
 
       <div class="container hero-inner">
         <div class="hero-top-strip">
-          <p style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">
+          <p id="heroTopTagline" style="margin:0;font-size:0.75rem;font-weight:500;color:#E2B974;">
             البوابة العلمية والتبليغية · المحرق — مملكة البحرين
           </p>
           <button type="button" id="openGlobalSearchBtn" style="display:inline-flex;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:rgba(19,40,61,0.8);padding:0.5rem 1rem;font-size:0.75rem;font-weight:500;color:#F8F4EC;cursor:pointer;">
@@ -1463,11 +1463,11 @@
         <div class="hero-grid">
           <div style="display:flex;flex-direction:column;justify-content:space-between;">
             <div>
-              <h1 class="hero-title">
+              <h1 id="heroTitleHeading" class="hero-title">
                 سماحة العلامة الشيخ
                 <span style="display:block;margin-top:0.2rem;"><span style="color:#E2B974;">عبدالعظيم المهتدي</span> البحراني</span>
               </h1>
-              <p class="hero-lead" style="margin-top:1.25rem;max-width:42rem;font-size:1.05rem;line-height:1.85;color:#D5CEC0;">
+              <p id="heroLeadText" class="hero-lead" style="margin-top:1.25rem;max-width:42rem;font-size:1.05rem;line-height:1.85;color:#D5CEC0;">
                 عالم دين، ومؤلف لأكثر من مائة مصنّف، وخطيب منبري وباحث إسلامي بحريني.
                 امتد عطاؤه بين حوزات النجف الأشرف وقم ومشهد والبحرين في التفسير والتراجم
                 وتوجيه الشباب وإحياء المنبر الحسيني.
@@ -1793,12 +1793,12 @@
     <div class="container">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;border-bottom:1px solid #1D354D;padding-bottom:2.5rem;">
         <div>
-          <p class="font-editorial" style="font-size:1.5rem;font-weight:700;line-height:1.35;color:#F8F4EC;">سماحة العلامة الشيخ<span style="display:block;margin-top:0.15rem;"><span style="color:#E6BA73;">عبدالعظيم المهتدي</span> البحراني</span></p>
-          <p style="margin-top:0.75rem;max-width:26rem;font-size:0.875rem;line-height:1.65;color:#9BB0C4;">أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب الجمعة، المؤلفات المطبوعة، المعرض الأرشيفي، وباب السؤال والجواب.</p>
+          <p id="footerTitleText" class="font-editorial" style="font-size:1.5rem;font-weight:700;line-height:1.35;color:#F8F4EC;">سماحة العلامة الشيخ<span style="display:block;margin-top:0.15rem;"><span style="color:#E6BA73;">عبدالعظيم المهتدي</span> البحراني</span></p>
+          <p id="footerDescText" style="margin-top:0.75rem;max-width:26rem;font-size:0.875rem;line-height:1.65;color:#9BB0C4;">أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب الجمعة، المؤلفات المطبوعة، المعرض الأرشيفي، وباب السؤال والجواب.</p>
         </div>
         <div>
           <h3 style="font-size:0.75rem;font-weight:600;color:#E6BA73;font-family:inherit;">أقسام الموقع</h3>
-          <ul style="list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0.625rem;font-size:0.875rem;">
+          <ul id="footerMenuLinks" style="list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0.625rem;font-size:0.875rem;">
             <li><a href="#biography">السيرة الذاتية</a></li>
             <li><a href="#audio">الصوتيات</a></li>
             <li><a href="#media">المرئيات</a></li>
@@ -1818,7 +1818,7 @@
         </div>
       </div>
       <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;font-size:0.75rem;color:#8CA3BA;">
-        <span>الأرشيف العلمي لسماحة العلامة الشيخ عبدالعظيم المهتدي البحراني — المحرق، مملكة البحرين</span>
+        <span id="footerCopyLeft">الأرشيف العلمي لسماحة العلامة الشيخ عبدالعظيم المهتدي البحراني — المحرق، مملكة البحرين</span>
         <span class="tabular-nums">© ٢٠٢٦ جميع الحقوق محفوظة للتراث العلمي</span>
       </div>
     </div>
@@ -1863,20 +1863,20 @@
       bookmarkFilled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>'
     };
 
-    const QUOTES = [
+    let QUOTES = [
       { text: '«الانتماء الصادق لمدرسة أهل البيت عليهم السلام تكليف أخلاقي وعلمي يُترجم بالصدق والأمانة وحسن التعايش وصيانة كرامة الإنسان.»', src: 'من كتاب: إن كنت شيعياً فهذه رسالتك' },
       { text: '«الاختلاف في الرأي أو الاجتهاد لا يبرر القطيعة أو التسقيط؛ فمدرسة القرآن علّمتنا أن نجادل بالتي هي أحسن وأن نجمع الكلمة على التقوى.»', src: 'من كتاب: الاختلاف وثقافة التعايش' },
       { text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»', src: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
       { text: '«إذا أحيينا ذكرى الإمام الحسين عليه السلام، فليكن أثرها أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة.»', src: 'من كتاب: الحسين مدرسة الأجيال' }
     ];
 
-    const HERO_SHOWCASES = [
+    let HERO_SHOWCASES = [
       { label: 'البورتريه الأرشيفي', caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg', isPortrait: true },
       { label: 'بورتريه الشباب', caption: 'صورة أرشيفية من بواكير المسيرة العلمية في النجف الأشرف', img: './src/assets/images/scholar_youth_library_1796742521582.jpg', isPortrait: true },
       { label: 'بواكير الطلب', caption: 'صورة أرشيفية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية', img: './public/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg', isPortrait: true }
     ];
 
-    const PORTALS = [
+    let PORTALS = [
       { href: '#biography', title: 'السيرة الذاتية', sub: '١٩٦٠م — الحاضر', icon: 'landmark' },
       { href: '#audio', title: 'صوت الشيعة', sub: 'المكتبة الصوتية', icon: 'headphones' },
       { href: '#media', title: 'المرئيات', sub: 'سلاسل يوتيوب', icon: 'video' },
@@ -1896,7 +1896,7 @@
       { id: 'qa', num: '٠٧', label: 'س وج' }
     ];
 
-    const JOURNEY = [
+    let JOURNEY = [
       { city: 'المحرق', year: '١٩٦٠م', stage: 'early', img: './src/assets/images/scholar_rooftop_restored_1796743146982.jpg', cap: 'النجف الأشرف - رحلة طلب العلم منذ الصغر' },
       { city: 'النجف الأشرف', year: '١٩٧٤م', stage: 'early', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', cap: 'حوزة النجف الأشرف — الهجرة المبكرة لطلب العلوم الدينية' },
       { city: 'قم ومشهد', year: '١٩٨٠م', stage: 'exile', img: './src/assets/images/scholar_reading_restored_1796769825888.jpg', cap: 'حوزتا قم المقدسة ومشهد — دروس البحث الخارج والعقائد والمعارف' },
@@ -1904,7 +1904,7 @@
       { city: 'عراد والعودة', year: '٢٠٠١م', stage: 'return', img: './src/assets/images/scholar_writing_cleanbox_1796770433858.jpg', cap: 'العودة إلى البحرين وتأسيس حوزة خاتم الأنبياء ومكتبة غريب الطف' }
     ];
 
-    const BIO_STAGES = [
+    let BIO_STAGES = [
       {
         id: 'early',
         period: '١٩٦٠م — ١٩٧٩م',
@@ -1946,7 +1946,7 @@
       }
     ];
 
-    const MENTORS = [
+    let MENTORS = [
       { name: 'آية الله العظمى السيد عبد الأعلى السبزواري', hawza: 'حوزة النجف الأشرف', subjects: 'علم الحديث والأخلاق والتفسير', period: '١٩٧٤م — ١٩٧٩م' },
       { name: 'آية الله السيد مرتضى الأصفهاني', hawza: 'حوزة النجف الأشرف', subjects: 'الفقه وأصول الفقه', period: 'حوزة النجف الأشرف' },
       { name: 'آية الله السيد أحمد المددي', hawza: 'حوزة النجف الأشرف', subjects: 'الدراسات الحوزوية والرجال', period: 'حوزة النجف الأشرف' },
@@ -1955,7 +1955,7 @@
       { name: 'آية الله المرواريد', hawza: 'حوزة مشهد المقدسة', subjects: 'العقائد والمعارف الإسلامية', period: '١٩٩٢م — ١٩٩٥م' }
     ];
 
-    const INSTITUTIONS = [
+    let INSTITUTIONS = [
       { name: 'حوزة خاتم الأنبياء (ص)', loc: 'عراد — المحرق', role: 'معهد لتدريس العلوم الدينية والفقهية وإعداد الخطباء والمبلغين.' },
       { name: 'مسجد الرسول الأعظم (ص)', loc: 'مملكة البحرين', role: 'صرح عبادي ودعوي لإقامة الصلوات ودروس التوجيه والإرشاد الديني.' },
       { name: 'حسينية أهل البيت (ع)', loc: 'المحرق — مملكة البحرين', role: 'منبر لإحياء المجالس الحسينية والوعظ الأسبوعي والفعاليات الدينية والثقافية.' },
@@ -1964,7 +1964,7 @@
       { name: 'مكتبة غريب الطف', loc: 'البحرين', role: 'مكتبة مرجعية تضم آلاف المصادر الإسلامية والتراثية والمنبرية.' }
     ];
 
-    const AUDIO = [
+    let AUDIO = [
       { id: 'sv-1', code: 'Kb52b', title: 'التعامل الشرعي في الموقف', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1388, dur: '٢٣:٠٨', sum: 'محاضرة توجيهية في ضوابط الموقف الشرعي والأخلاقي للمؤمن عند الفتن والأزمات، وضرورة تحكيم البصيرة والعقل والورع في الحكم على الأحداث.', pts: ['معيار التكليف الشرعي في المواقف العامة والخاصة.', 'اجتناب التسرع والعاطفة غير المنضبطة بالشرع.', 'صيانة الدين وكرامة المؤمن عند الاختلاف.'], streamUrl: 'https://shiavoice.com/stream-Kb52b', playUrl: 'https://shiavoice.com/play-Kb52b' },
       { id: 'sv-2', code: 'KI2Vf', title: 'النقد بين الجائز منه والممنوع', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 2518, dur: '٤١:٥٨', sum: 'دراسة معمقة في الفرق الجوهري بين النقد العلمي البنّاء الهادف إلى الإصلاح وبين التسقيط والغيبة والتشهير المحرّم شرعاً.', pts: ['ضوابط النصيحة والنقد الموضوعي للفكرة لا للشخص.', 'خطورة التسقيط المعنوي وتفكيك الثقة في المجتمع.', 'أدب الاختلاف وصيانة الأعراض في الكلمة والكتابة.'], streamUrl: 'https://shiavoice.com/stream-KI2Vf', playUrl: 'https://shiavoice.com/play-KI2Vf' },
       { id: 'sv-3', code: 'A7w80', title: 'محاسبة النفس بالنظرة الأخروية', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1339, dur: '٢٢:١٩', sum: 'وقفة تربوية في منهجية محاسبة النفس يومياً، وكيف تصنع الرؤية الأخروية يقظة الضمير وتقوّم السلوك والنية في كل عمل.', pts: ['معنى «حاسبوا أنفسكم قبل أن تحاسبوا» عملياً.', 'تأثير استحضار الآخرة في تهذيب اللسان والقلب.', 'الوقاية من الغفلة وتدارك التقصير بالتوبة الصادقة.'], streamUrl: 'https://shiavoice.com/stream-A7w80', playUrl: 'https://shiavoice.com/play-A7w80' },
@@ -1979,7 +1979,7 @@
       { id: 'sv-12', code: 'Dy7V2', title: 'ولادة أبي الفضل العباس عليه السلام', cat: 'المجالس الحسينية', plat: 'صوت الشيعة · المناسبات الإسلامية', durSec: 1596, dur: '٢٦:٣٦', sum: 'قراءة في مناقب قمر بني هاشم أبي الفضل العباس عليه السلام في البصيرة والوفاء والإيثار، واستخلاص الدروس من مواقفه يوم عاشوراء.', pts: ['البصيرة النافذة والإيمان الصلب في شخصية العباس (ع).', 'أسمى صور الوفاء والأخوة الصادقة في كربلاء.', 'كيف نترجم الولاء لأبي الفضل العباس إلى خلق وعطاء.'], streamUrl: 'https://shiavoice.com/stream-Dy7V2', playUrl: 'https://shiavoice.com/play-Dy7V2' }
     ];
 
-    const VIDEOS = [
+    let VIDEOS = [
       { id: 'v1', title: 'شرح خطبة المتقين لأمير المؤمنين (ع) — صفات المؤمن في السكينة والوقار', series: 'شرح خطبة المتقين', ch: 'يوتيوب · الدروس المعرفية والأخلاقية', dur: '٣٨:١٤', ep: 'المحاضرة ١ من السلسلة', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', desc: 'سلسلة دروس أسبوعية مسجلة يشرح فيها سماحة الشيخ خطبة همام المعروفة بخطبة المتقين في نهج البلاغة.', chapters: [{ t: '٠٠:٠٠', l: 'مقدمة في سؤال همام بن شريح' }, { t: '٠٨:٤٥', l: 'فمن علامة أحدهم أنك ترى له قوة في دين' }, { t: '٢٢:١٠', l: 'التوازن بين الحزم في الحق واللين في المعاشرة' }], url: 'https://www.youtube.com/results?search_query=%D8%B4%D8%B1%D8%AD+%D8%AE%D8%B7%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D9%82%D9%8A%D9%86+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
       { id: 'v2', title: 'برنامج دقيقة من وقتك — قيمة العمر واستثمار الفرص الإيمانية', series: 'دقيقة من وقتك', ch: 'يوتيوب · مقاطع توجيهية قصيرة', dur: '٠٤:٣٢', ep: 'الحلقة ١٤', img: './src/assets/images/hero_scholar_library_1796559518756.jpg', desc: 'خواطر مركزة موجهة للشباب والعاملين حول حسن إدارة الوقت وخطورة الغفلة عن النعم المتاحة.', chapters: [{ t: '٠٠:٠٠', l: 'الوقت رأس مال الإنسان الحقيقي' }, { t: '٠٢:٠٠', l: 'أثر الدقائق المهدرة في صناعة المستقبل' }, { t: '٠٣:٣٠', l: 'وصية عملية لجدولة اليوم' }], url: 'https://www.youtube.com/results?search_query=%D8%AF%D9%82%D9%8A%D9%82%D8%A9+%D9%85%D9%86+%D9%88%D9%82%D8%AA%D9%83+%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
       { id: 'v3', title: 'المجالس الحسينية في المحرق — أخلاق التعددية ووعي التعامل مع الاختلاف', series: 'المجالس الحسينية', ch: 'حسينية أهل البيت بالمحرق', dur: '٤٩:٠٥', ep: 'مجلس المحرق الأسبوعي', img: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg', desc: 'محاضرة فكرية واجتماعية تتناول قواعد التعايش السلمي وأدب الحوار الداخلي وصيانة السلم الأهلي.', chapters: [{ t: '٠٠:٠٠', l: 'تلاوة الآية المباركة والتمهيد الفكري' }, { t: '١٥:٢٠', l: 'الاختلاف سنة كونية لا مبرر للعداوة' }, { t: '٣٤:٥٠', l: 'النعي والمصيبة والدروس الأخلاقية' }], url: 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A' },
@@ -1988,7 +1988,7 @@
       { id: 'v6', title: 'شرح خطبة المتقين — حسن الجوار وصيانة اللسان في زمن الفتن', series: 'شرح خطبة المتقين', ch: 'يوتيوب · الدروس المعرفية والأخلاقية', dur: '٤١:٥٠', ep: 'المحاضرة ٤ من السلسلة', img: './src/assets/images/minbar_friday_sermon_1796559519730.jpg', desc: 'وقفة تحليلية عند قول الإمام علي (ع): «منطقهم الصواب وملبسهم الاقتصاد» وآداب الكلمة المعاصرة.', chapters: [{ t: '٠٠:٠٠', l: 'شروط الكلمة الصادقة قبل النطق أو النشر' }, { t: '١٩:٠٠', l: 'الوقار في المشي والتواضع في المعاملة' }, { t: '٣٢:٤٠', l: 'ثمرة الورع في استقرار المجتمع' }], url: 'https://www.youtube.com/results?search_query=%D8%B4%D8%B1%D8%AD+%D8%AE%D8%B7%D8%A8%D8%A9+%D8%A7%D9%84%D9%85%D8%AA%D9%82%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' }
     ];
 
-    const SERMONS = [
+    let SERMONS = [
       { id: 'fs1', num: 'الخطبة ١٤٢', topic: 'الأخلاق العامة', title: 'صيانة المجتمع من آفة التسقيط وبناء ثقافة التآلف', mosque: 'مسجد الرضا — المحرق', date: '١٨ ربيع الأول', s1: 'الوصية بتقوى الله في اللسان والقلم، وبيان أن حرمة دم المؤمن وعرضه أشد عند الله من حرمة الكعبة المشرفة.', s2: 'معالجة ظاهرة الإشاعات والتشويه المعنوي في المجتمع، والدعوة إلى التثبت الشرعي والستر والإصلاح بين المتخاصمين.', excerpts: ['أوصيكم عباد الله ونفسي بتقوى الله، فإن التقوى حصن منيع يحفظ للإنسان دينه ومروءته. إن من أخطر الأمراض التي تفتك بالبنية الإيمانية للمجتمع مرض «التسقيط» وتصيد العثرات.', 'لقد حذر القرآن الكريم من الظن السيئ والتجسس والغيبة بأقسى العبارات، وشبّه ذلك بأكل لحم الأخ ميتاً؛ لأن المؤمن إذا سُقطت كرامته فقد المجتمع ثقته وتماسكه.', 'إن الواجب الرسالي يحتم علينا أن نستبدل لغة التشهير بلغة النصيحة الهادئة والعتاب الأخوي الذي يُبقي الود ويُصلح الخلل.'] },
       { id: 'fs2', num: 'الخطبة ١٣٨', topic: 'الوحدة والتعايش', title: 'وعي التعامل مع الاختلاف وترسيخ السلم الأهلي', mosque: 'جامع المحرق الكبير / المساجد العامة', date: '١٢ جمادى الأولى', s1: 'الوقوف عند الآية الكريمة: ﴿وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا﴾، وبيان أن التنوع البشري آية للتعارف لا التصادم.', s2: 'تعزيز المشتركات الوطنية والإسلامية في البحرين، ودور العلماء والوجهاء في إطفاء الفتن وتغليب المصلحة العامة.', excerpts: ['إن الاختلاف في الرأي أو الاجتهاد لا يعني بأي حال من الأحوال القطيعة أو التخوين؛ فمدرسة أهل البيت عليهم السلام علّمتنا أن نجادل بالتي هي أحسن، وأن نجمع الكلمة على التقوى.', 'بلدنا البحرين عُرف عبر تاريخه بالتآخي والتراحم بين أبنائه، والحفاظ على هذا النسيج المتين مسؤولية شرعية ووطنية تقع على عاتق كل خطيب ومثقف ورب أسرة.'] },
       { id: 'fs3', num: 'الخطبة ١٣١', topic: 'الأسرة والمجتمع', title: 'رعاية الشباب وحفظ الأسرة في مواجهة التحديات المعاصرة', mosque: 'مسجد الرضا — المحرق', date: '٥ شعبان', s1: 'استلهام وصايا النبي الأكرم (ص) في الرفق بالشباب واحتوائهم، وعدم تركهم فريسة للفراغ الفكري.', s2: 'دعوة أولياء الأمور إلى تخصيص وقت يومي للحوار العائلي، وتيسير أمور الزواج، ودعم المراكز القرآنية في الأحياء.', excerpts: ['إن شاب اليوم لا يحتاج إلى كثرة اللوم بقدر ما يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته المشروعة.', 'من أنجح الوسائل لتحصين الجيل الصاعد إشراكه في المشاريع الخيرية وحلقات القرآن الكريم وخدمة المجتمع، فإن العمل النافع يبدد الوساوس ويبني الشخصية المتزنة.'] },
@@ -1996,7 +1996,7 @@
     ];
 
     const BOOK_BINDINGS = ['#142D46', '#13342C', '#4C1C24', '#4A321F', '#222831'];
-    const BOOKS = [
+    let BOOKS = [
       { id: 'b1', title: 'قصص وخواطر من أخلاقيات علماء الدين', cat: 'الأخلاق والسير', vol: 'طبعات متعددة · واسع الانتشار', syn: 'مجموعة منتقاة من المواقف التربوية والقصص الواقعية في الزهد والتواضع والورع وحسن الخلق لدى كبار علماء الأمة.', topics: ['تواضع العلماء مع الناس', 'الورع عن الشبهات', 'الرفق بالطلبة والفقراء'], url: 'https://www.google.com/search?q=%D9%82%D8%B5%D8%B5+%D9%88%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D9%85%D9%86+%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA+%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
       { id: 'b2', title: 'علماء البحرين.. دروس وعبر', cat: 'التاريخ والتراجم', vol: 'دراسة تاريخية وتوثيقية', syn: 'توثيق تاريخي شامل لسير أعلام البحرين وفقهائها ومحدثيها عبر القرون، مع استخلاص الدروس العلمية والجهادية من عطائهم.', topics: ['جذور الحركة العلمية في البحرين', 'تراجم الفقهاء والمحدثين', 'أثرهم في الثقافة الإسلامية'], url: 'https://www.google.com/search?q=%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86+%D8%AF%D8%B1%D9%88%D8%B3+%D9%88%D8%B9%D8%A8%D8%B1+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
       { id: 'b3', title: 'تيسير المفاهيم في تفسير القرآن الكريم', cat: 'التفسير والقرآن', vol: 'مجلدان', syn: 'تفسير معاصر يجمع بين دقة البيان اللغوي ووضوح الطرح التربوي، صُمم ليكون ميسراً للناشئة والمثقفين.', topics: ['منهجية التدبر القرآني', 'المفاهيم العقائدية والأخلاقية في السور', 'أسئلة وتأملات تطبيقية'], url: 'https://www.google.com/search?q=%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%85%D9%81%D8%A7%D9%87%D9%8A%D9%85+%D9%81%D9%8A+%D8%AA%D9%81%D8%B3%D9%8A%D8%B1+%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
@@ -2015,7 +2015,7 @@
       { id: 'b16', title: 'السيدة خديجة زوجة المبعوث رحمة للعالمين.. هي الأولى بامتياز', cat: 'التاريخ والتراجم', vol: 'سيرة أم المؤمنين', syn: 'دراسة في مناقب أم المؤمنين السيدة خديجة الكبرى عليها السلام ودورها التاريخي في نصرة الدعوة.', topics: ['مكانة خديجة في النص النبوي', 'التضحية المالية والمعنوية', 'القدوة للمرأة المسلمة'], url: 'https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%A9+%D8%AE%D8%AF%D9%8A%D8%AC%D8%A9+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' }
     ];
 
-    const GALLERY = [
+    let GALLERY = [
       { id: 'g1', fig: 'لوحة ٠١', cat: 'بورتريه', title: 'البورتريه الأرشيفي لسماحة العلامة', loc: 'المكتبة الخاصة — البحرين', cap: 'صورة وثائقية في رحاب المكتبة العلمية، تجسد مسيرة خمسة عقود في البحث والتأليف والتوجيه الديني.', img: './src/assets/images/scholar_portrait_library_1796741169610.jpg', isPortrait: true },
       { id: 'g2', fig: 'لوحة ٠٢', cat: 'بورتريه', title: 'بورتريه الشباب في بواكير المسيرة العلمية', loc: 'النجف الأشرف — أرشيف السيرة', cap: 'صورة أرشيفية مرمّمة من سنوات الشباب وطلب العلوم الدينية في رحاب المكتبة الحوزوية.', img: './src/assets/images/scholar_youth_library_1796742521582.jpg', isPortrait: true },
       { id: 'g3', fig: 'لوحة ٠٣', cat: 'بورتريه', title: 'بواكير الطلب والنشأة الحوزوية', loc: 'أرشيف البدايات العلمية', cap: 'صورة تاريخية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية والتفقه الشرعي.', img: './public/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg', isPortrait: true },
@@ -2029,7 +2029,7 @@
       { id: 'g11', fig: 'لوحة ١١', cat: 'العمارة والمساجد', title: 'أروقة الحوزة العلمية في النجف وقم ومشهد', loc: 'النجف الأشرف · قم · مشهد', cap: 'مشهد معماري للأروقة الحوزوية حيث تلقّى سماحته دروس السطوح والبحث الخارج على يد كبار الفقهاء.', img: './src/assets/images/najaf_qom_seminary_1796559520537.jpg', isPortrait: false }
     ];
 
-    const QA_ITEMS = [
+    let QA_ITEMS = [
       { id: 'q1', q: 'كيف يحافظ الشاب المؤمن على ثباته الديني في ظل الانفتاح الرقمي والشبهات الفكرية؟', cat: 'الشباب والأسرة', a: 'يقوم الثبات على ثلاث ركائز متلازمة: أولاً؛ تحصين العقل بالمعرفة الموثوقة والقراءة الواعية في مصادر العقيدة والتفسير الميسر. ثانياً؛ الصحبة الصالحة والارتباط بالمراكز القرآنية والمساجد. ثالثاً؛ تنظيم الوقت والانشغال بمشروع نافع في الدراسة أو العمل التطوعي.', ref: 'من مضامين كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب' },
       { id: 'q2', q: 'ما هو الحد الفاصل بين النقد الموضوعي المشروع وظاهرة التسقيط المحرمة؟', cat: 'الأخلاق والآداب', a: 'النقد الموضوعي يتناول الفكرة أو السلوك الخاطئ بميزان العلم والأدب بهدف الإصلاح، أما التسقيط فهو استهداف الشخصية ذاتها بالتجريح والتشهير وإسقاط الاعتبار الاجتماعي وهو من الكبائر التي نهى عنها الشرع.', ref: 'من مضامين كتاب: التسقيط.. معصية كبيرة وظاهرة خطيرة' },
       { id: 'q3', q: 'ما هي القواعد الأساسية لبناء حياة زوجية مستقرة وسعيدة؟', cat: 'الشباب والأسرة', a: 'تقوم السعادة الزوجية على المودة والرحمة والاحترام المتبادل؛ ومن أهم قواعدها العملية: التغافل عن الهفوات الصغيرة، واعتماد الحوار الهادئ عند الاختلاف، وتقدير جهود كل طرف، وغرس أجواء الذكر والصلاة داخل البيت.', ref: 'من مضامين كتاب: سعادة الحياة الزوجية وتربية الأطفال' },
@@ -2107,14 +2107,15 @@
 
     // Hero
     function renderHero() {
-      const q = QUOTES[state.quoteIdx];
-      byId('quoteIndexLabel').textContent = `إضاءة فكرية · ${state.quoteIdx + 1} من ${QUOTES.length}`;
+      const q = QUOTES[state.quoteIdx] || QUOTES[0] || { text: '', src: '' };
+      byId('quoteIndexLabel').textContent = `إضاءة فكرية · ${QUOTES.length ? state.quoteIdx + 1 : 0} من ${QUOTES.length}`;
       byId('heroQuoteText').textContent = q.text;
       byId('heroQuoteSrc').textContent = q.src;
 
-      const sc = HERO_SHOWCASES[state.showcaseIdx];
+      const sc = HERO_SHOWCASES[state.showcaseIdx] || HERO_SHOWCASES[0] || { label: '', caption: '', img: '', isPortrait: true };
       const imgEl = byId('heroShowcaseImg');
-      imgEl.src = sc.img;
+      imgEl.style.display = sc.img ? 'block' : 'none';
+      if (sc.img) imgEl.src = sc.img;
       imgEl.style.objectPosition = sc.isPortrait ? 'top' : 'center';
       byId('heroShowcaseTitle').textContent = sc.label;
       byId('heroShowcaseSub').textContent = sc.caption;
@@ -2125,7 +2126,7 @@
 
       byId('portalDock').innerHTML = PORTALS.map(p => `
         <a href="${p.href}" class="portal-tile">
-          <div>${ICONS[p.icon]}</div>
+          <div>${ICONS[p.icon] || ICONS.landmark}</div>
           <div class="portal-tile-text" style="margin-top:0.75rem;">
             <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#F8F4EC;">${p.title}</div>
             <div class="tabular-nums" style="font-size:11px;color:#D5CEC0;">${p.sub}</div>
@@ -2265,8 +2266,9 @@
         ${state.audioError ? `<div style="margin-top:1rem;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#0F1B24;padding:0.5rem;"><p style="margin:0 0 0.5rem;font-size:0.75rem;color:#E2B974;">تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:</p><iframe src="https://shiavoice.com/embed-${tr.code}" title="${tr.title}" style="width:100%;height:96px;border:0;border-radius:4px;" allow="autoplay"></iframe></div>` : ''}
       `;
 
-      const cats = ['الكل', 'الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب'];
-      byId('audioTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.audioCat === c ? 'active' : ''}" onclick="setAudioCat('${c}')">${c}</button>`).join('');
+      const baseAudioCats = ['الكل', 'الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب'];
+      AUDIO.forEach(a => { if (a.cat && !baseAudioCats.includes(a.cat)) baseAudioCats.push(a.cat); });
+      byId('audioTabs').innerHTML = baseAudioCats.map(c => `<button type="button" class="tab-btn ${state.audioCat === c ? 'active' : ''}" onclick="setAudioCat('${c}')">${c}</button>`).join('');
       const favBtn = byId('audioFavFilterBtn');
       favBtn.innerHTML = `${state.favAudio.size ? ICONS.bookmarkFilled : ICONS.bookmark}<span class="tabular-nums">المحفوظة (${state.favAudio.size})</span>`;
       favBtn.style.background = state.audioFavOnly ? '#E2B974' : '#152431';
@@ -2412,9 +2414,11 @@
     // 03 Videos Theater
     function renderVideos() {
       const seriesList = ['الكل', 'شرح خطبة المتقين', 'دقيقة من وقتك', 'المجالس الحسينية', 'التدبر القرآني'];
+      VIDEOS.forEach(v => { if (v.series && !seriesList.includes(v.series)) seriesList.push(v.series); });
       byId('videoTabs').innerHTML = seriesList.map(s => `<button type="button" class="tab-btn ${state.videoCat === s ? 'active' : ''}" onclick="setVideoCat('${s}')">${s}</button>`).join('');
       const list = VIDEOS.filter(v => state.videoCat === 'الكل' || v.series === state.videoCat);
-      const cur = VIDEOS.find(v => v.id === state.activeVideoId) || list[0];
+      const cur = list.find(v => v.id === state.activeVideoId) || list[0] || VIDEOS[0];
+      if (!cur) return;
 
       byId('videoSpotlight').innerHTML = `
         <div class="video-spotlight-pane">
@@ -2464,9 +2468,11 @@
     // 04 Friday Sermons Split-Minbar
     function renderSermons() {
       const topics = ['الكل', 'الأخلاق العامة', 'الوحدة والتعايش', 'الأسرة والمجتمع', 'المناسبات الإسلامية'];
+      SERMONS.forEach(s => { if (s.topic && !topics.includes(s.topic)) topics.push(s.topic); });
       byId('sermonTabs').innerHTML = topics.map(t => `<button type="button" class="tab-btn ${state.sermonCat === t ? 'active' : ''}" onclick="setSermonCat('${t}')">${t}</button>`).join('');
       const list = SERMONS.filter(s => state.sermonCat === 'الكل' || s.topic === state.sermonCat);
       const cur = list.find(s => s.id === state.activeSermonId) || list[0] || SERMONS[0];
+      if (!cur) return;
 
       byId('sermonIndexList').innerHTML = list.map(s => `
         <button type="button" onclick="selectSermon('${s.id}')" style="width:100%;border-radius:8px;border:1px solid ${s.id === cur.id ? '#E2B974' : 'rgba(200,155,84,0.2)'};background:${s.id === cur.id ? '#16362D' : '#112922'};padding:1rem;text-align:right;color:#FFFFFF;cursor:pointer;">
@@ -2509,9 +2515,11 @@
     // 05 Bookshelf 3D + Inspector
     function renderBooks() {
       const cats = ['الكل', 'الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب'];
+      BOOKS.forEach(b => { if (b.cat && !cats.includes(b.cat)) cats.push(b.cat); });
       byId('bookTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn" style="background:${state.bookCat === c ? '#1B3B5A' : 'transparent'};color:${state.bookCat === c ? '#FFFFFF' : '#44403C'};" onclick="setBookCat('${c}')">${c}</button>`).join('');
       const list = BOOKS.filter(b => (state.bookCat === 'الكل' || b.cat === state.bookCat) && (!state.bookQuery || b.title.includes(state.bookQuery) || b.syn.includes(state.bookQuery)));
-      const cur = BOOKS.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
+      const cur = list.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
+      if (!cur) return;
 
       byId('bookShelf').innerHTML = list.map((b, i) => `
         <div class="perspective-book">
@@ -2560,9 +2568,11 @@
     // 06 Gallery Exhibition Hall
     function renderGallery() {
       const cats = ['الكل', 'بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات'];
+      GALLERY.forEach(g => { if (g.cat && !cats.includes(g.cat)) cats.push(g.cat); });
       byId('galleryTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.galleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>`).join('');
       const list = GALLERY.filter(g => state.galleryCat === 'الكل' || g.cat === state.galleryCat);
-      const cur = list.find(g => g.id === state.activeGalleryId) || list[0];
+      const cur = list.find(g => g.id === state.activeGalleryId) || list[0] || GALLERY[0];
+      if (!cur) return;
 
       byId('galleryStage').innerHTML = `
         <div style="position:relative;aspect-ratio:16/10;width:100%;overflow:hidden;border-radius:6px;background:#000;">
@@ -2605,6 +2615,7 @@
     // 07 Q&A + Smart Question Matcher
     function renderQA() {
       const cats = ['الكل', 'الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
+      QA_ITEMS.forEach(q => { if (q.cat && !cats.includes(q.cat)) cats.push(q.cat); });
       byId('qaTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.qaCat === c ? 'active' : ''}" onclick="setQaCat('${c}')">${c}</button>`).join('');
       const list = QA_ITEMS.filter(item => (state.qaCat === 'الكل' || item.cat === state.qaCat) && (!state.qaQuery || item.q.includes(state.qaQuery) || item.a.includes(state.qaQuery)));
 
@@ -2662,8 +2673,42 @@
       const text = byId('questionText').value.trim();
       if (text.length < 10) { byId('qaError').textContent = 'يرجى كتابة سؤال واضح لا يقل عن ١٠ أحرف.'; byId('qaError').style.display = 'block'; return; }
       byId('qaError').style.display = 'none';
-      state.userQuestions.unshift({ name: byId('senderName').value.trim() || 'سائل كريم', cat: byId('questionCat').value, text });
+      const senderName = byId('senderName').value.trim() || 'سائل كريم';
+      const qCat = byId('questionCat').value;
+      state.userQuestions.unshift({ name: senderName, cat: qCat, text });
       localStorage.setItem('muhtadi_qa_v3', JSON.stringify(state.userQuestions));
+      try {
+        const rawCms = localStorage.getItem('muhtadi_cms_snapshot_v1');
+        const snap = rawCms ? JSON.parse(rawCms) : {};
+        let ts = '';
+        try { ts = new Date().toLocaleString('ar-BH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (_) { ts = new Date().toISOString(); }
+        const inqEntry = {
+          id: 'inq-' + Date.now(),
+          senderName: senderName,
+          category: qCat,
+          question: text,
+          submittedAt: ts,
+          status: 'جديد'
+        };
+        const audEntry = {
+          id: 'aud-inq-' + Date.now(),
+          action: 'وصول استفسار جديد من الواجهة',
+          section: 'الاستفسارات الواردة',
+          details: 'سؤال من: ' + senderName + ' (' + qCat + ')',
+          actor: senderName,
+          timestamp: ts,
+          kind: 'inquiry'
+        };
+        snap.inquiries = [inqEntry].concat(Array.isArray(snap.inquiries) ? snap.inquiries : []);
+        snap.auditLogs = [audEntry].concat(Array.isArray(snap.auditLogs) ? snap.auditLogs : []).slice(0, 60);
+        localStorage.setItem('muhtadi_cms_snapshot_v1', JSON.stringify(snap));
+        localStorage.setItem('muhtadi_cms_ping_v1', String(Date.now()));
+        if ('BroadcastChannel' in window) {
+          const ch = new BroadcastChannel('muhtadi_cms_channel');
+          ch.postMessage({ updatedAt: Date.now() });
+          ch.close();
+        }
+      } catch (_) {}
       byId('questionText').value = '';
       byId('smartMatchesBox').style.display = 'none';
       byId('qaSuccess').style.display = 'flex';
@@ -2699,7 +2744,232 @@
     window.closeModal = () => byId('sharedModal').classList.remove('open');
     byId('sharedModal').addEventListener('click', (e) => { if (e.target === byId('sharedModal')) window.closeModal(); });
 
-    renderCompass(); renderHero(); renderBio(); renderAudio(); renderVideos(); renderSermons(); renderBooks(); renderGallery(); renderQA();
+    const STATIC_IMAGE_MAP = {
+      scholarPortrait: './src/assets/images/scholar_portrait_library_1796741169610.jpg',
+      youthPortrait: './src/assets/images/scholar_youth_library_1796742521582.jpg',
+      earlyPortrait: './public/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg',
+      scholarRooftop: './src/assets/images/scholar_rooftop_restored_1796743146982.jpg',
+      scholarReading: './src/assets/images/scholar_reading_restored_1796769825888.jpg',
+      scholarWriting: './src/assets/images/scholar_writing_cleanbox_1796770433858.jpg',
+      heroLibrary: './src/assets/images/hero_scholar_library_1796559518756.jpg',
+      manuscriptBooks: './src/assets/images/islamic_manuscript_books_1796559520194.jpg',
+      bahrainMosque: './src/assets/images/bahrain_mosque_courtyard_1796559519729.jpg',
+      minbarSermon: './src/assets/images/minbar_friday_sermon_1796559519730.jpg',
+      najafSeminary: './src/assets/images/najaf_qom_seminary_1796559520537.jpg'
+    };
+
+    function resolveCmsImg(imageKey, customUrl) {
+      if (customUrl && String(customUrl).trim()) {
+        const u = String(customUrl).trim();
+        if (window.location.protocol === 'file:' && (u.startsWith('/src/') || u.startsWith('/public/'))) return '.' + u;
+        return u;
+      }
+      return STATIC_IMAGE_MAP[imageKey] || STATIC_IMAGE_MAP.heroLibrary;
+    }
+
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyCmsFromStorage() {
+      try {
+        const raw = localStorage.getItem('muhtadi_cms_snapshot_v1');
+        if (!raw) return false;
+        const cms = JSON.parse(raw);
+        if (!cms || typeof cms !== 'object') return false;
+
+        if (cms.settings) {
+          const s = cms.settings;
+          if (s.siteBrandTitle && byId('siteBrandLink')) byId('siteBrandLink').textContent = s.siteBrandTitle;
+          if (s.heroTopTagline && byId('heroTopTagline')) byId('heroTopTagline').textContent = s.heroTopTagline;
+          if (s.heroLine1 && byId('heroTitleHeading')) {
+            byId('heroTitleHeading').innerHTML = `${escHtml(s.heroLine1)}<span style="display:block;margin-top:0.2rem;"><span style="color:#E2B974;">${escHtml(s.heroNameGold || '')}</span> ${escHtml(s.heroNameSuffix || '')}</span>`;
+          }
+          if (s.heroLead && byId('heroLeadText')) byId('heroLeadText').textContent = s.heroLead;
+          if (s.footerLine1 && byId('footerTitleText')) {
+            byId('footerTitleText').innerHTML = `${escHtml(s.footerLine1)}<span style="display:block;margin-top:0.15rem;"><span style="color:#E6BA73;">${escHtml(s.footerNameGold || '')}</span> ${escHtml(s.footerNameSuffix || '')}</span>`;
+          }
+          if (s.footerDescription && byId('footerDescText')) byId('footerDescText').textContent = s.footerDescription;
+          if (s.footerCopyright && byId('footerCopyLeft')) byId('footerCopyLeft').textContent = s.footerCopyright;
+        }
+
+        if (Array.isArray(cms.menus) && cms.menus.length) {
+          const hdr = cms.menus.filter(m => m.placement === 'header');
+          const ftr = cms.menus.filter(m => m.placement === 'footer');
+          const prt = cms.menus.filter(m => m.placement === 'portal');
+          if (hdr.length && byId('desktopNavLinks')) {
+            byId('desktopNavLinks').innerHTML = hdr.map(m => `<a href="${escHtml(m.href)}">${escHtml(m.label)}</a>`).join('');
+          }
+          if (hdr.length && byId('mobileDrawer')) {
+            byId('mobileDrawer').innerHTML = hdr.map(m => `<a href="${escHtml(m.href)}">${escHtml(m.label)}</a>`).join('') +
+              '<a href="#qa-form" class="btn-gold" style="margin-top:0.5rem;width:100%;padding:0.65rem;">اسأل سماحته</a>';
+          }
+          if (ftr.length && byId('footerMenuLinks')) {
+            byId('footerMenuLinks').innerHTML = ftr.map(m => `<li><a href="${escHtml(m.href)}">${escHtml(m.label)}</a></li>`).join('');
+          }
+          if (prt.length) {
+            PORTALS = prt.map(m => ({
+              href: m.href,
+              title: m.label,
+              sub: m.sub || '',
+              icon: ICONS[m.iconKey] ? m.iconKey : 'landmark'
+            }));
+          }
+        }
+
+        if (Array.isArray(cms.heroQuotes) && cms.heroQuotes.length) {
+          QUOTES = cms.heroQuotes.map(q => ({ text: q.text, src: q.source || '' }));
+          if (state.quoteIdx >= QUOTES.length) state.quoteIdx = 0;
+        }
+        if (Array.isArray(cms.heroShowcases) && cms.heroShowcases.length) {
+          HERO_SHOWCASES = cms.heroShowcases.map(x => ({
+            label: x.label,
+            caption: x.caption || '',
+            img: resolveCmsImg(x.imageKey, x.customImageUrl),
+            isPortrait: x.isPortrait !== false
+          }));
+          if (state.showcaseIdx >= HERO_SHOWCASES.length) state.showcaseIdx = 0;
+        }
+        if (Array.isArray(cms.bioStages) && cms.bioStages.length) {
+          BIO_STAGES = cms.bioStages.map(st => ({
+            id: st.id,
+            period: st.period,
+            location: st.location || '',
+            title: st.title,
+            summary: st.summary || '',
+            highlights: Array.isArray(st.highlights) ? st.highlights : []
+          }));
+        }
+        if (Array.isArray(cms.bioStations) && cms.bioStations.length) {
+          JOURNEY = cms.bioStations.map(st => ({
+            city: st.city,
+            year: st.year,
+            stage: st.stageId,
+            img: resolveCmsImg(st.imageKey, st.customImageUrl),
+            cap: st.caption || ''
+          }));
+          if (state.journeyIdx >= JOURNEY.length) state.journeyIdx = 0;
+        }
+        if (Array.isArray(cms.mentors) && cms.mentors.length) {
+          MENTORS = cms.mentors.map(m => ({ name: m.name, hawza: m.hawza, subjects: m.subjects, period: m.period }));
+        }
+        if (Array.isArray(cms.institutions) && cms.institutions.length) {
+          INSTITUTIONS = cms.institutions.map(ins => ({ name: ins.name, loc: ins.location, role: ins.role }));
+        }
+        if (Array.isArray(cms.audioLectures) && cms.audioLectures.length) {
+          AUDIO = cms.audioLectures.map(a => ({
+            id: a.id,
+            code: a.streamCode || '',
+            title: a.title,
+            cat: a.category,
+            plat: a.sourcePlatform || 'صوت الشيعة',
+            durSec: Number(a.durationSec) || 1200,
+            dur: a.durationLabel || '٢٠:٠٠',
+            sum: a.summary || '',
+            pts: Array.isArray(a.keyPoints) ? a.keyPoints : [],
+            streamUrl: a.streamUrl || '',
+            playUrl: a.shiaVoiceUrl || ''
+          }));
+          if (!AUDIO.some(a => a.id === state.activeAudioId)) {
+            state.activeAudioId = AUDIO[0].id;
+            state.expandedAudioId = AUDIO[0].id;
+            state.audioDurSec = AUDIO[0].durSec;
+          }
+        }
+        if (Array.isArray(cms.youtubeVideos) && cms.youtubeVideos.length) {
+          VIDEOS = cms.youtubeVideos.map(v => ({
+            id: v.id,
+            title: v.title,
+            series: v.series,
+            ch: v.channel || '',
+            dur: v.duration || '',
+            ep: v.episodeLabel || '',
+            img: resolveCmsImg(v.imageKey, v.customImageUrl),
+            desc: v.description || '',
+            chapters: Array.isArray(v.chapters) ? v.chapters.map(c => ({ t: c.time, l: c.label })) : [],
+            url: v.youtubeSearchUrl || '#'
+          }));
+          if (!VIDEOS.some(v => v.id === state.activeVideoId)) state.activeVideoId = VIDEOS[0].id;
+        }
+        if (Array.isArray(cms.fridaySermons) && cms.fridaySermons.length) {
+          SERMONS = cms.fridaySermons.map(s => ({
+            id: s.id,
+            num: s.number,
+            topic: s.topic,
+            title: s.title,
+            mosque: s.mosque,
+            date: s.hijriDate,
+            s1: s.firstSermonSummary,
+            s2: s.secondSermonSummary,
+            excerpts: Array.isArray(s.fullExcerpts) ? s.fullExcerpts : []
+          }));
+          if (!SERMONS.some(s => s.id === state.activeSermonId)) state.activeSermonId = SERMONS[0].id;
+        }
+        if (Array.isArray(cms.books) && cms.books.length) {
+          BOOKS = cms.books.map(b => ({
+            id: b.id,
+            title: b.title,
+            cat: b.category,
+            vol: b.volumesOrPages || '',
+            syn: b.synopsis || '',
+            topics: Array.isArray(b.topics) ? b.topics : [],
+            url: b.searchUrl || '#'
+          }));
+          if (!BOOKS.some(b => b.id === state.activeBookId)) state.activeBookId = BOOKS[0].id;
+        }
+        if (Array.isArray(cms.gallery) && cms.gallery.length) {
+          GALLERY = cms.gallery.map(g => ({
+            id: g.id,
+            fig: g.figureNumber,
+            cat: g.category,
+            title: g.title,
+            loc: g.location,
+            cap: g.caption,
+            img: resolveCmsImg(g.imageKey, g.customImageUrl),
+            isPortrait: g.focusTop !== false
+          }));
+          if (!GALLERY.some(g => g.id === state.activeGalleryId)) state.activeGalleryId = GALLERY[0].id;
+        }
+        if (Array.isArray(cms.qaItems) && cms.qaItems.length) {
+          QA_ITEMS = cms.qaItems.map(q => ({
+            id: q.id,
+            q: q.question,
+            cat: q.category,
+            a: q.answer,
+            ref: q.reference || ''
+          }));
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function renderAllSections() {
+      renderCompass(); renderHero(); renderBio(); renderAudio(); renderVideos(); renderSermons(); renderBooks(); renderGallery(); renderQA();
+    }
+
+    function syncFromAdmin() {
+      if (applyCmsFromStorage()) renderAllSections();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'muhtadi_cms_snapshot_v1' || e.key === 'muhtadi_cms_ping_v1') syncFromAdmin();
+    });
+    window.addEventListener('focus', syncFromAdmin);
+    if ('BroadcastChannel' in window) {
+      try {
+        const cmsLiveCh = new BroadcastChannel('muhtadi_cms_channel');
+        cmsLiveCh.onmessage = () => syncFromAdmin();
+      } catch (_) {}
+    }
+
+    applyCmsFromStorage();
+    renderAllSections();
   </script>
 </body>
 </html>

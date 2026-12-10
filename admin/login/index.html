@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>تسجيل الدخول | لوحة الإدارة الذكية — الشيخ عبدالعظيم المهتدي البحراني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald: #0A3634;
+      --emerald-hover: #082B29;
+      --gold: #D4A338;
+      --gold-hover: #C6952B;
+      --bg: #F4F6F8;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111827;
+      --muted: #6B7280;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      padding: 2rem 1rem;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+    .topbar {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--emerald);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .brand-title { font-size: 0.9rem; font-weight: 800; color: var(--emerald); margin: 0; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); margin: 0; }
+    .preview-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 10px;
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--emerald);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .preview-btn:hover { background: #EDF5F3; border-color: var(--emerald); }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      margin: 2rem auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(10, 54, 52, 0.06);
+    }
+    .card-head {
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 1.75rem 1.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .card-head h1 { margin: 0.75rem 0 0; font-size: 1.45rem; font-weight: 800; }
+    .card-head p { margin: 0.4rem 0 0; font-size: 0.78rem; color: #CFE0DF; }
+    .card-body { padding: 1.5rem; display: grid; gap: 1rem; }
+    .notice {
+      border-radius: 12px;
+      border: 1px solid #FDE68A;
+      background: #FFFBEB;
+      padding: 0.85rem;
+      font-size: 0.75rem;
+      color: #92400E;
+    }
+    .field label { display: block; font-size: 0.75rem; font-weight: 700; color: #374151; margin-bottom: 0.35rem; }
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9CA3AF;
+      pointer-events: none;
+    }
+    .field input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #D1D5DB;
+      background: #F9FAFB;
+      padding: 0.65rem 2.4rem 0.65rem 0.85rem;
+      font-size: 0.875rem;
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--emerald); background: #FFFFFF; }
+    .btn-gold {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold);
+      color: var(--emerald);
+      padding: 0.8rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-outline {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #374151;
+      padding: 0.65rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: #F9FAFB; }
+    .info-msg {
+      display: none;
+      border-radius: 10px;
+      background: #EDF5F3;
+      color: var(--emerald);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .footer-note { text-align: center; font-size: 0.75rem; color: var(--muted); margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/></svg>
+      </div>
+      <div>
+        <p class="brand-title">لوحة الإدارة الذكية</p>
+        <p class="brand-sub">موقع العلامة الشيخ عبدالعظيم المهتدي البحراني</p>
+      </div>
+    </div>
+
+    <a href="/" target="_blank" rel="noopener noreferrer" id="previewSiteLink" class="preview-btn">
+      <span>معاينة الموقع الرئيسي</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+    </a>
+  </header>
+
+  <main class="card">
+    <div class="card-head">
+      <div class="badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>بوابة المشرفين وإدارة المحتوى</span>
+      </div>
+      <h1>تسجيل الدخول إلى لوحة التحكم</h1>
+      <p>إدارة الأقسام العلمية، القوائم، الاستفسارات الواردة، وسجل النشاطات الرقابية.</p>
+    </div>
+
+    <form id="loginForm" class="card-body">
+      <div class="notice">
+        <strong>تنبيه المرحلة الأولى:</strong> هذه الواجهة جاهزة للربط مع نظام التحقق (Firebase Authentication) في المرحلة الثانية، ويمكنك الدخول حالياً للمعاينة والإدارة المباشرة.
+      </div>
+
+      <div class="field">
+        <label for="adminEmail">البريد الإلكتروني الإداري</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <input id="adminEmail" type="email" placeholder="admin@almuhtadi.net" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="adminPassword">كلمة المرور</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="adminPassword" type="password" placeholder="••••••••" />
+        </div>
+      </div>
+
+      <div id="infoMsg" class="info-msg"></div>
+
+      <a href="/admin/" id="enterAdminBtn" class="btn-gold">
+        <span>الدخول إلى لوحة التحكم الآن</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      </a>
+
+      <button type="submit" class="btn-outline">معاينة إشعار تفعيل المرحلة الثانية</button>
+    </form>
+  </main>
+
+  <p class="footer-note">لوحة الإدارة الذكية · جميع التغييرات مرتبطة مباشرة بمحتوى الموقع</p>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.getElementById('previewSiteLink').href = '../../index.html';
+      document.getElementById('enterAdminBtn').href = '../index.html';
+    }
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var box = document.getElementById('infoMsg');
+      box.textContent = 'في المرحلة الأولى المفتوحة للمعاينة، يمكنك الدخول مباشرة إلى لوحة التحكم؛ وسيتم تفعيل التحقق عبر Firebase Auth في المرحلة الثانية.';
+      box.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
