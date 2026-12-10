@@ -13,7 +13,7 @@ import {
   LogOut,
   ShieldCheck,
 } from 'lucide-react';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import {
   signInAdminWithGoogle,
   signOutAdmin,
@@ -163,8 +163,8 @@ export default function AdminLoginPage() {
             <>
               <div className="rounded-xl border border-[#D1E3DF] bg-[#EDF5F3] p-3.5 text-xs leading-relaxed text-[#0A3634]">
                 <strong className="font-bold">حماية سحابية مفعلة:</strong> سجل الدخول
-                بحساب Google المصرح له (<span dir="ltr">{BOOTSTRAPPED_ADMIN_EMAIL}</span>{' '}
-                أو المشرفين المعتمدين) للوصول المباشر إلى قاعدة البيانات.
+                بحساب Google المعتمد لدى إدارة الموقع للوصول المباشر إلى لوحة التحكم
+                وقاعدة البيانات.
               </div>
 
               {currentUser && !isAuthorized && (

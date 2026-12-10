@@ -11,7 +11,7 @@ import {
   LogOut,
   ShieldCheck,
 } from 'lucide-react';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
 import {
   broadcastCmsUpdate,
@@ -445,11 +445,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <p className="mt-1">
                   الحساب المسجل حالياً (<span dir="ltr">{adminUser.email}</span>) لا
-                  يملك صلاحية الإشراف. يرجى تسجيل الخروج والدخول بحساب{' '}
-                  <span dir="ltr" className="font-bold">
-                    {BOOTSTRAPPED_ADMIN_EMAIL}
-                  </span>
-                  .
+                  يملك صلاحية الإشراف. يرجى تسجيل الخروج والدخول بحساب المشرف المعتمد.
                 </p>
                 <button
                   type="button"
