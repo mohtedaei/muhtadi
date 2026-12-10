@@ -15,7 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { AUDIO_LECTURES, type AudioCategory } from '@/lib/scholar-data';
+import type { AudioCategory } from '@/lib/cms-types';
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
@@ -39,6 +39,7 @@ function formatSeconds(sec: number): string {
 
 export default function AudioArchiveSection() {
   const {
+    cms,
     activeTrack,
     isPlaying,
     isBuffering,
@@ -61,10 +62,12 @@ export default function AudioArchiveSection() {
   const [selectedCategory, setSelectedCategory] = useState<AudioCategory>('الكل');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(AUDIO_LECTURES[0].id);
+  const [expandedId, setExpandedId] = useState<string | null>(
+    cms.audioLectures[0]?.id ?? null
+  );
 
   const filteredLectures = useMemo(() => {
-    return AUDIO_LECTURES.filter((item) => {
+    return cms.audioLectures.filter((item) => {
       const matchesCategory =
         selectedCategory === 'الكل' || item.category === selectedCategory;
       const matchesFav = !onlyFavorites || favoriteAudioIds.includes(item.id);
@@ -76,7 +79,7 @@ export default function AudioArchiveSection() {
         item.category.includes(q);
       return matchesCategory && matchesFav && matchesSearch;
     });
-  }, [selectedCategory, onlyFavorites, favoriteAudioIds, searchQuery]);
+  }, [cms.audioLectures, selectedCategory, onlyFavorites, favoriteAudioIds, searchQuery]);
 
   const effectiveDuration = durationSec > 0 ? durationSec : activeTrack.durationSec;
   const progressPct = Math.min(

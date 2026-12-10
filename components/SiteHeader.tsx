@@ -2,17 +2,13 @@
 
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-
-const NAV_LINKS = [
-  { href: '#biography', label: 'السيرة الذاتية' },
-  { href: '#audio', label: 'الصوتيات' },
-  { href: '#media', label: 'المرئيات والخطب' },
-  { href: '#books', label: 'المؤلفات' },
-  { href: '#gallery', label: 'المعرض' },
-];
+import { useScholar } from './ScholarProviders';
 
 export default function SiteHeader() {
+  const { cms } = useScholar();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinks = cms.menus.filter((m) => m.placement === 'header');
 
   const handleAskClick = () => {
     setMobileOpen(false);
@@ -32,7 +28,7 @@ export default function SiteHeader() {
           href="#"
           className="font-editorial min-w-0 truncate text-base font-bold tracking-tight text-[#F8F4EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] sm:text-xl"
         >
-          الشيخ عبدالعظيم المهتدي البحراني
+          {cms.settings.siteBrandTitle}
         </a>
 
         {/* Zone 2: Concise single-line nav links */}
@@ -40,9 +36,9 @@ export default function SiteHeader() {
           aria-label="التنقل الرئيسي"
           className="hidden items-center gap-6 text-sm font-medium text-[#D5CEC0] lg:flex"
         >
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
-              key={link.href}
+              key={link.id}
               href={link.href}
               className="border-b border-transparent py-1 transition-colors duration-150 hover:border-[#C89B54] hover:text-[#F8F4EC] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
             >
@@ -77,9 +73,9 @@ export default function SiteHeader() {
       {mobileOpen && (
         <div className="border-t border-[#C89B54]/20 bg-[#0A1622] px-4 py-4 lg:hidden">
           <nav aria-label="قائمة الجوال" className="flex flex-col gap-2">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
-                key={link.href}
+                key={link.id}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-md px-3 py-2.5 text-sm font-medium text-[#F6F1E6] transition-colors hover:bg-[#13283D]"

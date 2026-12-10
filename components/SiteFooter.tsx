@@ -1,65 +1,39 @@
+'use client';
+
 import { ExternalLink } from 'lucide-react';
+import { useScholar } from './ScholarProviders';
 
 export default function SiteFooter() {
+  const { cms } = useScholar();
+  const footerLinks = cms.menus.filter((m) => m.placement === 'footer');
+
   return (
     <footer className="border-t border-[#1D354D] bg-[#0A1622] py-10 text-[#C2CFDC] sm:py-14">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-8 border-b border-[#1D354D] pb-8 sm:pb-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <p className="font-editorial text-xl font-bold leading-snug text-[#F8F4EC] sm:text-2xl">
-              سماحة العلامة الشيخ
+              {cms.settings.footerLine1}
               <span className="mt-0.5 block">
-                <span className="text-[#E6BA73]">عبدالعظيم المهتدي</span>{' '}
-                البحراني
+                <span className="text-[#E6BA73]">{cms.settings.footerNameGold}</span>{' '}
+                {cms.settings.footerNameSuffix}
               </span>
             </p>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9BB0C4]">
-              أرشيف علمي ومنبري يجمع السيرة الذاتية، الصوتيات، المرئيات، خطب
-              الجمعة، المؤلفات المطبوعة، المعرض الأرشيفي، وباب السؤال والجواب.
+              {cms.settings.footerDescription}
             </p>
           </div>
 
           <div className="md:col-span-4">
             <h3 className="text-xs font-semibold text-[#E6BA73]">أقسام الموقع</h3>
             <ul className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
-              <li>
-                <a href="#biography" className="transition-colors hover:text-[#E6BA73]">
-                  السيرة الذاتية
-                </a>
-              </li>
-              <li>
-                <a href="#audio" className="transition-colors hover:text-[#E6BA73]">
-                  الصوتيات
-                </a>
-              </li>
-              <li>
-                <a href="#media" className="transition-colors hover:text-[#E6BA73]">
-                  المرئيات
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#friday-sermons"
-                  className="transition-colors hover:text-[#E6BA73]"
-                >
-                  خطب الجمعة
-                </a>
-              </li>
-              <li>
-                <a href="#books" className="transition-colors hover:text-[#E6BA73]">
-                  المؤلفات
-                </a>
-              </li>
-              <li>
-                <a href="#gallery" className="transition-colors hover:text-[#E6BA73]">
-                  معرض الصور
-                </a>
-              </li>
-              <li>
-                <a href="#qa" className="transition-colors hover:text-[#E6BA73]">
-                  السؤال والجواب
-                </a>
-              </li>
+              {footerLinks.map((link) => (
+                <li key={link.id}>
+                  <a href={link.href} className="transition-colors hover:text-[#E6BA73]">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -109,7 +83,7 @@ export default function SiteFooter() {
           <p>
             الأرشيف العلمي لسماحة العلامة الشيخ عبدالعظيم المهتدي البحراني — المحرق، مملكة البحرين
           </p>
-          <p className="tabular-nums">© ٢٠٢٦ جميع الحقوق محفوظة للتراث العلمي</p>
+          <p className="tabular-nums">{cms.settings.footerCopyright}</p>
         </div>
       </div>
     </footer>

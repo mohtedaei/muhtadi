@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronLeft,
@@ -12,11 +11,10 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import {
-  GALLERY_ITEMS,
-  type GalleryCategory,
-  type GalleryItem,
-} from '@/lib/scholar-data';
+import type { GalleryCategory } from '@/lib/cms-types';
+import { resolveArchiveImage } from '@/lib/image-registry';
+import ArchivePicture from './ArchivePicture';
+import { useScholar } from './ScholarProviders';
 
 const GALLERY_CATEGORIES: GalleryCategory[] = [
   'الكل',
@@ -26,24 +24,28 @@ const GALLERY_CATEGORIES: GalleryCategory[] = [
 ];
 
 export default function GallerySection() {
+  const { cms } = useScholar();
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>('الكل');
-  const [featuredItem, setFeaturedItem] = useState<GalleryItem>(GALLERY_ITEMS[0]);
+  const [featuredId, setFeaturedId] = useState<string>('');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
+  const galleryItems = cms.gallery;
+
   const filteredItems = useMemo(() => {
-    return GALLERY_ITEMS.filter(
+    return galleryItems.filter(
       (item) => selectedCategory === 'الكل' || item.category === selectedCategory
     );
-  }, [selectedCategory]);
+  }, [galleryItems, selectedCategory]);
 
   const activeShowcase =
-    filteredItems.find((i) => i.id === featuredItem.id) ??
+    filteredItems.find((i) => i.id === featuredId) ??
     filteredItems[0] ??
-    GALLERY_ITEMS[0];
+    galleryItems[0];
 
   const handleNavigate = useCallback(
     (dir: 'prev' | 'next') => {
+      if (!activeShowcase || filteredItems.length === 0) return;
       const idx = filteredItems.findIndex((i) => i.id === activeShowcase.id);
       if (idx === -1) return;
       const nextIdx =
@@ -51,9 +53,9 @@ export default function GallerySection() {
           ? (idx + 1) % filteredItems.length
           : (idx - 1 + filteredItems.length) % filteredItems.length;
       setZoomed(false);
-      setFeaturedItem(filteredItems[nextIdx]);
+      setFeaturedId(filteredItems[nextIdx].id);
     },
-    [activeShowcase.id, filteredItems]
+    [activeShowcase, filteredItems]
   );
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function GallerySection() {
         </div>
 
         {/* Featured Exhibition Stage */}
+        {activeShowcase && (
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="overflow-hidden rounded-lg border border-white/10 bg-[#171B22] p-3 lg:col-span-8">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
@@ -129,11 +132,13 @@ export default function GallerySection() {
                   transition={{ duration: 0.22 }}
                   className="relative h-full w-full"
                 >
-                  <Image
-                    src={activeShowcase.image}
+                  <ArchivePicture
+                    src={resolveArchiveImage(
+                      activeShowcase.imageKey,
+                      activeShowcase.customImageUrl
+                    )}
                     alt={activeShowcase.title}
                     fill
-                    referrerPolicy="no-referrer"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                     className={`object-cover ${
                       activeShowcase.focusTop ? 'object-top' : 'object-center'
@@ -198,7 +203,7 @@ export default function GallerySection() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setFeaturedItem(item)}
+                  onClick={() => setFeaturedId(item.id)}
                   className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-right transition-all duration-150 ${
                     isSelected
                       ? 'border-[#C89B54] bg-[#1F252F]'
@@ -206,11 +211,10 @@ export default function GallerySection() {
                   }`}
                 >
                   <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded bg-black">
-                    <Image
-                      src={item.image}
+                    <ArchivePicture
+                      src={resolveArchiveImage(item.imageKey, item.customImageUrl)}
                       alt={item.title}
                       fill
-                      referrerPolicy="no-referrer"
                       sizes="80px"
                       className={`object-cover ${
                         item.focusTop ? 'object-top' : 'object-center'
@@ -233,11 +237,12 @@ export default function GallerySection() {
             })}
           </div>
         </div>
+        )}
       </div>
 
       {/* Fullscreen Lightbox */}
       <AnimatePresence>
-        {lightboxOpen && (
+        {lightboxOpen && activeShowcase && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -292,11 +297,13 @@ export default function GallerySection() {
               </div>
 
               <div className="relative mt-4 aspect-[16/10] w-full overflow-hidden rounded-md bg-black">
-                <Image
-                  src={activeShowcase.image}
+                <ArchivePicture
+                  src={resolveArchiveImage(
+                    activeShowcase.imageKey,
+                    activeShowcase.customImageUrl
+                  )}
                   alt={activeShowcase.title}
                   fill
-                  referrerPolicy="no-referrer"
                   sizes="(max-width: 1024px) 100vw, 896px"
                   className={`object-contain object-center transition-transform duration-300 ${
                     zoomed ? 'scale-125' : 'scale-100'

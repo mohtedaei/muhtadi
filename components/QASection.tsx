@@ -12,7 +12,9 @@ import {
   Send,
   ThumbsUp,
 } from 'lucide-react';
-import { QA_ITEMS, type QACategory } from '@/lib/scholar-data';
+import type { QACategory } from '@/lib/cms-types';
+import { submitCmsInquiry } from '@/lib/cms-client';
+import { useScholar } from './ScholarProviders';
 
 const QA_CATEGORIES: QACategory[] = [
   'الكل',
@@ -55,6 +57,7 @@ function getQuestionsServerSnapshot(): string {
 }
 
 export default function QASection() {
+  const { cms, refreshCms } = useScholar();
   const [selectedCategory, setSelectedCategory] = useState<QACategory>('الكل');
   const [searchQuery, setSearchQuery] = useState('');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
@@ -70,6 +73,8 @@ export default function QASection() {
   const [questionText, setQuestionText] = useState('');
   const [formError, setFormError] = useState('');
   const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const qaItems = cms.qaItems;
 
   const rawQuestions = useSyncExternalStore(
     subscribeQuestions,
@@ -88,14 +93,14 @@ export default function QASection() {
 
   const filteredQA = useMemo(() => {
     const q = searchQuery.trim();
-    return QA_ITEMS.filter((item) => {
+    return qaItems.filter((item) => {
       const catMatch =
         selectedCategory === 'الكل' || item.category === selectedCategory;
       const textMatch =
         !q || item.question.includes(q) || item.answer.includes(q);
       return catMatch && textMatch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [qaItems, selectedCategory, searchQuery]);
 
   // Smart real-time matcher while typing a new question
   const liveSuggestedMatches = useMemo(() => {
@@ -104,12 +109,12 @@ export default function QASection() {
       .split(/\s+/)
       .filter((w) => w.length >= 3);
     if (words.length === 0) return [];
-    return QA_ITEMS.filter((item) =>
-      words.some(
-        (w) => item.question.includes(w) || item.answer.includes(w)
+    return qaItems
+      .filter((item) =>
+        words.some((w) => item.question.includes(w) || item.answer.includes(w))
       )
-    ).slice(0, 2);
-  }, [questionText]);
+      .slice(0, 2);
+  }, [qaItems, questionText]);
 
   const toggleItem = (id: string) => {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -150,6 +155,8 @@ export default function QASection() {
     } catch {
       // Ignore storage errors
     }
+
+    void submitCmsInquiry(newItem).then(() => refreshCms());
 
     setQuestionText('');
     setSenderName('');

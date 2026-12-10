@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
@@ -10,14 +9,11 @@ import {
   ExternalLink,
   PlayCircle,
 } from 'lucide-react';
-import {
-  ARCHIVE_IMAGES,
-  FRIDAY_SERMONS,
-  YOUTUBE_VIDEOS,
-  type SermonTopic,
-  type VideoSeries,
-} from '@/lib/scholar-data';
+import type { SermonTopic, VideoSeries } from '@/lib/cms-types';
+import { resolveArchiveImage } from '@/lib/image-registry';
+import ArchivePicture from './ArchivePicture';
 import GeometricPattern from './GeometricPattern';
+import { useScholar } from './ScholarProviders';
 
 const VIDEO_SERIES_TABS: VideoSeries[] = [
   'الكل',
@@ -36,42 +32,45 @@ const SERMON_TOPICS: SermonTopic[] = [
 ];
 
 export default function VideoAndSermonsSection() {
+  const { cms } = useScholar();
   const [selectedSeries, setSelectedSeries] = useState<VideoSeries>('الكل');
-  const [spotlightVideoId, setSpotlightVideoId] = useState<string>(
-    YOUTUBE_VIDEOS[0].id
-  );
+  const [spotlightVideoId, setSpotlightVideoId] = useState<string>('');
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
 
   const [selectedTopic, setSelectedTopic] = useState<SermonTopic>('الكل');
-  const [activeSermonId, setActiveSermonId] = useState<string>(
-    FRIDAY_SERMONS[0].id
-  );
+  const [activeSermonId, setActiveSermonId] = useState<string>('');
   const [sermonFontScale, setSermonFontScale] = useState<'base' | 'lg' | 'xl'>(
     'lg'
   );
   const [copiedSermon, setCopiedSermon] = useState(false);
 
+  const youtubeVideos = cms.youtubeVideos;
+  const fridaySermons = cms.fridaySermons;
+
   const filteredVideos = useMemo(() => {
-    return YOUTUBE_VIDEOS.filter(
+    return youtubeVideos.filter(
       (video) => selectedSeries === 'الكل' || video.series === selectedSeries
     );
-  }, [selectedSeries]);
+  }, [youtubeVideos, selectedSeries]);
 
   const spotlightVideo =
-    YOUTUBE_VIDEOS.find((v) => v.id === spotlightVideoId) ?? YOUTUBE_VIDEOS[0];
+    youtubeVideos.find((v) => v.id === spotlightVideoId) ??
+    filteredVideos[0] ??
+    youtubeVideos[0];
 
   const filteredSermons = useMemo(() => {
-    return FRIDAY_SERMONS.filter(
+    return fridaySermons.filter(
       (sermon) => selectedTopic === 'الكل' || sermon.topic === selectedTopic
     );
-  }, [selectedTopic]);
+  }, [fridaySermons, selectedTopic]);
 
   const activeSermon =
     filteredSermons.find((s) => s.id === activeSermonId) ??
     filteredSermons[0] ??
-    FRIDAY_SERMONS[0];
+    fridaySermons[0];
 
   const handleCopySermon = () => {
+    if (!activeSermon) return;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       const fullText = `${activeSermon.title} (${activeSermon.number} - ${activeSermon.mosque})\n\n${activeSermon.fullExcerpts.join('\n\n')}`;
       navigator.clipboard.writeText(fullText);
@@ -131,6 +130,7 @@ export default function VideoAndSermonsSection() {
           </div>
 
           {/* Interactive Theater Spotlight Stage */}
+          {spotlightVideo && (
           <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-lg border border-[#C89B54]/40 bg-[#0F1B24] text-[#F8F4EC] shadow-lg sm:mt-8 lg:grid-cols-12">
             <div className="relative aspect-auto min-h-[250px] w-full sm:aspect-[16/9] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
               <AnimatePresence mode="wait">
@@ -142,11 +142,13 @@ export default function VideoAndSermonsSection() {
                   transition={{ duration: 0.22 }}
                   className="relative h-full min-h-[250px] w-full"
                 >
-                  <Image
-                    src={ARCHIVE_IMAGES[spotlightVideo.imageKey]}
+                  <ArchivePicture
+                    src={resolveArchiveImage(
+                      spotlightVideo.imageKey,
+                      spotlightVideo.customImageUrl
+                    )}
                     alt={spotlightVideo.title}
                     fill
-                    referrerPolicy="no-referrer"
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     className="object-cover"
                   />
@@ -201,7 +203,7 @@ export default function VideoAndSermonsSection() {
                 <div className="mt-5 space-y-2">
                   {spotlightVideo.chapters.map((ch, idx) => (
                     <button
-                      key={ch.time}
+                      key={`${ch.time}-${idx}`}
                       type="button"
                       onClick={() => setActiveChapterIdx(idx)}
                       className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-right text-xs transition-colors ${
@@ -224,11 +226,12 @@ export default function VideoAndSermonsSection() {
               </div>
             </div>
           </div>
+          )}
 
           {/* Selectable Video Strip */}
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredVideos.map((video) => {
-              const isSpotlight = video.id === spotlightVideo.id;
+              const isSpotlight = spotlightVideo ? video.id === spotlightVideo.id : false;
               return (
                 <button
                   key={video.id}
@@ -244,11 +247,10 @@ export default function VideoAndSermonsSection() {
                   }`}
                 >
                   <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded bg-[#0F1B24]">
-                    <Image
-                      src={ARCHIVE_IMAGES[video.imageKey]}
+                    <ArchivePicture
+                      src={resolveArchiveImage(video.imageKey, video.customImageUrl)}
                       alt={video.title}
                       fill
-                      referrerPolicy="no-referrer"
                       sizes="96px"
                       className="object-cover"
                     />
@@ -321,7 +323,7 @@ export default function VideoAndSermonsSection() {
             {/* Index Rail */}
             <div className="space-y-3 lg:col-span-4">
               {filteredSermons.map((sermon) => {
-                const isSelected = sermon.id === activeSermon.id;
+                const isSelected = activeSermon ? sermon.id === activeSermon.id : false;
                 return (
                   <button
                     key={sermon.id}
@@ -351,6 +353,7 @@ export default function VideoAndSermonsSection() {
             </div>
 
             {/* Live Minbar Scroll Reader */}
+            {activeSermon && (
             <div className="rounded-lg border border-[#C89B54]/30 bg-[#122B24] p-4 sm:p-8 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4">
                 <div className="text-xs text-[#E2B974] tabular-nums">
@@ -453,6 +456,7 @@ export default function VideoAndSermonsSection() {
                 </motion.div>
               </AnimatePresence>
             </div>
+            )}
           </div>
         </div>
       </section>

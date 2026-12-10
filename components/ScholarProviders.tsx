@@ -8,9 +8,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AUDIO_LECTURES, type AudioLecture } from '@/lib/scholar-data';
+import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
+import { fetchCmsState, subscribeCmsUpdates } from '@/lib/cms-client';
+import type { AudioLectureItem, CmsState } from '@/lib/cms-types';
 
 interface ScholarContextValue {
+  // Live CMS state synced with /admin
+  cms: CmsState;
+  refreshCms: () => Promise<void>;
+
   // Study theme mode
   isDark: boolean;
   toggleTheme: () => void;
@@ -20,7 +26,7 @@ interface ScholarContextValue {
   setSearchOpen: (open: boolean) => void;
 
   // Shared Audio Player state across section + persistent mini-player
-  activeTrack: AudioLecture;
+  activeTrack: AudioLectureItem;
   isPlaying: boolean;
   isBuffering: boolean;
   audioError: boolean;
@@ -31,7 +37,7 @@ interface ScholarContextValue {
   voiceNarration: boolean;
   miniPlayerDismissed: boolean;
   favoriteAudioIds: string[];
-  selectTrack: (lecture: AudioLecture) => void;
+  selectTrack: (lecture: AudioLectureItem) => void;
   togglePlay: () => void;
   stepTrack: (dir: 'prev' | 'next') => void;
   seekTo: (sec: number) => void;
@@ -44,17 +50,22 @@ interface ScholarContextValue {
 const ScholarContext = createContext<ScholarContextValue | null>(null);
 
 export function ScholarProvider({ children }: { children: React.ReactNode }) {
+  const [cms, setCms] = useState<CmsState>(DEFAULT_CMS_STATE);
   const [isDark, setIsDark] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const [activeTrack, setActiveTrack] = useState<AudioLecture>(AUDIO_LECTURES[0]);
+  const [activeTrack, setActiveTrack] = useState<AudioLectureItem>(
+    DEFAULT_CMS_STATE.audioLectures[0]
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [useProxySource, setUseProxySource] = useState(false);
   const [useEmbedFallback, setUseEmbedFallback] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [durationSec, setDurationSec] = useState(AUDIO_LECTURES[0].durationSec);
+  const [durationSec, setDurationSec] = useState(
+    DEFAULT_CMS_STATE.audioLectures[0].durationSec
+  );
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [voiceNarration, setVoiceNarration] = useState(false);
   const [miniPlayerDismissed, setMiniPlayerDismissed] = useState(false);
@@ -64,6 +75,25 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   const shouldResumeAfterFallbackRef = useRef(false);
   const intendedPlayingRef = useRef(false);
   const switchingTrackRef = useRef(false);
+
+  const refreshCms = useCallback(async () => {
+    const latest = await fetchCmsState();
+    setCms(latest);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCmsState().then((latest) => {
+      if (!cancelled) setCms(latest);
+    });
+    const unsub = subscribeCmsUpdates(() => {
+      void refreshCms();
+    });
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, [refreshCms]);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
@@ -135,7 +165,7 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   }, [voiceNarration, activeTrack, playbackRate]);
 
   const startPlaybackOnElement = useCallback(
-    (track: AudioLecture, resetTime: boolean) => {
+    (track: AudioLectureItem, resetTime: boolean) => {
       const audio = audioRef.current;
       if (!audio) return;
       intendedPlayingRef.current = true;
@@ -163,7 +193,7 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   );
 
   const selectTrack = useCallback(
-    (lecture: AudioLecture) => {
+    (lecture: AudioLectureItem) => {
       setMiniPlayerDismissed(false);
       setUseEmbedFallback(false);
       setUseProxySource(false);
@@ -213,20 +243,22 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
       setUseProxySource(false);
       setAudioError(false);
 
-      const idx = AUDIO_LECTURES.findIndex((item) => item.id === activeTrack.id);
-      if (idx === -1) return;
+      const list = cms.audioLectures;
+      if (list.length === 0) return;
+      const idx = list.findIndex((item) => item.id === activeTrack.id);
+      const safeIdx = idx === -1 ? 0 : idx;
       const nextIndex =
         dir === 'next'
-          ? (idx + 1) % AUDIO_LECTURES.length
-          : (idx - 1 + AUDIO_LECTURES.length) % AUDIO_LECTURES.length;
-      const nextLecture = AUDIO_LECTURES[nextIndex];
+          ? (safeIdx + 1) % list.length
+          : (safeIdx - 1 + list.length) % list.length;
+      const nextLecture = list[nextIndex];
       setActiveTrack(nextLecture);
       setCurrentTime(0);
       setDurationSec(nextLecture.durationSec);
       setIsPlaying(true);
       startPlaybackOnElement(nextLecture, true);
     },
-    [activeTrack.id, startPlaybackOnElement]
+    [activeTrack.id, cms.audioLectures, startPlaybackOnElement]
   );
 
   const seekTo = useCallback((sec: number) => {
@@ -269,6 +301,8 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   return (
     <ScholarContext.Provider
       value={{
+        cms,
+        refreshCms,
         isDark,
         toggleTheme,
         searchOpen,

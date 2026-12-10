@@ -14,13 +14,6 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import {
-  AUDIO_LECTURES,
-  FRIDAY_SERMONS,
-  QA_ITEMS,
-  SCHOLAR_BOOKS,
-  YOUTUBE_VIDEOS,
-} from '@/lib/scholar-data';
 import { useScholar } from './ScholarProviders';
 
 const COMPASS_SECTIONS = [
@@ -35,6 +28,7 @@ const COMPASS_SECTIONS = [
 
 export default function GlobalArchiveTools() {
   const {
+    cms,
     searchOpen,
     setSearchOpen,
     activeTrack,
@@ -91,7 +85,7 @@ export default function GlobalArchiveTools() {
       onAction?: () => void;
     }[] = [];
 
-    SCHOLAR_BOOKS.forEach((b) => {
+    cms.books.forEach((b) => {
       if (b.title.includes(q) || b.synopsis.includes(q) || b.category.includes(q)) {
         results.push({
           id: b.id,
@@ -104,7 +98,7 @@ export default function GlobalArchiveTools() {
       }
     });
 
-    AUDIO_LECTURES.forEach((a) => {
+    cms.audioLectures.forEach((a) => {
       if (a.title.includes(q) || a.summary.includes(q)) {
         results.push({
           id: a.id,
@@ -118,7 +112,7 @@ export default function GlobalArchiveTools() {
       }
     });
 
-    YOUTUBE_VIDEOS.forEach((v) => {
+    cms.youtubeVideos.forEach((v) => {
       if (v.title.includes(q) || v.description.includes(q)) {
         results.push({
           id: v.id,
@@ -131,7 +125,7 @@ export default function GlobalArchiveTools() {
       }
     });
 
-    FRIDAY_SERMONS.forEach((s) => {
+    cms.fridaySermons.forEach((s) => {
       if (s.title.includes(q) || s.firstSermonSummary.includes(q)) {
         results.push({
           id: s.id,
@@ -144,7 +138,7 @@ export default function GlobalArchiveTools() {
       }
     });
 
-    QA_ITEMS.forEach((qa) => {
+    cms.qaItems.forEach((qa) => {
       if (qa.question.includes(q) || qa.answer.includes(q)) {
         results.push({
           id: qa.id,
@@ -158,7 +152,7 @@ export default function GlobalArchiveTools() {
     });
 
     return results.slice(0, 12);
-  }, [query, selectTrack]);
+  }, [cms, query, selectTrack]);
 
   const effectiveDuration = durationSec > 0 ? durationSec : activeTrack.durationSec;
   const progressPct = Math.min(

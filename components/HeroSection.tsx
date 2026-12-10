@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image, { type StaticImageData } from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
@@ -17,78 +16,35 @@ import {
   Search,
   Video,
 } from 'lucide-react';
-import { ARCHIVE_IMAGES } from '@/lib/scholar-data';
-import youthPortraitImg from '@/src/assets/images/scholar_youth_library_1796742521582.jpg';
+import { resolveArchiveImage } from '@/lib/image-registry';
+import ArchivePicture from './ArchivePicture';
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
-const HERO_SHOWCASES: {
-  id: string;
-  label: string;
-  caption: string;
-  image: StaticImageData | string;
-  isPortrait: boolean;
-}[] = [
-  {
-    id: 'portrait',
-    label: 'البورتريه الأرشيفي',
-    caption: 'سماحة العلامة الشيخ عبدالعظيم المهتدي البحراني · المحرق',
-    image: ARCHIVE_IMAGES.scholarPortrait,
-    isPortrait: true,
-  },
-  {
-    id: 'youth-portrait',
-    label: 'بورتريه الشباب',
-    caption: 'صورة أرشيفية من بواكير المسيرة العلمية في النجف الأشرف',
-    image: youthPortraitImg,
-    isPortrait: true,
-  },
-  {
-    id: 'early-portrait',
-    label: 'بواكير الطلب',
-    caption: 'صورة أرشيفية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية',
-    image: '/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg',
-    isPortrait: true,
-  },
-];
-
-const CURATED_QUOTES = [
-  {
-    text: '«الانتماء الصادق لمدرسة أهل البيت عليهم السلام تكليف أخلاقي وعلمي يُترجم بالصدق والأمانة وحسن التعايش وصيانة كرامة الإنسان.»',
-    source: 'من كتاب: إن كنت شيعياً فهذه رسالتك',
-  },
-  {
-    text: '«الاختلاف في الرأي أو الاجتهاد لا يبرر القطيعة أو التسقيط؛ فمدرسة القرآن علّمتنا أن نجادل بالتي هي أحسن وأن نجمع الكلمة على التقوى.»',
-    source: 'من كتاب: الاختلاف وثقافة التعايش',
-  },
-  {
-    text: '«إن شاب اليوم يحتاج إلى قدوة صادقة وأذن صاغية وبيئة تحترم عقله وتساؤلاته، لا إلى كثرة اللوم والانغلاق.»',
-    source: 'من كتاب: ١٠٠ سؤال وجواب فيما يحتاجه الشباب',
-  },
-  {
-    text: '«إذا أحيينا ذكرى الإمام الحسين عليه السلام، فليكن أثرها أمانةً في الأسواق، وبراً بالوالدين، وعفواً عند المقدرة.»',
-    source: 'من كتاب: الحسين مدرسة الأجيال',
-  },
-];
-
-const PORTAL_DOCK = [
-  { href: '#biography', title: 'السيرة الذاتية', sub: '١٩٦٠م — الحاضر', icon: Landmark },
-  { href: '#audio', title: 'صوت الشيعة', sub: 'المكتبة الصوتية', icon: Headphones },
-  { href: '#media', title: 'المرئيات', sub: 'سلاسل يوتيوب', icon: Video },
-  { href: '#friday-sermons', title: 'خطب الجمعة', sub: 'منبر المحرق', icon: Mic2 },
-  { href: '#books', title: 'المؤلفات', sub: '+١٠٠ مصنّف', icon: BookOpen },
-  { href: '#gallery', title: 'معرض الصور', sub: 'لوحات وثائقية', icon: ImageIcon },
-  { href: '#qa', title: 'سؤال وجواب', sub: 'استفتاءات وحوارات', icon: HelpCircle },
-];
+const PORTAL_ICON_MAP = {
+  landmark: Landmark,
+  headphones: Headphones,
+  video: Video,
+  mic: Mic2,
+  book: BookOpen,
+  image: ImageIcon,
+  help: HelpCircle,
+};
 
 export default function HeroSection() {
-  const { setSearchOpen } = useScholar();
+  const { cms, setSearchOpen } = useScholar();
   const [showcaseIdx, setShowcaseIdx] = useState(0);
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  const activeShowcase = HERO_SHOWCASES[showcaseIdx];
-  const activeQuote = CURATED_QUOTES[quoteIdx];
+  const heroShowcases = cms.heroShowcases;
+  const curatedQuotes = cms.heroQuotes;
+  const portalDock = cms.menus.filter((m) => m.placement === 'portal');
+
+  const safeShowcaseIdx = heroShowcases.length > 0 ? showcaseIdx % heroShowcases.length : 0;
+  const safeQuoteIdx = curatedQuotes.length > 0 ? quoteIdx % curatedQuotes.length : 0;
+  const activeShowcase = heroShowcases[safeShowcaseIdx];
+  const activeQuote = curatedQuotes[safeQuoteIdx];
 
   const handleCopyQuote = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -104,12 +60,11 @@ export default function HeroSection() {
     <section className="relative overflow-hidden border-b border-[#C89B54]/25 bg-[#0C1B2A] text-[#F8F4EC]">
       {/* Atmospheric Library Backdrop + Geometric Islamic Pattern */}
       <div className="pointer-events-none absolute inset-0">
-        <Image
-          src={ARCHIVE_IMAGES.heroLibrary}
+        <ArchivePicture
+          src={resolveArchiveImage('heroLibrary')}
           alt=""
           fill
           priority
-          referrerPolicy="no-referrer"
           sizes="100vw"
           className="object-cover opacity-20"
         />
@@ -121,7 +76,7 @@ export default function HeroSection() {
         {/* Top Action Strip */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-4 sm:mb-8">
           <p className="text-xs font-medium text-[#E2B974]">
-            البوابة العلمية والتبليغية · المحرق — مملكة البحرين
+            {cms.settings.heroTopTagline}
           </p>
 
           <button
@@ -144,24 +99,23 @@ export default function HeroSection() {
           >
             <div>
               <h1 className="font-editorial text-[1.55rem] font-bold leading-[1.35] text-right text-[#F8F4EC] sm:text-5xl sm:leading-[1.3] lg:text-[3.25rem]">
-                سماحة العلامة الشيخ
+                {cms.settings.heroLine1}
                 <span className="mt-1 block">
-                  <span className="text-[#E2B974]">عبدالعظيم المهتدي</span>{' '}
-                  البحراني
+                  <span className="text-[#E2B974]">{cms.settings.heroNameGold}</span>{' '}
+                  {cms.settings.heroNameSuffix}
                 </span>
               </h1>
 
               <p className="mt-4 max-w-2xl text-sm leading-[1.85] text-[#D5CEC0] sm:mt-5 sm:text-[17px]">
-                عالم دين، ومؤلف لأكثر من مائة مصنّف، وخطيب منبري وباحث إسلامي
-                بحريني. امتد عطاؤه بين حوزات النجف الأشرف وقم ومشهد والبحرين في
-                التفسير والتراجم وتوجيه الشباب وإحياء المنبر الحسيني.
+                {cms.settings.heroLead}
               </p>
 
               {/* Interactive Flipping Quote Card */}
+              {activeQuote && (
               <div className="mt-5 rounded-lg border border-[#C89B54]/30 bg-[#12263A]/85 p-4 backdrop-blur-sm sm:mt-7 sm:p-5">
                 <div className="flex items-center justify-between gap-3 border-b border-[#C89B54]/20 pb-3">
                   <span className="text-xs font-semibold text-[#E2B974] tabular-nums">
-                    إضاءة فكرية · {quoteIdx + 1} من {CURATED_QUOTES.length}
+                    إضاءة فكرية · {safeQuoteIdx + 1} من {curatedQuotes.length}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -185,7 +139,7 @@ export default function HeroSection() {
                       type="button"
                       onClick={() =>
                         setQuoteIdx(
-                          (prev) => (prev - 1 + CURATED_QUOTES.length) % CURATED_QUOTES.length
+                          (prev) => (prev - 1 + curatedQuotes.length) % curatedQuotes.length
                         )
                       }
                       aria-label="البطاقة السابقة"
@@ -196,7 +150,7 @@ export default function HeroSection() {
                     <button
                       type="button"
                       onClick={() =>
-                        setQuoteIdx((prev) => (prev + 1) % CURATED_QUOTES.length)
+                        setQuoteIdx((prev) => (prev + 1) % curatedQuotes.length)
                       }
                       aria-label="البطاقة التالية"
                       className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#C89B54]/30 bg-[#0C1B2A] text-[#F8F4EC] hover:border-[#C89B54]"
@@ -209,7 +163,7 @@ export default function HeroSection() {
                 <div className="mt-3 min-h-[4.5rem] sm:min-h-[5.5rem]">
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={quoteIdx}
+                      key={safeQuoteIdx}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 10 }}
@@ -225,6 +179,7 @@ export default function HeroSection() {
                   </AnimatePresence>
                 </div>
               </div>
+              )}
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
@@ -247,6 +202,7 @@ export default function HeroSection() {
           </motion.div>
 
           {/* Interactive Archival Showcase Frame */}
+          {activeShowcase && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -264,12 +220,14 @@ export default function HeroSection() {
                     transition={{ duration: 0.25 }}
                     className="relative h-full w-full"
                   >
-                    <Image
-                      src={activeShowcase.image}
+                    <ArchivePicture
+                      src={resolveArchiveImage(
+                        activeShowcase.imageKey,
+                        activeShowcase.customImageUrl
+                      )}
                       alt={activeShowcase.caption}
                       fill
                       priority
-                      referrerPolicy="no-referrer"
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       className={`object-cover ${
                         activeShowcase.isPortrait ? 'object-top' : 'object-center'
@@ -290,13 +248,13 @@ export default function HeroSection() {
 
               {/* Interactive Frame Switcher */}
               <div className="mt-3 grid grid-cols-3 gap-1.5">
-                {HERO_SHOWCASES.map((item, idx) => (
+                {heroShowcases.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setShowcaseIdx(idx)}
                     className={`cursor-pointer rounded px-2 py-2 text-[11px] font-medium transition-colors whitespace-nowrap truncate ${
-                      idx === showcaseIdx
+                      idx === safeShowcaseIdx
                         ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
                         : 'bg-[#0C1B2A] text-[#D5CEC0] hover:bg-[#19344E] hover:text-white'
                     }`}
@@ -307,16 +265,17 @@ export default function HeroSection() {
               </div>
             </div>
           </motion.div>
+          )}
         </div>
 
         {/* Interactive 7-Portal Command Dock */}
         <div className="mt-7 grid grid-cols-2 gap-2 sm:mt-10 sm:grid-cols-4 sm:gap-2.5 lg:grid-cols-7">
-          {PORTAL_DOCK.map((portal, idx) => {
-            const Icon = portal.icon;
-            const isLast = idx === PORTAL_DOCK.length - 1;
+          {portalDock.map((portal, idx) => {
+            const Icon = PORTAL_ICON_MAP[portal.iconKey ?? 'landmark'] ?? Landmark;
+            const isLast = idx === portalDock.length - 1;
             return (
               <a
-                key={portal.href}
+                key={portal.id}
                 href={portal.href}
                 className={`group flex rounded-lg border border-[#C89B54]/25 bg-[#12263A]/85 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#C89B54] hover:bg-[#18324B] ${
                   isLast
@@ -327,7 +286,7 @@ export default function HeroSection() {
                 <Icon className="h-4 w-4 shrink-0 text-[#E2B974] transition-transform duration-150 group-hover:scale-110" />
                 <div className={isLast ? 'lg:mt-3' : 'mt-3'}>
                   <div className="font-editorial text-base font-bold text-[#F8F4EC]">
-                    {portal.title}
+                    {portal.label}
                   </div>
                   <div className="text-[11px] text-[#D5CEC0] tabular-nums">
                     {portal.sub}

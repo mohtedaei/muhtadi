@@ -1,78 +1,41 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
-import {
-  ARCHIVE_IMAGES,
-  BIOGRAPHY_STAGES,
-  INSTITUTIONS,
-  MENTORS,
-} from '@/lib/scholar-data';
-import scholarRooftopImg from '@/src/assets/images/scholar_rooftop_restored_1796743146982.jpg';
-import scholarReadingImg from '@/src/assets/images/scholar_reading_restored_1796769825888.jpg';
-import scholarWritingImg from '@/src/assets/images/scholar_writing_cleanbox_1796770433858.jpg';
-
-const JOURNEY_STATIONS = [
-  {
-    city: 'المحرق',
-    year: '١٩٦٠م',
-    stageId: 'early-najaf',
-    image: scholarRooftopImg,
-    caption: 'النجف الأشرف - رحلة طلب العلم منذ الصغر',
-  },
-  {
-    city: 'النجف الأشرف',
-    year: '١٩٧٤م',
-    stageId: 'early-najaf',
-    image: ARCHIVE_IMAGES.najafSeminary,
-    caption: 'حوزة النجف الأشرف — الهجرة المبكرة لطلب العلوم الدينية',
-  },
-  {
-    city: 'قم ومشهد',
-    year: '١٩٨٠م',
-    stageId: 'exile-tabligh',
-    image: scholarReadingImg,
-    caption: 'حوزتا قم المقدسة ومشهد — دروس البحث الخارج والعقائد والمعارف',
-  },
-  {
-    city: 'المهجر والتبليغ',
-    year: '١٩٩٠م',
-    stageId: 'exile-tabligh',
-    image: ARCHIVE_IMAGES.manuscriptBooks,
-    caption: 'الدنمارك والهند وكينيا وسوريا — رحلات التبليغ وتأليف كتب المغتربين',
-  },
-  {
-    city: 'عراد والعودة',
-    year: '٢٠٠١م',
-    stageId: 'return-institutions',
-    image: scholarWritingImg,
-    caption: 'العودة إلى البحرين وتأسيس حوزة خاتم الأنبياء ومكتبة غريب الطف',
-  },
-];
+import { resolveArchiveImage } from '@/lib/image-registry';
+import ArchivePicture from './ArchivePicture';
+import { useScholar } from './ScholarProviders';
 
 export default function BiographySection() {
+  const { cms } = useScholar();
   const [activeStationIdx, setActiveStationIdx] = useState(0);
   const [marginTab, setMarginTab] = useState<'mentors' | 'institutions'>('mentors');
 
-  const activeStation = JOURNEY_STATIONS[activeStationIdx];
+  const stations = cms.bioStations;
+  const stages = cms.bioStages;
+  const mentors = cms.mentors;
+  const institutions = cms.institutions;
+
+  const safeStationIdx = stations.length > 0 ? activeStationIdx % stations.length : 0;
+  const activeStation = stations[safeStationIdx];
   const activeStage =
-    BIOGRAPHY_STAGES.find((s) => s.id === activeStation.stageId) ??
-    BIOGRAPHY_STAGES[0];
-  const stageIndex = BIOGRAPHY_STAGES.findIndex((s) => s.id === activeStage.id);
+    stages.find((s) => s.id === activeStation?.stageId) ?? stages[0];
+  const stageIndex = stages.findIndex((s) => s.id === activeStage?.id);
 
   const handleSelectStage = (stageId: string) => {
-    const idx = JOURNEY_STATIONS.findIndex((st) => st.stageId === stageId);
+    const idx = stations.findIndex((st) => st.stageId === stageId);
     if (idx !== -1) setActiveStationIdx(idx);
   };
 
   const handleStepStage = (dir: 'prev' | 'next') => {
+    if (stages.length === 0) return;
+    const safeIdx = stageIndex === -1 ? 0 : stageIndex;
     const nextIdx =
       dir === 'next'
-        ? (stageIndex + 1) % BIOGRAPHY_STAGES.length
-        : (stageIndex - 1 + BIOGRAPHY_STAGES.length) % BIOGRAPHY_STAGES.length;
-    handleSelectStage(BIOGRAPHY_STAGES[nextIdx].id);
+        ? (safeIdx + 1) % stages.length
+        : (safeIdx - 1 + stages.length) % stages.length;
+    handleSelectStage(stages[nextIdx].id);
   };
 
   return (
@@ -99,12 +62,12 @@ export default function BiographySection() {
 
         {/* Interactive 5-Station Geographic Journey Rail */}
         <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-5">
-          {JOURNEY_STATIONS.map((station, idx) => {
-            const isSelected = idx === activeStationIdx;
-            const isLast = idx === JOURNEY_STATIONS.length - 1;
+          {stations.map((station, idx) => {
+            const isSelected = idx === safeStationIdx;
+            const isLast = idx === stations.length - 1;
             return (
               <button
-                key={station.city}
+                key={station.id}
                 type="button"
                 onClick={() => setActiveStationIdx(idx)}
                 className={`flex cursor-pointer flex-col items-start rounded-lg border p-3 text-right transition-all duration-150 sm:p-3.5 ${
@@ -147,8 +110,8 @@ export default function BiographySection() {
                 aria-label="مراحل السيرة الذاتية"
                 className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#D6CBB4] bg-[#F7F3EA] p-1"
               >
-                {BIOGRAPHY_STAGES.map((stage) => {
-                  const isActive = stage.id === activeStage.id;
+                {stages.map((stage) => {
+                  const isActive = stage.id === activeStage?.id;
                   return (
                     <button
                       key={stage.id}
@@ -233,22 +196,25 @@ export default function BiographySection() {
             </AnimatePresence>
 
             {/* Dynamic Station Photograph */}
+            {activeStation && (
             <figure className="mt-6 overflow-hidden rounded-lg border border-[#D6CBB4] bg-[#0F2336] p-3 text-[#F8F4EC]">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={activeStation.city}
+                    key={activeStation.id}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.22 }}
                     className="relative h-full w-full"
                   >
-                    <Image
-                      src={activeStation.image}
+                    <ArchivePicture
+                      src={resolveArchiveImage(
+                        activeStation.imageKey,
+                        activeStation.customImageUrl
+                      )}
                       alt={activeStation.caption}
                       fill
-                      referrerPolicy="no-referrer"
                       sizes="(max-width: 1024px) 100vw, 55vw"
                       className="object-cover object-top"
                     />
@@ -259,6 +225,7 @@ export default function BiographySection() {
                 {activeStation.caption}
               </figcaption>
             </figure>
+            )}
           </div>
 
           {/* Deep Lapis Margin Directory */}
@@ -301,8 +268,8 @@ export default function BiographySection() {
                     transition={{ duration: 0.16 }}
                     className="mt-4 divide-y divide-[#C89B54]/15"
                   >
-                    {MENTORS.map((mentor) => (
-                      <div key={mentor.name} className="py-3.5 first:pt-1 last:pb-1">
+                    {mentors.map((mentor) => (
+                      <div key={mentor.id} className="py-3.5 first:pt-1 last:pb-1">
                         <dt className="font-editorial text-lg font-bold text-[#F8F4EC]">
                           {mentor.name}
                         </dt>
@@ -325,8 +292,8 @@ export default function BiographySection() {
                     transition={{ duration: 0.16 }}
                     className="mt-4 divide-y divide-[#C89B54]/15"
                   >
-                    {INSTITUTIONS.map((inst) => (
-                      <div key={inst.name} className="py-4 first:pt-1 last:pb-1">
+                    {institutions.map((inst) => (
+                      <div key={inst.id} className="py-4 first:pt-1 last:pb-1">
                         <dt className="font-editorial text-lg font-bold text-[#F8F4EC]">
                           {inst.name}
                         </dt>
