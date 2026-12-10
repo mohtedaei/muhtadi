@@ -9,7 +9,11 @@ import {
   useState,
 } from 'react';
 import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
-import { fetchCmsState, subscribeCmsUpdates } from '@/lib/cms-client';
+import { subscribeCmsUpdates } from '@/lib/cms-client';
+import {
+  fetchPublicSiteContent,
+  subscribePublicSiteContent,
+} from '@/lib/cms-firestore';
 import type { AudioLectureItem, CmsState } from '@/lib/cms-types';
 
 interface ScholarContextValue {
@@ -77,21 +81,25 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
   const switchingTrackRef = useRef(false);
 
   const refreshCms = useCallback(async () => {
-    const latest = await fetchCmsState();
+    const latest = await fetchPublicSiteContent();
     setCms(latest);
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetchCmsState().then((latest) => {
+    fetchPublicSiteContent().then((latest) => {
       if (!cancelled) setCms(latest);
     });
-    const unsub = subscribeCmsUpdates(() => {
+    const unsubFirestore = subscribePublicSiteContent((latest) => {
+      if (!cancelled) setCms(latest);
+    });
+    const unsubLocal = subscribeCmsUpdates(() => {
       void refreshCms();
     });
     return () => {
       cancelled = true;
-      unsub();
+      unsubFirestore();
+      unsubLocal();
     };
   }, [refreshCms]);
 

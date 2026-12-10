@@ -1,24 +1,55 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  LogOut,
+  ShieldCheck,
+} from 'lucide-react';
+import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from '@/lib/firebase';
 import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
 import {
-  fetchCmsState,
+  broadcastCmsUpdate,
   formatAuditTimestamp,
-  purgeCmsCache,
-  resetCmsDefaults,
-  saveCmsState,
   subscribeCmsUpdates,
 } from '@/lib/cms-client';
-import type { AuditLogEntry, CmsState } from '@/lib/cms-types';
-import AdminContentCrud, { type ContentSectionKey } from '@/components/admin/AdminContentCrud';
+import {
+  clearAuditLogsInFirestore,
+  createAuditLogInFirestore,
+  deleteInquiryFromFirestore,
+  fetchAdminDashboardData,
+  saveSiteContentToFirestore,
+  signInAdminWithGoogle,
+  signOutAdmin,
+  updateInquiryInFirestore,
+  verifyAdminAccess,
+} from '@/lib/cms-firestore';
+import type {
+  AuditLogEntry,
+  CmsState,
+  IncomingInquiryItem,
+  QAEntryItem,
+} from '@/lib/cms-types';
+import AdminContentCrud, {
+  type ContentSectionKey,
+} from '@/components/admin/AdminContentCrud';
 import AdminInquiriesAudit from '@/components/admin/AdminInquiriesAudit';
 import AdminMenusAppearance from '@/components/admin/AdminMenusAppearance';
 import AdminOverview from '@/components/admin/AdminOverview';
 import AdminShell, { type AdminTabKey } from '@/components/admin/AdminShell';
 
 export default function AdminDashboardPage() {
+  const [authReady, setAuthReady] = useState(false);
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [authActionBusy, setAuthActionBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+
   const [cms, setCms] = useState<CmsState>(DEFAULT_CMS_STATE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,15 +64,43 @@ export default function AdminDashboardPage() {
     }, 3500);
   }, []);
 
-  const loadLatest = useCallback(async () => {
-    const latest = await fetchCmsState();
-    setCms(latest);
-    setLoading(false);
+  // Auth readiness gate before querying protected Firestore collections
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setAdminUser(user);
+      if (!user) {
+        setIsAuthorized(false);
+        setAuthReady(true);
+        setLoading(false);
+        return;
+      }
+      try {
+        const ok = await verifyAdminAccess(user);
+        setIsAuthorized(ok);
+        if (!ok) {
+          setLoading(false);
+        }
+      } catch {
+        setIsAuthorized(false);
+        setLoading(false);
+      } finally {
+        setAuthReady(true);
+      }
+    });
+    return () => unsub();
   }, []);
 
+  const loadLatest = useCallback(async () => {
+    if (!authReady || !adminUser || !isAuthorized) return;
+    const latest = await fetchAdminDashboardData(adminUser);
+    setCms(latest);
+    setLoading(false);
+  }, [authReady, adminUser, isAuthorized]);
+
   useEffect(() => {
+    if (!authReady || !adminUser || !isAuthorized) return;
     let cancelled = false;
-    fetchCmsState().then((latest) => {
+    fetchAdminDashboardData(adminUser).then((latest) => {
       if (!cancelled) {
         setCms(latest);
         setLoading(false);
@@ -54,7 +113,7 @@ export default function AdminDashboardPage() {
       cancelled = true;
       unsub();
     };
-  }, [loadLatest]);
+  }, [authReady, adminUser, isAuthorized, loadLatest]);
 
   const handleSaveWithAudit = useCallback(
     async (
@@ -66,56 +125,368 @@ export default function AdminDashboardPage() {
         kind: AuditLogEntry['kind'];
       }
     ) => {
+      if (!adminUser) return;
       setSaving(true);
       try {
-        const logEntry: AuditLogEntry = {
-          id: `aud-${Date.now()}`,
-          action: audit.action,
-          section: audit.section,
-          details: audit.details,
-          actor: 'المشرف العام',
-          timestamp: formatAuditTimestamp(),
-          kind: audit.kind,
-        };
+        await saveSiteContentToFirestore(nextState, adminUser);
+        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const logEntry = await createAuditLogInFirestore(
+          {
+            action: audit.action,
+            section: audit.section,
+            details: audit.details,
+            actor: actorLabel,
+            timestamp: formatAuditTimestamp(),
+            kind: audit.kind,
+          },
+          adminUser
+        );
 
         const enriched: CmsState = {
           ...nextState,
           auditLogs: [logEntry, ...nextState.auditLogs].slice(0, 60),
         };
-
-        const saved = await saveCmsState(enriched);
-        setCms(saved);
-        showToast(`${audit.action} — تم التحديث والمزامنة مع الواجهة بنجاح`);
+        setCms(enriched);
+        broadcastCmsUpdate();
+        showToast(`${audit.action} — تم الحفظ في السحابة والمزامنة مع الواجهة`);
       } finally {
         setSaving(false);
       }
     },
-    [showToast]
+    [adminUser, showToast]
   );
 
   const handlePurgeCache = useCallback(async () => {
+    if (!adminUser) return;
     setPurgingCache(true);
     try {
-      const updated = await purgeCmsCache();
-      setCms(updated);
-      showToast(
-        `تم تفريغ الكاش وتحديث الموقع إلى الإصدار #${updated.settings.cacheVersion}`
+      const nextVersion = cms.settings.cacheVersion + 1;
+      const nextState: CmsState = {
+        ...cms,
+        settings: {
+          ...cms.settings,
+          cacheVersion: nextVersion,
+          lastCachePurgeAt: new Date().toISOString(),
+        },
+      };
+      await saveSiteContentToFirestore(nextState, adminUser);
+      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const logEntry = await createAuditLogInFirestore(
+        {
+          action: 'تفريغ الكاش وتحديث الموقع',
+          section: 'الكاش والأداء',
+          details: `تحديث نسخة البيانات إلى الإصدار #${nextVersion} وإرسال إشعار مزامنة للواجهة الأمامية.`,
+          actor: actorLabel,
+          timestamp: formatAuditTimestamp(),
+          kind: 'cache',
+        },
+        adminUser
       );
+      setCms({
+        ...nextState,
+        auditLogs: [logEntry, ...cms.auditLogs].slice(0, 60),
+      });
+      broadcastCmsUpdate();
+      showToast(`تم تفريغ الكاش وتحديث الموقع إلى الإصدار #${nextVersion}`);
     } finally {
       setPurgingCache(false);
     }
-  }, [showToast]);
+  }, [adminUser, cms, showToast]);
 
   const handleResetDefaults = useCallback(async () => {
+    if (!adminUser) return;
     setSaving(true);
     try {
-      const updated = await resetCmsDefaults();
-      setCms(updated);
+      const resetState: CmsState = {
+        ...DEFAULT_CMS_STATE,
+        inquiries: cms.inquiries,
+        auditLogs: cms.auditLogs,
+      };
+      await saveSiteContentToFirestore(resetState, adminUser);
+      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const logEntry = await createAuditLogInFirestore(
+        {
+          action: 'استعادة البيانات الافتراضية',
+          section: 'النظام العام',
+          details: 'تمت إعادة ضبط جميع الأقسام إلى النسخة الأصلية للموقع.',
+          actor: actorLabel,
+          timestamp: formatAuditTimestamp(),
+          kind: 'update',
+        },
+        adminUser
+      );
+      setCms({
+        ...resetState,
+        auditLogs: [logEntry, ...cms.auditLogs].slice(0, 60),
+      });
+      broadcastCmsUpdate();
       showToast('تمت استعادة البيانات الافتراضية لجميع أقسام الموقع');
     } finally {
       setSaving(false);
     }
-  }, [showToast]);
+  }, [adminUser, cms.auditLogs, cms.inquiries, showToast]);
+
+  const handleReviewInquiry = useCallback(
+    async (inq: IncomingInquiryItem, reply: string) => {
+      if (!adminUser) return;
+      setSaving(true);
+      try {
+        await updateInquiryInFirestore(inq.id, 'تمت المراجعة', reply);
+        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const logEntry = await createAuditLogInFirestore(
+          {
+            action: 'مراجعة استفسار زائر',
+            section: 'الاستفسارات الواردة',
+            details: `تمت مراجعة سؤال «${inq.senderName}»`,
+            actor: actorLabel,
+            timestamp: formatAuditTimestamp(),
+            kind: 'inquiry',
+          },
+          adminUser
+        );
+        setCms((prev) => ({
+          ...prev,
+          inquiries: prev.inquiries.map((item) =>
+            item.id === inq.id
+              ? { ...item, status: 'تمت المراجعة', adminReply: reply }
+              : item
+          ),
+          auditLogs: [logEntry, ...prev.auditLogs].slice(0, 60),
+        }));
+        showToast('تمت مراجعة الاستفسار وحفظ الملاحظة');
+      } finally {
+        setSaving(false);
+      }
+    },
+    [adminUser, showToast]
+  );
+
+  const handlePublishInquiry = useCallback(
+    async (inq: IncomingInquiryItem, answer: string, reference: string) => {
+      if (!adminUser) return;
+      setSaving(true);
+      try {
+        const newQA: QAEntryItem = {
+          id: `qa-${Date.now()}`,
+          question: inq.question,
+          category: inq.category,
+          answer,
+          reference,
+        };
+        const nextState: CmsState = {
+          ...cms,
+          qaItems: [newQA, ...cms.qaItems],
+          inquiries: cms.inquiries.map((item) =>
+            item.id === inq.id
+              ? { ...item, status: 'منشور', adminReply: answer }
+              : item
+          ),
+        };
+        await saveSiteContentToFirestore(nextState, adminUser);
+        await updateInquiryInFirestore(inq.id, 'منشور', answer);
+        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const logEntry = await createAuditLogInFirestore(
+          {
+            action: 'اعتماد ونشر استفسار في الأسئلة والأجوبة',
+            section: 'الأسئلة والفتاوى',
+            details: `نُشر سؤال «${inq.senderName}» مباشرة في الواجهة`,
+            actor: actorLabel,
+            timestamp: formatAuditTimestamp(),
+            kind: 'create',
+          },
+          adminUser
+        );
+        setCms({
+          ...nextState,
+          auditLogs: [logEntry, ...cms.auditLogs].slice(0, 60),
+        });
+        broadcastCmsUpdate();
+        showToast('تم اعتماد الإجابة ونشرها مباشرة في قسم السؤال والجواب');
+      } finally {
+        setSaving(false);
+      }
+    },
+    [adminUser, cms, showToast]
+  );
+
+  const handleDeleteInquiry = useCallback(
+    async (inq: IncomingInquiryItem) => {
+      if (!adminUser) return;
+      setSaving(true);
+      try {
+        await deleteInquiryFromFirestore(inq.id);
+        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const logEntry = await createAuditLogInFirestore(
+          {
+            action: 'حذف استفسار وارد',
+            section: 'الاستفسارات الواردة',
+            details: `حذف رسالة من «${inq.senderName}»`,
+            actor: actorLabel,
+            timestamp: formatAuditTimestamp(),
+            kind: 'delete',
+          },
+          adminUser
+        );
+        setCms((prev) => ({
+          ...prev,
+          inquiries: prev.inquiries.filter((i) => i.id !== inq.id),
+          auditLogs: [logEntry, ...prev.auditLogs].slice(0, 60),
+        }));
+        showToast('تم حذف الاستفسار من السجل السحابي');
+      } finally {
+        setSaving(false);
+      }
+    },
+    [adminUser, showToast]
+  );
+
+  const handleClearAuditLogs = useCallback(async () => {
+    if (!adminUser) return;
+    setSaving(true);
+    try {
+      await clearAuditLogsInFirestore(cms.auditLogs.map((l) => l.id));
+      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const logEntry = await createAuditLogInFirestore(
+        {
+          action: 'تصفية سجل النشاطات القديم',
+          section: 'سجل النشاطات',
+          details: 'تمت أرشفة وتنظيف السجلات السابقة.',
+          actor: actorLabel,
+          timestamp: formatAuditTimestamp(),
+          kind: 'update',
+        },
+        adminUser
+      );
+      setCms((prev) => ({
+        ...prev,
+        auditLogs: [logEntry],
+      }));
+      showToast('تم تنظيف سجل النشاطات السابق');
+    } finally {
+      setSaving(false);
+    }
+  }, [adminUser, cms.auditLogs, showToast]);
+
+  const handleQuickSignIn = async () => {
+    setAuthError('');
+    setAuthActionBusy(true);
+    try {
+      const user = await signInAdminWithGoogle();
+      const ok = await verifyAdminAccess(user);
+      setIsAuthorized(ok);
+      if (!ok) {
+        setAuthError(
+          `الحساب (${user.email ?? ''}) غير مصرح له بالدخول إلى لوحة الإدارة.`
+        );
+      }
+    } catch {
+      setAuthError('تعذر إتمام تسجيل الدخول عبر Google.');
+    } finally {
+      setAuthActionBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOutAdmin();
+    setAdminUser(null);
+    setIsAuthorized(false);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F6F8] p-6">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-6 py-4 text-sm font-bold text-[#0A3634] shadow-xs">
+          <Loader2 className="h-5 w-5 animate-spin text-[#D4A338]" />
+          <span>جارٍ التحقق من صلاحيات المشرف...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!adminUser || !isAuthorized) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F6F8] p-4">
+        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+          <div className="bg-[#0A3634] p-6 text-white">
+            <div className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-bold text-[#D4A338]">
+              <ShieldCheck className="h-4 w-4" />
+              <span>لوحة محمية بالصلاحيات</span>
+            </div>
+            <h1 className="mt-3 text-xl font-extrabold">
+              يلزم تسجيل دخول المشرف للمتابعة
+            </h1>
+            <p className="mt-1 text-xs text-[#CFE0DF]">
+              هذه اللوحة مرتبطة بقاعدة بيانات Cloud Firestore ولا تُفتح إلا للمشرفين
+              المعتمدين.
+            </p>
+          </div>
+
+          <div className="space-y-4 p-6">
+            {adminUser && !isAuthorized && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900">
+                <div className="flex items-center gap-2 font-bold">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                  <span>الحساب غير مصرح له بالإدارة</span>
+                </div>
+                <p className="mt-1">
+                  الحساب المسجل حالياً (<span dir="ltr">{adminUser.email}</span>) لا
+                  يملك صلاحية الإشراف. يرجى تسجيل الخروج والدخول بحساب{' '}
+                  <span dir="ltr" className="font-bold">
+                    {BOOTSTRAPPED_ADMIN_EMAIL}
+                  </span>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-bold text-rose-800 hover:bg-rose-100"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>تسجيل الخروج</span>
+                </button>
+              </div>
+            )}
+
+            {authError && (
+              <p className="rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                {authError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={authActionBusy}
+              onClick={handleQuickSignIn}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A338] px-4 py-3 text-sm font-extrabold text-[#0A3634] hover:bg-[#C6952B] disabled:opacity-60"
+            >
+              {authActionBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-4 w-4" />
+              )}
+              <span>تسجيل الدخول عبر حساب Google</span>
+            </button>
+
+            <div className="flex items-center justify-between pt-2 text-xs">
+              <Link
+                href="/admin/login"
+                className="font-semibold text-[#0A3634] hover:underline"
+              >
+                صفحة تسجيل الدخول المخصصة
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-semibold text-[#6B7280] hover:text-[#0A3634]"
+              >
+                <span>العودة للموقع</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const unreadInquiriesCount = cms.inquiries.filter(
     (inq) => inq.status === 'جديد'
@@ -134,12 +505,14 @@ export default function AdminDashboardPage() {
       unreadInquiriesCount={unreadInquiriesCount}
       purgingCache={purgingCache}
       onPurgeCache={handlePurgeCache}
+      adminEmail={adminUser.email}
+      onSignOut={handleSignOut}
     >
       {loading ? (
         <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-[#E5E7EB] bg-white">
           <div className="flex items-center gap-3 text-sm font-bold text-[#0A3634]">
             <Loader2 className="h-5 w-5 animate-spin text-[#D4A338]" />
-            <span>جارٍ تحميل بيانات الموقع وأقسام الإدارة...</span>
+            <span>جارٍ تحميل بيانات الموقع من Cloud Firestore...</span>
           </div>
         </div>
       ) : (
@@ -179,6 +552,10 @@ export default function AdminDashboardPage() {
               cms={cms}
               saving={saving}
               onSaveState={handleSaveWithAudit}
+              onReviewInquiry={handleReviewInquiry}
+              onPublishInquiry={handlePublishInquiry}
+              onDeleteInquiry={handleDeleteInquiry}
+              onClearAuditLogs={handleClearAuditLogs}
             />
           )}
         </>

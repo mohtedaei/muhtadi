@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   ListTree,
   LogIn,
+  LogOut,
   Menu,
   MessageSquareMore,
   Mic2,
@@ -45,6 +46,8 @@ interface AdminShellProps {
   unreadInquiriesCount: number;
   purgingCache: boolean;
   onPurgeCache: () => void;
+  adminEmail?: string | null;
+  onSignOut?: () => void;
   children: React.ReactNode;
 }
 
@@ -65,6 +68,8 @@ export default function AdminShell({
   unreadInquiriesCount,
   purgingCache,
   onPurgeCache,
+  adminEmail,
+  onSignOut,
   children,
 }: AdminShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -239,14 +244,33 @@ export default function AdminShell({
       </nav>
 
       {/* Bottom footer in sidebar */}
-      <div className="border-t border-white/10 p-3">
-        <Link
-          href="/admin/login"
-          className="flex items-center justify-between rounded-xl border border-white/15 bg-[#072B29] px-3.5 py-2.5 text-xs font-medium text-[#CFE0DF] transition-colors hover:border-[#D4A338]/60 hover:text-white"
-        >
-          <span>بوابة تسجيل الدخول</span>
-          <LogIn className="h-4 w-4 text-[#D4A338]" />
-        </Link>
+      <div className="space-y-2 border-t border-white/10 p-3">
+        {adminEmail && (
+          <div className="rounded-xl bg-[#072B29] px-3 py-2 text-[11px] text-[#CFE0DF]">
+            <div className="text-[10px] text-[#87B3AF]">المشرف المسجل:</div>
+            <div dir="ltr" className="truncate font-semibold text-white">
+              {adminEmail}
+            </div>
+          </div>
+        )}
+        {onSignOut ? (
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-white/15 bg-[#072B29] px-3.5 py-2.5 text-xs font-medium text-[#CFE0DF] transition-colors hover:border-[#D4A338]/60 hover:text-white"
+          >
+            <span>تسجيل الخروج</span>
+            <LogOut className="h-4 w-4 text-[#D4A338]" />
+          </button>
+        ) : (
+          <Link
+            href="/admin/login"
+            className="flex items-center justify-between rounded-xl border border-white/15 bg-[#072B29] px-3.5 py-2.5 text-xs font-medium text-[#CFE0DF] transition-colors hover:border-[#D4A338]/60 hover:text-white"
+          >
+            <span>بوابة تسجيل الدخول</span>
+            <LogIn className="h-4 w-4 text-[#D4A338]" />
+          </Link>
+        )}
       </div>
     </div>
   );

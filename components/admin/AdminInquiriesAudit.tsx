@@ -28,6 +28,14 @@ interface AdminInquiriesAuditProps {
       kind: 'create' | 'update' | 'delete' | 'inquiry';
     }
   ) => Promise<void>;
+  onReviewInquiry?: (inquiry: IncomingInquiryItem, reply: string) => Promise<void>;
+  onPublishInquiry?: (
+    inquiry: IncomingInquiryItem,
+    answer: string,
+    reference: string
+  ) => Promise<void>;
+  onDeleteInquiry?: (inquiry: IncomingInquiryItem) => Promise<void>;
+  onClearAuditLogs?: () => Promise<void>;
 }
 
 export default function AdminInquiriesAudit({
@@ -35,6 +43,10 @@ export default function AdminInquiriesAudit({
   cms,
   saving,
   onSaveState,
+  onReviewInquiry,
+  onPublishInquiry,
+  onDeleteInquiry,
+  onClearAuditLogs,
 }: AdminInquiriesAuditProps) {
   const [statusFilter, setStatusFilter] = useState<
     'الكل' | IncomingInquiryItem['status']
@@ -74,6 +86,10 @@ export default function AdminInquiriesAudit({
 
   const handleMarkReviewed = async (inq: IncomingInquiryItem) => {
     const reply = (replyDrafts[inq.id] ?? inq.adminReply ?? '').trim();
+    if (onReviewInquiry) {
+      await onReviewInquiry(inq, reply);
+      return;
+    }
     const nextInquiries = cms.inquiries.map((item) =>
       item.id === inq.id
         ? { ...item, status: 'تمت المراجعة' as const, adminReply: reply }
@@ -93,15 +109,21 @@ export default function AdminInquiriesAudit({
   const handlePublishToQA = async (inq: IncomingInquiryItem) => {
     const answer = (replyDrafts[inq.id] ?? inq.adminReply ?? '').trim();
     if (!answer) return;
+    const reference =
+      (refDrafts[inq.id] ?? '').trim() ||
+      'إجابة محررة من مكتب سماحة الشيخ المهتدي البحراني';
+
+    if (onPublishInquiry) {
+      await onPublishInquiry(inq, answer, reference);
+      return;
+    }
 
     const newQA: QAEntryItem = {
       id: `qa-${Date.now()}`,
       question: inq.question,
       category: inq.category,
       answer,
-      reference:
-        (refDrafts[inq.id] ?? '').trim() ||
-        'إجابة محررة من مكتب سماحة الشيخ المهتدي البحراني',
+      reference,
     };
 
     const nextInquiries = cms.inquiries.map((item) =>
@@ -127,6 +149,10 @@ export default function AdminInquiriesAudit({
 
   const handleDeleteInquiry = async (inq: IncomingInquiryItem) => {
     setConfirmDeleteId(null);
+    if (onDeleteInquiry) {
+      await onDeleteInquiry(inq);
+      return;
+    }
     await onSaveState(
       { ...cms, inquiries: cms.inquiries.filter((i) => i.id !== inq.id) },
       {
@@ -140,6 +166,10 @@ export default function AdminInquiriesAudit({
 
   const handleClearAudit = async () => {
     setConfirmClearAudit(false);
+    if (onClearAuditLogs) {
+      await onClearAuditLogs();
+      return;
+    }
     await onSaveState(
       { ...cms, auditLogs: [] },
       {

@@ -1,0 +1,255 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Published scholarly portal content snapshot (settings, menus, biography, audio, videos, sermons, books, gallery, and Q&A items). Contains no PII.",
+      "type": "object",
+      "properties": {
+        "settings": {
+          "type": "object",
+          "description": "Site appearance, branding, and cache version configuration"
+        },
+        "menus": {
+          "type": "array",
+          "description": "Header, footer, and portal navigation items (max 50)"
+        },
+        "heroShowcases": {
+          "type": "array",
+          "description": "Hero archival showcase plates (max 20)"
+        },
+        "heroQuotes": {
+          "type": "array",
+          "description": "Hero rotating quotes (max 40)"
+        },
+        "bioStages": {
+          "type": "array",
+          "description": "Biography chronological stages (max 20)"
+        },
+        "bioStations": {
+          "type": "array",
+          "description": "Biography geographic journey stations (max 30)"
+        },
+        "mentors": {
+          "type": "array",
+          "description": "Scholarly mentors list (max 50)"
+        },
+        "institutions": {
+          "type": "array",
+          "description": "Founded institutions list (max 50)"
+        },
+        "audioLectures": {
+          "type": "array",
+          "description": "Audio archive lectures (max 100)"
+        },
+        "youtubeVideos": {
+          "type": "array",
+          "description": "YouTube video catalog (max 100)"
+        },
+        "fridaySermons": {
+          "type": "array",
+          "description": "Friday sermons archive (max 100)"
+        },
+        "books": {
+          "type": "array",
+          "description": "Published books catalog (max 100)"
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Archival photo gallery plates (max 100)"
+        },
+        "qaItems": {
+          "type": "array",
+          "description": "Published Q&A knowledge base entries (max 100)"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified admin who published the update"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest publish"
+        }
+      },
+      "required": [
+        "settings",
+        "menus",
+        "heroShowcases",
+        "heroQuotes",
+        "bioStages",
+        "bioStations",
+        "mentors",
+        "institutions",
+        "audioLectures",
+        "youtubeVideos",
+        "fridaySermons",
+        "books",
+        "gallery",
+        "qaItems",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Visitor question or inquiry submitted from the public Q&A form. PII isolated to verified admins only.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Inquiry document ID"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name provided by the visitor"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Question category"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Submitted question text"
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Localized Arabic submission label"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["جديد", "تمت المراجعة", "منشور"],
+          "description": "Moderation workflow status"
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Admin response or published scholarly answer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last moderation update"
+        }
+      },
+      "required": ["id", "senderName", "category", "question", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit trail record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["create", "update", "delete", "cache", "inquiry"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "action", "section", "details", "actor", "actorUid", "timestamp", "kind", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable scholarly portal content (`main` document), writable only by verified administrators."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor-submitted inquiries. Public visitors may create new `جديد` inquiries; reads, moderation updates, and deletes are strictly restricted to verified administrators."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative audit log entries accessible only to verified administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator accounts managed exclusively by existing verified administrators."
+    }
+  }
+}

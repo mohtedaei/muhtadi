@@ -1,28 +1,87 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
+  AlertCircle,
   ArrowLeft,
   ExternalLink,
   Feather,
-  Lock,
-  Mail,
+  Loader2,
+  LogOut,
   ShieldCheck,
 } from 'lucide-react';
+import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from '@/lib/firebase';
+import {
+  signInAdminWithGoogle,
+  signOutAdmin,
+  verifyAdminAccess,
+} from '@/lib/cms-firestore';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [infoMsg, setInfoMsg] = useState('');
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [signingIn, setSigningIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setInfoMsg(
-      'في المرحلة الأولى المفتوحة للمعاينة، يمكنك الدخول مباشرة إلى لوحة التحكم؛ وسيتم تفعيل التحقق عبر Firebase Auth في المرحلة الثانية.'
-    );
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setCurrentUser(user);
+      if (!user) {
+        setIsAuthorized(false);
+        setCheckingAuth(false);
+        return;
+      }
+      try {
+        const ok = await verifyAdminAccess(user);
+        setIsAuthorized(ok);
+        if (ok) {
+          router.replace('/admin');
+        }
+      } catch {
+        setIsAuthorized(false);
+      } finally {
+        setCheckingAuth(false);
+      }
+    });
+    return () => unsub();
+  }, [router]);
+
+  const handleGoogleLogin = async () => {
+    setErrorMsg('');
+    setSigningIn(true);
+    try {
+      const user = await signInAdminWithGoogle();
+      const ok = await verifyAdminAccess(user);
+      setIsAuthorized(ok);
+      if (ok) {
+        router.replace('/admin');
+      } else {
+        setErrorMsg(
+          `الحساب المسجل (${user.email ?? 'بدون بريد'}) غير مصرح له بإدارة الموقع. يرجى استخدام حساب المشرف المصرح له.`
+        );
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : '';
+      if (!msg.includes('popup-closed-by-user')) {
+        setErrorMsg(
+          'تعذر إتمام تسجيل الدخول عبر Google. تأكد من السماح بالنوافذ المنبثقة والمحاولة مجدداً.'
+        );
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setErrorMsg('');
+    await signOutAdmin();
+    setCurrentUser(null);
+    setIsAuthorized(false);
   };
 
   return (
@@ -61,85 +120,92 @@ export default function AdminLoginPage() {
           </div>
           <h1 className="mt-3 text-2xl font-bold">تسجيل الدخول إلى لوحة التحكم</h1>
           <p className="mt-1.5 text-xs leading-relaxed text-[#CFE0DF]">
-            إدارة الأقسام العلمية، القوائم، الاستفسارات الواردة، وسجل النشاطات الرقابية.
+            التحقق الآمن عبر Firebase Authentication لإدارة الأقسام العلمية والاستفسارات
+            وسجل النشاطات الرقابية.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs leading-relaxed text-[#92400E]">
-            <strong className="font-bold">تنبيه المرحلة الأولى:</strong> هذه الواجهة
-            جاهزة للربط مع نظام التحقق (Firebase Authentication) في المرحلة الثانية،
-            ويمكنك الدخول حالياً للمعاينة والإدارة المباشرة.
-          </div>
-
-          <div>
-            <label
-              htmlFor="admin-email"
-              className="block text-xs font-semibold text-[#374151]"
-            >
-              البريد الإلكتروني الإداري
-            </label>
-            <div className="relative mt-1.5">
-              <Mail className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-              <input
-                id="admin-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@almuhtadi.org"
-                className="w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] py-2.5 pr-10 pl-3 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0A3634] focus:bg-white focus:outline-none"
-              />
+        <div className="space-y-4 p-6">
+          {checkingAuth ? (
+            <div className="flex items-center justify-center gap-3 py-8 text-sm font-bold text-[#0A3634]">
+              <Loader2 className="h-5 w-5 animate-spin text-[#D4A338]" />
+              <span>جارٍ التحقق من جلسة المشرف...</span>
             </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="admin-password"
-              className="block text-xs font-semibold text-[#374151]"
-            >
-              كلمة المرور
-            </label>
-            <div className="relative mt-1.5">
-              <Lock className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-              <input
-                id="admin-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] py-2.5 pr-10 pl-3 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0A3634] focus:bg-white focus:outline-none"
-              />
+          ) : currentUser && isAuthorized ? (
+            <div className="space-y-4 text-center">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-900">
+                تم التحقق من صلاحية الحساب: <span dir="ltr">{currentUser.email}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => router.replace('/admin')}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A338] px-4 py-3 text-sm font-bold text-[#0A3634] transition-colors hover:bg-[#C5942B]"
+              >
+                <span>الدخول إلى لوحة التحكم الآن</span>
+                <ArrowLeft className="h-4 w-4" />
+              </button>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="rounded-xl border border-[#D1E3DF] bg-[#EDF5F3] p-3.5 text-xs leading-relaxed text-[#0A3634]">
+                <strong className="font-bold">حماية سحابية مفعلة:</strong> سجل الدخول
+                بحساب Google المصرح له (<span dir="ltr">{BOOTSTRAPPED_ADMIN_EMAIL}</span>{' '}
+                أو المشرفين المعتمدين) للوصول المباشر إلى قاعدة البيانات.
+              </div>
 
-          {infoMsg && (
-            <p className="rounded-lg bg-[#EDF5F3] px-3 py-2 text-xs font-medium text-[#0A3634]">
-              {infoMsg}
-            </p>
+              {currentUser && !isAuthorized && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-900">
+                  <div className="flex items-center gap-2 font-bold">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                    <span>حساب غير مصرح له</span>
+                  </div>
+                  <p className="mt-1">
+                    الحساب الحالي (<span dir="ltr">{currentUser.email}</span>) لا يملك
+                    صلاحيات الإشراف على الموقع.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-[11px] font-bold text-rose-800 hover:bg-rose-100"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>تسجيل الخروج وتبديل الحساب</span>
+                  </button>
+                </div>
+              )}
+
+              {errorMsg && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                  {errorMsg}
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={handleGoogleLogin}
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#D4A338] px-4 py-3.5 text-sm font-extrabold text-[#0A3634] transition-colors hover:bg-[#C5942B] disabled:opacity-60"
+              >
+                {signingIn ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>جارٍ فتح نافذة التحقق...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>تسجيل الدخول عبر حساب Google</span>
+                    <ArrowLeft className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+            </>
           )}
-
-          <div className="space-y-2.5 pt-2">
-            <button
-              type="button"
-              onClick={() => router.push('/admin')}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A338] px-4 py-3 text-sm font-bold text-[#0A3634] transition-colors hover:bg-[#C5942B]"
-            >
-              <span>الدخول إلى لوحة التحكم الآن</span>
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-
-            <button
-              type="submit"
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 py-2.5 text-xs font-semibold text-[#374151] transition-colors hover:bg-[#F9FAFB]"
-            >
-              <span>معاينة إشعار تفعيل المرحلة الثانية</span>
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
 
       <p className="text-center text-xs text-[#6B7280]">
-        لوحة الإدارة الذكية · جميع التغييرات مرتبطة مباشرة بمحتوى الموقع
+        لوحة الإدارة الذكية · مرتبطة بقاعدة البيانات السحابية Cloud Firestore
       </p>
     </div>
   );

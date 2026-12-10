@@ -1,0 +1,194 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity and validation primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mohtedaei@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity validation blueprints (synchronized with firebase-blueprint.json)
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+        'settings', 'menus', 'heroShowcases', 'heroQuotes', 'bioStages',
+        'bioStations', 'mentors', 'institutions', 'audioLectures',
+        'youtubeVideos', 'fridaySermons', 'books', 'gallery', 'qaItems',
+        'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'settings', 'menus', 'heroShowcases', 'heroQuotes', 'bioStages',
+        'bioStations', 'mentors', 'institutions', 'audioLectures',
+        'youtubeVideos', 'fridaySermons', 'books', 'gallery', 'qaItems',
+        'updatedBy', 'updatedAt'
+      ]) &&
+      data.settings is map &&
+      data.settings.siteBrandTitle is string &&
+      data.settings.siteBrandTitle.size() >= 1 &&
+      data.settings.siteBrandTitle.size() <= 200 &&
+      data.menus is list && data.menus.size() <= 50 &&
+      data.heroShowcases is list && data.heroShowcases.size() <= 20 &&
+      data.heroQuotes is list && data.heroQuotes.size() <= 40 &&
+      data.bioStages is list && data.bioStages.size() <= 20 &&
+      data.bioStations is list && data.bioStations.size() <= 30 &&
+      data.mentors is list && data.mentors.size() <= 50 &&
+      data.institutions is list && data.institutions.size() <= 50 &&
+      data.audioLectures is list && data.audioLectures.size() <= 100 &&
+      data.youtubeVideos is list && data.youtubeVideos.size() <= 100 &&
+      data.fridaySermons is list && data.fridaySermons.size() <= 100 &&
+      data.books is list && data.books.size() <= 100 &&
+      data.gallery is list && data.gallery.size() <= 100 &&
+      data.qaItems is list && data.qaItems.size() <= 100 &&
+      data.updatedBy is string &&
+      data.updatedBy.size() <= 128 &&
+      data.updatedBy == request.auth.uid &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidInquiryCreate(data, inquiryId) {
+      return data.keys().hasAll(['id', 'senderName', 'category', 'question', 'status', 'createdAt']) &&
+      data.keys().hasOnly(['id', 'senderName', 'category', 'question', 'submittedAt', 'status', 'createdAt']) &&
+      data.id is string &&
+      data.id.size() >= 1 &&
+      data.id.size() <= 128 &&
+      data.id == inquiryId &&
+      data.senderName is string &&
+      data.senderName.size() >= 1 &&
+      data.senderName.size() <= 120 &&
+      data.category is string &&
+      data.category.size() >= 1 &&
+      data.category.size() <= 80 &&
+      data.question is string &&
+      data.question.size() >= 10 &&
+      data.question.size() <= 2000 &&
+      (!('submittedAt' in data) || (data.submittedAt is string && data.submittedAt.size() <= 100)) &&
+      data.status == 'جديد' &&
+      data.createdAt == request.time;
+    }
+
+    function isValidInquiryUpdate(data) {
+      return data.keys().hasAll(['id', 'senderName', 'category', 'question', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['id', 'senderName', 'category', 'question', 'submittedAt', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+      data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+      data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+      data.question is string && data.question.size() >= 10 && data.question.size() <= 2000 &&
+      (!('submittedAt' in data) || (data.submittedAt is string && data.submittedAt.size() <= 100)) &&
+      data.status in ['جديد', 'تمت المراجعة', 'منشور'] &&
+      (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 4000)) &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAuditLog(data, logId) {
+      return data.keys().hasAll(['id', 'action', 'section', 'details', 'actor', 'actorUid', 'timestamp', 'kind', 'createdAt']) &&
+      data.keys().hasOnly(['id', 'action', 'section', 'details', 'actor', 'actorUid', 'timestamp', 'kind', 'createdAt']) &&
+      data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id == logId &&
+      data.action is string && data.action.size() >= 1 && data.action.size() <= 160 &&
+      data.section is string && data.section.size() >= 1 && data.section.size() <= 100 &&
+      data.details is string && data.details.size() <= 500 &&
+      data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 120 &&
+      data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 && data.actorUid == request.auth.uid &&
+      data.timestamp is string && data.timestamp.size() <= 100 &&
+      data.kind in ['create', 'update', 'delete', 'cache', 'inquiry'] &&
+      data.createdAt == request.time;
+    }
+
+    function isValidAdminUserCreate(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == adminId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.role == 'admin' &&
+      data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 && data.addedBy == request.auth.uid &&
+      data.createdAt == request.time;
+    }
+
+    function isValidAdminUserUpdate(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'createdAt']) &&
+      data.uid == adminId &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+      data.role == 'admin';
+    }
+
+    // 1. Public scholarly site content (`site_content/main`)
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(docId) && docId == 'main' && isValidSiteContent(incoming());
+      allow update: if isAdmin() && isValidId(docId) && docId == 'main' && isValidSiteContent(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'settings', 'menus', 'heroShowcases', 'heroQuotes', 'bioStages',
+          'bioStations', 'mentors', 'institutions', 'audioLectures',
+          'youtubeVideos', 'fridaySermons', 'books', 'gallery', 'qaItems',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Visitor inquiries (PII isolated to verified admins; public create locked to status 'جديد')
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiryCreate(incoming(), inquiryId);
+      allow update: if isAdmin() && isValidId(inquiryId) && isValidInquiryUpdate(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 3. Immutable audit logs (verified admins only)
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming(), logId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // 4. Authorized admins registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminUserCreate(incoming(), adminId);
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminUserUpdate(incoming(), adminId) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+  }
+}

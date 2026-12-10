@@ -2709,9 +2709,19 @@
           ch.close();
         }
       } catch (_) {}
+      byId('senderName').value = '';
       byId('questionText').value = '';
       byId('smartMatchesBox').style.display = 'none';
       byId('qaSuccess').style.display = 'flex';
+      if (window.__submitInquiryToFirestore) {
+        window.__submitInquiryToFirestore({
+          id: 'uq-' + Date.now(),
+          senderName: senderName,
+          category: qCat,
+          question: text,
+          submittedAt: new Date().toLocaleDateString('ar-BH', { year: 'numeric', month: 'long', day: 'numeric' })
+        });
+      }
       renderQA();
     });
 
@@ -2956,6 +2966,7 @@
     function syncFromAdmin() {
       if (applyCmsFromStorage()) renderAllSections();
     }
+    window.syncFromAdmin = syncFromAdmin;
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'muhtadi_cms_snapshot_v1' || e.key === 'muhtadi_cms_ping_v1') syncFromAdmin();
@@ -2970,6 +2981,86 @@
 
     applyCmsFromStorage();
     renderAllSections();
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getFirestore, doc, getDocFromServer, onSnapshot, setDoc, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    async function loadFirebaseConfig() {
+      if (window.location.protocol === 'file:') return null;
+      const paths = ['/firebase-applet-config.json', './firebase-applet-config.json'];
+      for (const p of paths) {
+        try {
+          const r = await fetch(p);
+          if (r.ok) return await r.json();
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    (async () => {
+      try {
+        const firebaseConfig = await loadFirebaseConfig();
+        if (!firebaseConfig) return;
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+        getDocFromServer(doc(db, 'test', 'connection')).catch((err) => {
+          if (err && err.message && err.message.includes('the client is offline')) {
+            console.error('Firestore client appears offline.');
+          }
+        });
+
+        // Subscribe to public site_content/main (single compact document)
+        onSnapshot(
+          doc(db, 'site_content', 'main'),
+          (snap) => {
+            if (!snap.exists()) return;
+            const cloudData = snap.data();
+            try {
+              const prevRaw = localStorage.getItem('muhtadi_cms_snapshot_v1');
+              const prev = prevRaw ? JSON.parse(prevRaw) : {};
+              const merged = {
+                ...prev,
+                ...cloudData,
+                inquiries: Array.isArray(prev.inquiries) ? prev.inquiries : [],
+                auditLogs: Array.isArray(prev.auditLogs) ? prev.auditLogs : []
+              };
+              localStorage.setItem('muhtadi_cms_snapshot_v1', JSON.stringify(merged));
+              if (window.syncFromAdmin) window.syncFromAdmin();
+            } catch (_) {}
+          },
+          (err) => {
+            console.warn('Firestore public listener warning:', err);
+          }
+        );
+
+        // Submit visitor questions directly to inquiries collection
+        window.__submitInquiryToFirestore = async (inq) => {
+          const safeId = String(inq.id || ('uq-' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
+          try {
+            await setDoc(doc(db, 'inquiries', safeId), {
+              id: safeId,
+              senderName: String(inq.senderName || 'سائل كريم').slice(0, 120),
+              category: String(inq.category || 'الشباب والأسرة').slice(0, 80),
+              question: String(inq.question || '').slice(0, 2000),
+              submittedAt: String(inq.submittedAt || '').slice(0, 100),
+              status: 'جديد',
+              createdAt: serverTimestamp()
+            });
+          } catch (error) {
+            console.error('Firestore Error: ', JSON.stringify({
+              error: error && error.message ? error.message : String(error),
+              operationType: 'create',
+              path: 'inquiries/' + safeId
+            }));
+          }
+        };
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

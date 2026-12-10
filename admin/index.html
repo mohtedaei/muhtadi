@@ -314,7 +314,33 @@
   </style>
 </head>
 <body>
-  <div class="admin-layout">
+  <div id="adminAuthGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#F4F6F8;">
+    <div style="width:100%;max-width:440px;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(10,54,52,0.08);">
+      <div style="background:#0A3634;color:#FFFFFF;padding:1.5rem;">
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;border-radius:8px;background:rgba(255,255,255,0.1);padding:0.25rem 0.65rem;font-size:0.74rem;font-weight:700;color:#D4A338;">لوحة محمية بالصلاحيات</div>
+        <h1 style="margin:0.75rem 0 0;font-size:1.3rem;font-weight:800;">لوحة الإدارة الذكية</h1>
+        <p id="gateSubText" style="margin:0.35rem 0 0;font-size:0.76rem;color:#CFE0DF;">جارٍ التحقق من جلسة المشرف في Firebase Authentication...</p>
+      </div>
+      <div id="gateBody" style="padding:1.5rem;display:grid;gap:0.9rem;">
+        <div id="gateLoadingMsg" style="text-align:center;padding:1.25rem 0;font-size:0.85rem;font-weight:700;color:#0A3634;">يرجى الانتظار...</div>
+        <div id="gateControls" style="display:none;gap:0.85rem;">
+          <div id="gateUnauthBox" style="display:none;border-radius:12px;border:1px solid #FECDD3;background:#FFF1F2;padding:0.85rem;font-size:0.75rem;color:#9F1239;">
+            <div style="font-weight:800;">حساب غير مصرح له بالإدارة</div>
+            <div id="gateUnauthEmail" style="margin-top:0.25rem;"></div>
+            <button type="button" id="gateSignOutBtn" style="margin-top:0.5rem;border:1px solid #FECDD3;background:#FFFFFF;color:#9F1239;border-radius:8px;padding:0.35rem 0.7rem;font-size:0.72rem;font-weight:700;cursor:pointer;">تسجيل الخروج وتبديل الحساب</button>
+          </div>
+          <div id="gateErrorBox" style="display:none;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;padding:0.75rem;font-size:0.75rem;color:#92400E;"></div>
+          <button type="button" id="gateGoogleSignInBtn" class="btn-gold" style="width:100%;justify-content:center;">تسجيل الدخول عبر حساب Google</button>
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;padding-top:0.25rem;">
+            <a href="/admin/login/" id="gateLoginPageLink" style="color:#0A3634;font-weight:700;">بوابة تسجيل الدخول</a>
+            <a href="/" id="gateHomeLink" style="color:#6B7280;font-weight:600;">العودة للموقع</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-layout" id="adminLayoutRoot" style="display:none;">
     <!-- Right Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
@@ -332,8 +358,16 @@
 
       <nav class="sidebar-nav" id="sidebarNav" aria-label="أقسام لوحة التحكم"></nav>
 
-      <div class="sidebar-foot">
-        <a href="/admin/login/" id="sidebarLoginLink" class="login-link">
+      <div class="sidebar-foot" style="display:grid;gap:0.5rem;">
+        <div id="adminUserBadge" style="display:none;border-radius:10px;background:#072B29;padding:0.55rem 0.75rem;font-size:0.7rem;color:#CFE0DF;">
+          <div style="color:#87B3AF;font-size:0.65rem;">المشرف المسجل:</div>
+          <div id="adminUserEmailText" dir="ltr" style="font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+        <button type="button" id="sidebarSignOutBtn" class="login-link" style="width:100%;cursor:pointer;">
+          <span>تسجيل الخروج</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4A338" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+        <a href="/admin/login/" id="sidebarLoginLink" class="login-link" style="display:none;">
           <span>بوابة تسجيل الدخول</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4A338" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
         </a>
@@ -654,7 +688,7 @@
             action: auditInfo.action,
             section: auditInfo.section,
             details: auditInfo.details,
-            actor: 'المشرف العام',
+            actor: window.__adminActorName || 'المشرف العام',
             timestamp: nowLabel(),
             kind: auditInfo.kind || 'update'
           };
@@ -663,17 +697,10 @@
         cms = nextState;
         try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms)); } catch (e) {}
         broadcastUpdate();
-        // Best-effort optional sync if running behind Next.js /api/cms
-        try {
-          if (!isFileProto && window.fetch) {
-            window.fetch('/api/cms', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ type: 'save', state: cms })
-            }).catch(function () {});
-          }
-        } catch (e) {}
-        if (auditInfo) showToast(auditInfo.action + ' — تم الحفظ والمزامنة');
+        if (window.__adminCloudHooks && window.__adminCloudHooks.saveCloudState) {
+          window.__adminCloudHooks.saveCloudState(cms, auditInfo ? cms.auditLogs[0] : null);
+        }
+        if (auditInfo) showToast(auditInfo.action + ' — تم الحفظ في السحابة والمزامنة');
         renderAll();
       }
 
@@ -1186,10 +1213,17 @@
         purgeCache: purgeCache,
         confirmResetDefaults: function () {
           ui.confirmReset = false;
-          persistState(clone(DEFAULT_STATE), { action: 'استعادة البيانات الافتراضية', section: 'النظام العام', details: 'تمت إعادة ضبط كافة أقسام الموقع.', kind: 'update' });
+          var resetTarget = clone(DEFAULT_STATE);
+          resetTarget.inquiries = cms.inquiries || [];
+          resetTarget.auditLogs = cms.auditLogs || [];
+          persistState(resetTarget, { action: 'استعادة البيانات الافتراضية', section: 'النظام العام', details: 'تمت إعادة ضبط كافة أقسام الموقع.', kind: 'update' });
         },
         clearAuditNow: function () {
           ui.confirmClearAudit = false;
+          var oldIds = (cms.auditLogs || []).map(function (l) { return l.id; });
+          if (window.__adminCloudHooks && window.__adminCloudHooks.clearAuditLogs) {
+            window.__adminCloudHooks.clearAuditLogs(oldIds);
+          }
           var next = clone(cms); next.auditLogs = [];
           persistState(next, { action: 'تصفية سجل النشاطات القديم', section: 'سجل النشاطات', details: 'تنظيف السجلات السابقة.', kind: 'update' });
         },
@@ -1400,6 +1434,9 @@
         },
         markReviewed: function (id) {
           var reply = val('reply-' + id);
+          if (window.__adminCloudHooks && window.__adminCloudHooks.updateInquiry) {
+            window.__adminCloudHooks.updateInquiry(id, 'تمت المراجعة', reply);
+          }
           var next = clone(cms);
           next.inquiries = next.inquiries.map(function (x) { return x.id === id ? Object.assign({}, x, { status: 'تمت المراجعة', adminReply: reply }) : x; });
           persistState(next, { action: 'مراجعة استفسار زائر', section: 'الاستفسارات الواردة', details: id, kind: 'inquiry' });
@@ -1411,18 +1448,328 @@
           var next = clone(cms);
           var iq = next.inquiries.find(function (x) { return x.id === id; });
           if (!iq) return;
+          if (window.__adminCloudHooks && window.__adminCloudHooks.updateInquiry) {
+            window.__adminCloudHooks.updateInquiry(id, 'منشور', reply);
+          }
           next.qaItems.unshift({ id: 'qa-' + Date.now(), question: iq.question, category: iq.category, answer: reply, reference: ref });
           next.inquiries = next.inquiries.map(function (x) { return x.id === id ? Object.assign({}, x, { status: 'منشور', adminReply: reply }) : x; });
           persistState(next, { action: 'اعتماد ونشر استفسار في الأسئلة والأجوبة', section: 'الأسئلة والفتاوى', details: iq.senderName, kind: 'create' });
         },
         delInquiry: function (id) {
           ui.confirmDeleteId = null;
+          if (window.__adminCloudHooks && window.__adminCloudHooks.deleteInquiry) {
+            window.__adminCloudHooks.deleteInquiry(id);
+          }
           var next = clone(cms); next.inquiries = next.inquiries.filter(function (x) { return x.id !== id; });
           persistState(next, { action: 'حذف استفسار وارد', section: 'الاستفسارات الواردة', details: id, kind: 'delete' });
         }
       };
 
+      window.__adminBridge = {
+        getDefaultState: function () { return clone(DEFAULT_STATE); },
+        applyCloudSnapshot: function (cloudCms) {
+          cms = Object.assign(clone(DEFAULT_STATE), cloudCms, {
+            settings: Object.assign({}, DEFAULT_STATE.settings, cloudCms.settings || {})
+          });
+          try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms)); } catch (e) {}
+          broadcastUpdate();
+          renderAll();
+        },
+        showToast: showToast
+      };
+
       renderAll();
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteDoc,
+      collection, getDocs, query, orderBy, limit, writeBatch, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
+    const isFileProto = window.location.protocol === 'file:';
+    if (isFileProto) {
+      document.getElementById('gateLoginPageLink').href = './login/index.html';
+      document.getElementById('gateHomeLink').href = '../index.html';
+    }
+
+    const authGate = document.getElementById('adminAuthGate');
+    const layoutRoot = document.getElementById('adminLayoutRoot');
+    const gateSubText = document.getElementById('gateSubText');
+    const gateLoadingMsg = document.getElementById('gateLoadingMsg');
+    const gateControls = document.getElementById('gateControls');
+    const gateUnauthBox = document.getElementById('gateUnauthBox');
+    const gateUnauthEmail = document.getElementById('gateUnauthEmail');
+    const gateErrorBox = document.getElementById('gateErrorBox');
+    const gateGoogleSignInBtn = document.getElementById('gateGoogleSignInBtn');
+    const gateSignOutBtn = document.getElementById('gateSignOutBtn');
+    const sidebarSignOutBtn = document.getElementById('sidebarSignOutBtn');
+    const adminUserBadge = document.getElementById('adminUserBadge');
+    const adminUserEmailText = document.getElementById('adminUserEmailText');
+
+    function handleFirestoreError(error, operationType, path, authInst) {
+      const user = authInst ? authInst.currentUser : null;
+      const errInfo = {
+        error: error && error.message ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: user ? user.uid : undefined,
+          email: user ? user.email : undefined,
+          emailVerified: user ? user.emailVerified : undefined
+        }
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      if (window.__adminBridge && window.__adminBridge.showToast) {
+        window.__adminBridge.showToast('خطأ في المزامنة السحابية: يرجى مراجعة الصلاحيات');
+      }
+    }
+
+    async function loadFirebaseConfig() {
+      const paths = ['/firebase-applet-config.json', '../firebase-applet-config.json', './firebase-applet-config.json'];
+      for (const p of paths) {
+        try {
+          const r = await fetch(p);
+          if (r.ok) return await r.json();
+        } catch (_) {}
+      }
+      throw new Error('Missing firebase-applet-config.json');
+    }
+
+    function extractPublicPayload(cmsObj) {
+      return {
+        settings: cmsObj.settings,
+        menus: cmsObj.menus,
+        heroShowcases: cmsObj.heroShowcases,
+        heroQuotes: cmsObj.heroQuotes,
+        bioStages: cmsObj.bioStages,
+        bioStations: cmsObj.bioStations,
+        mentors: cmsObj.mentors,
+        institutions: cmsObj.institutions,
+        audioLectures: cmsObj.audioLectures,
+        youtubeVideos: cmsObj.youtubeVideos,
+        fridaySermons: cmsObj.fridaySermons,
+        books: cmsObj.books,
+        gallery: cmsObj.gallery,
+        qaItems: cmsObj.qaItems
+      };
+    }
+
+    async function verifyAdmin(db, user) {
+      if (!user || !user.emailVerified) return false;
+      if ((user.email || '').toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) return true;
+      try {
+        const snap = await getDoc(doc(db, 'admins', user.uid));
+        return snap.exists();
+      } catch (_) {
+        return false;
+      }
+    }
+
+    (async () => {
+      try {
+        const firebaseConfig = await loadFirebaseConfig();
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        // Connectivity probe
+        getDocFromServer(doc(db, 'test', 'connection')).catch((err) => {
+          if (err && err.message && err.message.includes('the client is offline')) {
+            console.error('Firestore client appears offline.');
+          }
+        });
+
+        let activeAdminUser = null;
+
+        async function loadCloudDashboard(user) {
+          const def = window.__adminBridge.getDefaultState();
+          let publicData = {};
+          try {
+            const siteSnap = await getDoc(doc(db, 'site_content', 'main'));
+            if (siteSnap.exists()) {
+              publicData = siteSnap.data();
+            } else {
+              await setDoc(doc(db, 'site_content', 'main'), {
+                ...extractPublicPayload(def),
+                updatedBy: user.uid,
+                updatedAt: serverTimestamp()
+              });
+              publicData = extractPublicPayload(def);
+            }
+          } catch (e) {
+            handleFirestoreError(e, 'get', 'site_content/main', auth);
+          }
+
+          let inquiries = [];
+          try {
+            const inqSnap = await getDocs(query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(50)));
+            inquiries = inqSnap.docs.map((d) => {
+              const x = d.data();
+              return {
+                id: x.id || d.id,
+                senderName: x.senderName || 'سائل كريم',
+                category: x.category || 'الشباب والأسرة',
+                question: x.question || '',
+                submittedAt: x.submittedAt || '',
+                status: x.status || 'جديد',
+                adminReply: x.adminReply || ''
+              };
+            });
+          } catch (e) {
+            handleFirestoreError(e, 'list', 'inquiries', auth);
+          }
+
+          let auditLogs = [];
+          try {
+            const audSnap = await getDocs(query(collection(db, 'audit_logs'), orderBy('createdAt', 'desc'), limit(60)));
+            auditLogs = audSnap.docs.map((d) => {
+              const x = d.data();
+              return {
+                id: x.id || d.id,
+                action: x.action || '',
+                section: x.section || '',
+                details: x.details || '',
+                actor: x.actor || 'المشرف العام',
+                timestamp: x.timestamp || '',
+                kind: x.kind || 'update'
+              };
+            });
+          } catch (e) {
+            handleFirestoreError(e, 'list', 'audit_logs', auth);
+          }
+
+          window.__adminBridge.applyCloudSnapshot({
+            ...publicData,
+            inquiries,
+            auditLogs
+          });
+        }
+
+        window.__adminCloudHooks = {
+          saveCloudState: async (nextCms, newAuditEntry) => {
+            if (!activeAdminUser) return;
+            try {
+              await setDoc(doc(db, 'site_content', 'main'), {
+                ...extractPublicPayload(nextCms),
+                updatedBy: activeAdminUser.uid,
+                updatedAt: serverTimestamp()
+              });
+            } catch (e) {
+              handleFirestoreError(e, 'write', 'site_content/main', auth);
+            }
+            if (newAuditEntry) {
+              const logId = String(newAuditEntry.id || ('aud-' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
+              try {
+                await setDoc(doc(db, 'audit_logs', logId), {
+                  ...newAuditEntry,
+                  id: logId,
+                  actorUid: activeAdminUser.uid,
+                  createdAt: serverTimestamp()
+                });
+              } catch (e) {
+                handleFirestoreError(e, 'create', 'audit_logs/' + logId, auth);
+              }
+            }
+          },
+          updateInquiry: async (inquiryId, status, adminReply) => {
+            if (!activeAdminUser) return;
+            try {
+              await updateDoc(doc(db, 'inquiries', inquiryId), {
+                status,
+                adminReply: adminReply || '',
+                updatedAt: serverTimestamp()
+              });
+            } catch (e) {
+              handleFirestoreError(e, 'update', 'inquiries/' + inquiryId, auth);
+            }
+          },
+          deleteInquiry: async (inquiryId) => {
+            if (!activeAdminUser) return;
+            try {
+              await deleteDoc(doc(db, 'inquiries', inquiryId));
+            } catch (e) {
+              handleFirestoreError(e, 'delete', 'inquiries/' + inquiryId, auth);
+            }
+          },
+          clearAuditLogs: async (ids) => {
+            if (!activeAdminUser || !ids || !ids.length) return;
+            try {
+              const batch = writeBatch(db);
+              ids.slice(0, 100).forEach((id) => batch.delete(doc(db, 'audit_logs', id)));
+              await batch.commit();
+            } catch (e) {
+              handleFirestoreError(e, 'delete', 'audit_logs', auth);
+            }
+          }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+          gateLoadingMsg.style.display = 'none';
+          if (!user) {
+            activeAdminUser = null;
+            layoutRoot.style.display = 'none';
+            authGate.style.display = 'flex';
+            gateControls.style.display = 'grid';
+            gateUnauthBox.style.display = 'none';
+            gateSubText.textContent = 'يلزم تسجيل دخول المشرف للوصول إلى قاعدة البيانات.';
+            return;
+          }
+
+          const ok = await verifyAdmin(db, user);
+          if (!ok) {
+            activeAdminUser = null;
+            layoutRoot.style.display = 'none';
+            authGate.style.display = 'flex';
+            gateControls.style.display = 'grid';
+            gateUnauthEmail.textContent = 'الحساب المسجل (' + (user.email || '') + ') لا يملك صلاحيات الإدارة.';
+            gateUnauthBox.style.display = 'block';
+            gateSubText.textContent = 'الحساب المسجل غير مخول.';
+            return;
+          }
+
+          activeAdminUser = user;
+          window.__adminActorName = user.displayName || user.email || 'المشرف العام';
+          adminUserEmailText.textContent = user.email || '';
+          adminUserBadge.style.display = 'block';
+          authGate.style.display = 'none';
+          layoutRoot.style.display = 'flex';
+          await loadCloudDashboard(user);
+        });
+
+        gateGoogleSignInBtn.addEventListener('click', async () => {
+          gateErrorBox.style.display = 'none';
+          gateGoogleSignInBtn.disabled = true;
+          try {
+            await signInWithPopup(auth, provider);
+          } catch (err) {
+            const msg = err && err.message ? err.message : '';
+            if (!msg.includes('popup-closed-by-user')) {
+              gateErrorBox.textContent = 'تعذر إتمام تسجيل الدخول عبر Google.';
+              gateErrorBox.style.display = 'block';
+            }
+          } finally {
+            gateGoogleSignInBtn.disabled = false;
+          }
+        });
+
+        async function doSignOut() {
+          await signOut(auth);
+        }
+        gateSignOutBtn.addEventListener('click', doSignOut);
+        sidebarSignOutBtn.addEventListener('click', doSignOut);
+      } catch (err) {
+        gateLoadingMsg.style.display = 'none';
+        gateControls.style.display = 'grid';
+        gateErrorBox.textContent = 'تعذر تهيئة الاتصال السحابي. افتح الموقع عبر الخادم أو النطاق الرسمي.';
+        gateErrorBox.style.display = 'block';
+      }
     })();
   </script>
 </body>

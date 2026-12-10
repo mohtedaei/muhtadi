@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Cairo, Tajawal } from 'next/font/google';
+import { FirestoreErrorBoundary } from '@/components/FirestoreErrorBoundary';
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
@@ -34,7 +35,7 @@ export default function AdminLayout({
         fontFamily: 'var(--font-cairo), var(--font-tajawal), system-ui, sans-serif',
       }}
     >
-      {children}
+      <FirestoreErrorBoundary>{children}</FirestoreErrorBoundary>
     </div>
   );
 }

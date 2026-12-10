@@ -1,3 +1,4 @@
+import { FirestoreErrorBoundary } from '@/components/FirestoreErrorBoundary';
 import GlobalArchiveTools from '@/components/GlobalArchiveTools';
 import AudioArchiveSection from '@/components/AudioArchiveSection';
 import BiographySection from '@/components/BiographySection';
@@ -12,21 +13,23 @@ import VideoAndSermonsSection from '@/components/VideoAndSermonsSection';
 
 export default function HomePage() {
   return (
-    <ScholarProvider>
-      <div className="flex min-h-screen flex-col">
-        <GlobalArchiveTools />
-        <SiteHeader />
-        <main className="flex-1">
-          <HeroSection />
-          <BiographySection />
-          <AudioArchiveSection />
-          <VideoAndSermonsSection />
-          <BooksSection />
-          <GallerySection />
-          <QASection />
-        </main>
-        <SiteFooter />
-      </div>
-    </ScholarProvider>
+    <FirestoreErrorBoundary>
+      <ScholarProvider>
+        <div className="flex min-h-screen flex-col">
+          <GlobalArchiveTools />
+          <SiteHeader />
+          <main className="flex-1">
+            <HeroSection />
+            <BiographySection />
+            <AudioArchiveSection />
+            <VideoAndSermonsSection />
+            <BooksSection />
+            <GallerySection />
+            <QASection />
+          </main>
+          <SiteFooter />
+        </div>
+      </ScholarProvider>
+    </FirestoreErrorBoundary>
   );
 }

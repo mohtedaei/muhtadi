@@ -13,7 +13,8 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import type { QACategory } from '@/lib/cms-types';
-import { submitCmsInquiry } from '@/lib/cms-client';
+import { broadcastCmsUpdate } from '@/lib/cms-client';
+import { submitVisitorInquiryToFirestore } from '@/lib/cms-firestore';
 import { useScholar } from './ScholarProviders';
 
 const QA_CATEGORIES: QACategory[] = [
@@ -57,7 +58,7 @@ function getQuestionsServerSnapshot(): string {
 }
 
 export default function QASection() {
-  const { cms, refreshCms } = useScholar();
+  const { cms } = useScholar();
   const [selectedCategory, setSelectedCategory] = useState<QACategory>('الكل');
   const [searchQuery, setSearchQuery] = useState('');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
@@ -128,7 +129,7 @@ export default function QASection() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = questionText.trim();
     if (cleaned.length < 10) {
@@ -148,21 +149,24 @@ export default function QASection() {
       }),
     };
 
-    const updated = [newItem, ...userQuestions];
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      window.dispatchEvent(new Event(STORAGE_EVENT));
+      await submitVisitorInquiryToFirestore(newItem);
+      const updated = [newItem, ...userQuestions];
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        window.dispatchEvent(new Event(STORAGE_EVENT));
+      } catch {
+        // Ignore storage errors
+      }
+      broadcastCmsUpdate();
+      setQuestionText('');
+      setSenderName('');
+      setFormError('');
+      setSubmittedNotice(true);
+      window.setTimeout(() => setSubmittedNotice(false), 5000);
     } catch {
-      // Ignore storage errors
+      setFormError('تعذر إرسال السؤال إلى قاعدة البيانات، يرجى المحاولة مجدداً.');
     }
-
-    void submitCmsInquiry(newItem).then(() => refreshCms());
-
-    setQuestionText('');
-    setSenderName('');
-    setFormError('');
-    setSubmittedNotice(true);
-    window.setTimeout(() => setSubmittedNotice(false), 5000);
   };
 
   return (
