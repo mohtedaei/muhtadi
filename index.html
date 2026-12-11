@@ -2005,6 +2005,13 @@
     ];
 
     const BOOK_BINDINGS = ['#142D46', '#13342C', '#4C1C24', '#4A321F', '#222831'];
+    const BOOK_PALETTE_MAP = {
+      lapis: '#142D46',
+      emerald: '#13342C',
+      crimson: '#4C1C24',
+      amber: '#4A321F',
+      obsidian: '#222831'
+    };
     let BOOKS = [
       { id: 'b1', title: 'قصص وخواطر من أخلاقيات علماء الدين', cat: 'الأخلاق والسير', vol: 'طبعات متعددة · واسع الانتشار', syn: 'مجموعة منتقاة من المواقف التربوية والقصص الواقعية في الزهد والتواضع والورع وحسن الخلق لدى كبار علماء الأمة.', topics: ['تواضع العلماء مع الناس', 'الورع عن الشبهات', 'الرفق بالطلبة والفقراء'], url: 'https://www.google.com/search?q=%D9%82%D8%B5%D8%B5+%D9%88%D8%AE%D9%88%D8%A7%D8%B7%D8%B1+%D9%85%D9%86+%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%8A%D8%A7%D8%AA+%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%AF%D9%8A%D9%86+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
       { id: 'b2', title: 'علماء البحرين.. دروس وعبر', cat: 'التاريخ والتراجم', vol: 'دراسة تاريخية وتوثيقية', syn: 'توثيق تاريخي شامل لسير أعلام البحرين وفقهائها ومحدثيها عبر القرون، مع استخلاص الدروس العلمية والجهادية من عطائهم.', topics: ['جذور الحركة العلمية في البحرين', 'تراجم الفقهاء والمحدثين', 'أثرهم في الثقافة الإسلامية'], url: 'https://www.google.com/search?q=%D8%B9%D9%84%D9%85%D8%A7%D8%A1+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86+%D8%AF%D8%B1%D9%88%D8%B3+%D9%88%D8%B9%D8%A8%D8%B1+%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A' },
@@ -2532,40 +2539,54 @@
       const cur = list.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
       if (!cur) return;
 
-      byId('bookShelf').innerHTML = list.map((b, i) => `
+      byId('bookShelf').innerHTML = list.map((b, i) => {
+        const bgCol = (b.palette && b.palette !== 'auto' && BOOK_PALETTE_MAP[b.palette]) || BOOK_BINDINGS[i % BOOK_BINDINGS.length];
+        const hasCover = !!(b.coverUrl && String(b.coverUrl).trim());
+        const coverHtml = hasCover
+          ? `<img src="${escHtml(b.coverUrl)}" alt="${escHtml(b.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;" /><div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top, rgba(10,22,34,0.95) 0%, rgba(10,22,34,0.35) 55%, rgba(10,22,34,0.55) 100%);"></div>`
+          : '';
+        return `
         <div class="perspective-book">
-          <button type="button" onclick="selectBook('${b.id}')" class="book-3d ${cur.id === b.id ? 'selected' : ''}" style="background:${BOOK_BINDINGS[i % BOOK_BINDINGS.length]};">
-            <div style="display:flex;justify-content:space-between;width:100%;border-bottom:1px solid rgba(200,155,84,0.3);padding-bottom:0.5rem;font-size:10px;" class="tabular-nums">
+          <button type="button" onclick="selectBook('${b.id}')" class="book-3d ${cur.id === b.id ? 'selected' : ''}" style="background:${bgCol};position:relative;overflow:hidden;">
+            ${coverHtml}
+            <div style="position:relative;z-index:2;display:flex;justify-content:space-between;width:100%;border-bottom:1px solid rgba(200,155,84,0.3);padding-bottom:0.5rem;font-size:10px;" class="tabular-nums">
               <span style="color:#E2B974;">${pad2(i + 1)}</span>
-              <span style="color:#D5CEC0;">${b.cat}</span>
+              <span style="color:#D5CEC0;">${escHtml(b.cat)}</span>
             </div>
-            <div style="margin:auto 0;padding:0.5rem 0;">
-              <h3 class="font-editorial" style="font-size:1.125rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${b.title}</h3>
+            <div style="position:relative;z-index:2;margin:auto 0;padding:0.5rem 0;">
+              <h3 class="font-editorial" style="font-size:1.125rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${escHtml(b.title)}</h3>
             </div>
-            <div style="width:100%;border-top:1px solid rgba(200,155,84,0.3);padding-top:0.5rem;font-size:10px;color:#D5CEC0;">الشيخ عبدالعظيم المهتدي</div>
+            <div style="position:relative;z-index:2;width:100%;border-top:1px solid rgba(200,155,84,0.3);padding-top:0.5rem;font-size:10px;color:#D5CEC0;">الشيخ عبدالعظيم المهتدي</div>
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       const isSaved = state.savedBooks.has(cur.id);
+      const curHasCover = !!(cur.coverUrl && String(cur.coverUrl).trim());
       byId('bookInspector').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:0.75rem;">
           <span style="font-size:0.75rem;font-weight:600;color:#E2B974;">البطاقة الببليوغرافية للكتاب المختار</span>
           <button type="button" onclick="toggleSaveBook('${cur.id}')" style="display:inline-flex;align-items:center;gap:0.3rem;border-radius:4px;border:1px solid ${isSaved ? '#C89B54' : 'rgba(200,155,84,0.3)'};background:${isSaved ? '#C89B54' : 'transparent'};color:${isSaved ? '#0A1622' : '#D5CEC0'};padding:0.25rem 0.625rem;font-size:11px;font-weight:500;cursor:pointer;">${isSaved ? ICONS.bookmarkFilled + '<span>محفوظ للقراءة</span>' : ICONS.bookmark + '<span>حفظ</span>'}</button>
         </div>
         <div style="margin-top:1.25rem;">
-          <div style="font-size:0.75rem;color:#E2B974;">${cur.cat} · ${cur.vol}</div>
-          <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.65rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
-          <p style="margin-top:1rem;font-size:0.875rem;line-height:1.85;color:#D5CEC0;">${cur.syn}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;">
+            ${curHasCover ? `<div style="width:7.5rem;aspect-ratio:3/4;flex-shrink:0;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.45);background:#0A1622;"><img src="${escHtml(cur.coverUrl)}" alt="${escHtml(cur.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>` : ''}
+            <div style="min-width:0;flex:1 1 12rem;">
+              <div style="font-size:0.75rem;color:#E2B974;">${escHtml(cur.cat)} · ${escHtml(cur.vol)}</div>
+              <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.65rem;font-weight:700;color:#FFFFFF;">${escHtml(cur.title)}</h3>
+            </div>
+          </div>
+          <p style="margin-top:1rem;font-size:0.875rem;line-height:1.85;color:#D5CEC0;">${escHtml(cur.syn)}</p>
           <div style="margin-top:1.25rem;border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:1rem;">
             <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">أبرز محاور الكتاب</h4>
             <ul style="list-style:none;margin:0.625rem 0 0;padding:0;display:grid;gap:0.5rem;">
-              ${cur.topics.map((t, idx) => `<li style="display:flex;gap:0.625rem;font-size:0.75rem;color:#F8F4EC;"><span class="font-editorial tabular-nums" style="font-size:0.875rem;font-weight:700;color:#E2B974;">${pad2(idx + 1)}.</span><span>${t}</span></li>`).join('')}
+              ${cur.topics.map((t, idx) => `<li style="display:flex;gap:0.625rem;font-size:0.75rem;color:#F8F4EC;"><span class="font-editorial tabular-nums" style="font-size:0.875rem;font-weight:700;color:#E2B974;">${pad2(idx + 1)}.</span><span>${escHtml(t)}</span></li>`).join('')}
             </ul>
           </div>
           <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1rem;">
             <button type="button" onclick="copyCitation('${cur.id}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0A1622;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;cursor:pointer;">نسخ التوثيق</button>
-            <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold">البحث والتحميل في قوقل ↗</a>
+            <a href="${escHtml(cur.url)}" target="_blank" rel="noopener noreferrer" class="btn-gold">البحث والتحميل في قوقل ↗</a>
           </div>
         </div>
       `;
@@ -2934,15 +2955,21 @@
           if (!SERMONS.some(s => s.id === state.activeSermonId)) state.activeSermonId = SERMONS[0].id;
         }
         if (Array.isArray(cms.books) && cms.books.length) {
-          BOOKS = cms.books.map(b => ({
-            id: b.id,
-            title: b.title,
-            cat: b.category,
-            vol: b.volumesOrPages || '',
-            syn: b.synopsis || '',
-            topics: Array.isArray(b.topics) ? b.topics : [],
-            url: b.searchUrl || '#'
-          }));
+          BOOKS = cms.books.map(b => {
+            const hasCustom = b.coverImageUrl && String(b.coverImageUrl).trim();
+            const hasKey = b.coverImageKey && b.coverImageKey !== 'none';
+            return {
+              id: b.id,
+              title: b.title,
+              cat: b.category,
+              vol: b.volumesOrPages || '',
+              syn: b.synopsis || '',
+              topics: Array.isArray(b.topics) ? b.topics : [],
+              url: b.searchUrl || '#',
+              palette: b.coverPaletteKey || 'auto',
+              coverUrl: (hasCustom || hasKey) ? resolveCmsImg(b.coverImageKey, b.coverImageUrl) : ''
+            };
+          });
           if (!BOOKS.some(b => b.id === state.activeBookId)) state.activeBookId = BOOKS[0].id;
         }
         if (Array.isArray(cms.gallery) && cms.gallery.length) {

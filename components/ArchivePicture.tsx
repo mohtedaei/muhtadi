@@ -17,7 +17,10 @@ export default function ArchivePicture({
   priority = false,
   className = '',
 }: ArchivePictureProps) {
-  if (typeof src === 'string' && /^https?:\/\//i.test(src)) {
+  if (
+    typeof src === 'string' &&
+    (/^https?:\/\//i.test(src) || /^data:image\//i.test(src))
+  ) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img

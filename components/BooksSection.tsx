@@ -9,7 +9,13 @@ import {
   ExternalLink,
   Search,
 } from 'lucide-react';
-import type { BookCategory, ScholarBookItem } from '@/lib/cms-types';
+import type {
+  BookCategory,
+  BookCoverPalette,
+  ScholarBookItem,
+} from '@/lib/cms-types';
+import { resolveArchiveImage } from '@/lib/image-registry';
+import ArchivePicture from './ArchivePicture';
 import { useScholar } from './ScholarProviders';
 
 const BOOK_CATEGORIES: BookCategory[] = [
@@ -28,6 +34,37 @@ const BINDING_PALETTES = [
   { bg: 'bg-[#4A321F]', border: 'border-[#C89B54]/45', accent: 'text-[#E2B974]' },
   { bg: 'bg-[#222831]', border: 'border-[#C89B54]/45', accent: 'text-[#E2B974]' },
 ];
+
+const PALETTE_BY_KEY: Record<
+  Exclude<BookCoverPalette, 'auto'>,
+  (typeof BINDING_PALETTES)[number]
+> = {
+  lapis: BINDING_PALETTES[0],
+  emerald: BINDING_PALETTES[1],
+  crimson: BINDING_PALETTES[2],
+  amber: BINDING_PALETTES[3],
+  obsidian: BINDING_PALETTES[4],
+};
+
+function resolveBookCover(book: ScholarBookItem) {
+  const custom = book.coverImageUrl?.trim();
+  if (custom) return custom;
+  if (book.coverImageKey && book.coverImageKey !== 'none') {
+    return resolveArchiveImage(book.coverImageKey);
+  }
+  return null;
+}
+
+function resolveBookPalette(book: ScholarBookItem, index: number) {
+  if (
+    book.coverPaletteKey &&
+    book.coverPaletteKey !== 'auto' &&
+    PALETTE_BY_KEY[book.coverPaletteKey]
+  ) {
+    return PALETTE_BY_KEY[book.coverPaletteKey];
+  }
+  return BINDING_PALETTES[index % BINDING_PALETTES.length];
+}
 
 export default function BooksSection() {
   const { cms } = useScholar();
@@ -55,6 +92,7 @@ export default function BooksSection() {
 
   const selectedBook =
     books.find((b) => b.id === selectedBookId) ?? filteredBooks[0] ?? books[0];
+  const selectedCover = selectedBook ? resolveBookCover(selectedBook) : null;
 
   const toggleSaveBook = (id: string) => {
     setSavedBookIds((prev) =>
@@ -158,33 +196,50 @@ export default function BooksSection() {
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                 {filteredBooks.map((book, index) => {
-                  const palette = BINDING_PALETTES[index % BINDING_PALETTES.length];
+                  const palette = resolveBookPalette(book, index);
+                  const coverSrc = resolveBookCover(book);
                   const isActive = selectedBook ? selectedBook.id === book.id : false;
                   return (
                     <div key={book.id} className="perspective-book">
                       <button
                         type="button"
                         onClick={() => setSelectedBookId(book.id)}
-                        className={`book-3d relative flex aspect-[3/4] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-md border-2 p-3 text-right text-[#F8F4EC] shadow-md sm:p-4 ${palette.bg} ${
+                        className={`book-3d group relative flex aspect-[3/4] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-md border-2 p-3 text-right text-[#F8F4EC] shadow-md sm:p-4 ${palette.bg} ${
                           isActive
                             ? 'ring-2 ring-[#C89B54] ring-offset-2 ring-offset-[#ECE3D1] border-[#E2B974]'
                             : palette.border
                         }`}
                       >
-                        <div className="flex items-center justify-between border-b border-[#C89B54]/30 pb-1.5 text-[10px] tabular-nums sm:pb-2">
+                        {coverSrc && (
+                          <>
+                            <ArchivePicture
+                              src={coverSrc}
+                              alt={book.title}
+                              fill
+                              sizes="(max-width: 640px) 50vw, 25vw"
+                              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-gradient-to-t from-[#0A1622]/95 via-[#0A1622]/35 to-[#0A1622]/55"
+                            />
+                          </>
+                        )}
+
+                        <div className="relative z-10 flex items-center justify-between border-b border-[#C89B54]/30 pb-1.5 text-[10px] tabular-nums sm:pb-2">
                           <span className={palette.accent}>
                             {String(index + 1).padStart(2, '0')}
                           </span>
                           <span className="truncate text-[#D5CEC0]">{book.category}</span>
                         </div>
 
-                        <div className="my-auto py-1.5 sm:py-2">
-                          <h3 className="font-editorial text-sm font-bold leading-snug text-white sm:text-lg">
+                        <div className="relative z-10 my-auto py-1.5 sm:py-2">
+                          <h3 className="font-editorial text-sm font-bold leading-snug text-white drop-shadow-xs sm:text-lg">
                             {book.title}
                           </h3>
                         </div>
 
-                        <div className="border-t border-[#C89B54]/30 pt-1.5 text-[10px] text-[#D5CEC0] sm:pt-2">
+                        <div className="relative z-10 border-t border-[#C89B54]/30 pt-1.5 text-[10px] text-[#D5CEC0] sm:pt-2">
                           الشيخ عبدالعظيم المهتدي
                         </div>
                       </button>
@@ -238,12 +293,27 @@ export default function BooksSection() {
                   transition={{ duration: 0.18 }}
                   className="mt-5"
                 >
-                  <div className="text-xs text-[#E2B974]">
-                    {selectedBook.category} · {selectedBook.volumesOrPages}
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    {selectedCover && (
+                      <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-md border border-[#C89B54]/45 bg-[#0A1622] shadow-md sm:w-32">
+                        <ArchivePicture
+                          src={selectedCover}
+                          alt={selectedBook.title}
+                          fill
+                          sizes="128px"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs text-[#E2B974]">
+                        {selectedBook.category} · {selectedBook.volumesOrPages}
+                      </div>
+                      <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-white sm:text-3xl">
+                        {selectedBook.title}
+                      </h3>
+                    </div>
                   </div>
-                  <h3 className="mt-1.5 font-editorial text-xl font-bold leading-snug text-white sm:text-3xl">
-                    {selectedBook.title}
-                  </h3>
 
                   <p className="mt-4 text-sm leading-[1.85] text-[#D5CEC0]">
                     {selectedBook.synopsis}

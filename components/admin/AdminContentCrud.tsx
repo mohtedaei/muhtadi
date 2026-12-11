@@ -7,12 +7,14 @@ import {
   Save,
   Search,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type {
   AgencyItem,
   AudioLectureItem,
   BioStageItem,
+  BookCoverPalette,
   CmsState,
   FridaySermonItem,
   GalleryPlateItem,
@@ -123,6 +125,71 @@ function textToChapters(val: string): { time: string; label: string }[] {
         label: (labelParts.join('|') || timePart || 'فقرة').trim(),
       };
     });
+}
+
+const BOOK_PALETTE_LABELS: { key: BookCoverPalette; label: string; bg: string }[] = [
+  { key: 'auto', label: 'تلقائي (متدرج حسب الترتيب)', bg: '#142D46' },
+  { key: 'lapis', label: 'كحلي لازوردي', bg: '#142D46' },
+  { key: 'emerald', label: 'أخضر زمردي', bg: '#13342C' },
+  { key: 'crimson', label: 'عنابي تراثي', bg: '#4C1C24' },
+  { key: 'amber', label: 'بني جلدي دافئ', bg: '#4A321F' },
+  { key: 'obsidian', label: 'أسود فاخر', bg: '#222831' },
+];
+
+function getBookCoverSrc(book: ScholarBookItem) {
+  const custom = book.coverImageUrl?.trim();
+  if (custom) return custom;
+  if (book.coverImageKey && book.coverImageKey !== 'none') {
+    return resolveArchiveImage(book.coverImageKey);
+  }
+  return null;
+}
+
+function getBookSwatchColor(book: ScholarBookItem, idx = 0) {
+  const paletteMap: Record<Exclude<BookCoverPalette, 'auto'>, string> = {
+    lapis: '#142D46',
+    emerald: '#13342C',
+    crimson: '#4C1C24',
+    amber: '#4A321F',
+    obsidian: '#222831',
+  };
+  if (book.coverPaletteKey && book.coverPaletteKey !== 'auto') {
+    return paletteMap[book.coverPaletteKey];
+  }
+  const list = ['#142D46', '#13342C', '#4C1C24', '#4A321F', '#222831'];
+  return list[idx % list.length];
+}
+
+function compressBookCoverImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة'));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error('صيغة الصورة غير مدعومة'));
+      img.onload = () => {
+        const maxW = 480;
+        const maxH = 640;
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result ?? ''));
+          return;
+        }
+        ctx.fillStyle = '#0A1622';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = String(reader.result ?? '');
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 export default function AdminContentCrud({
@@ -272,6 +339,9 @@ export default function AdminContentCrud({
         topics: [],
         searchUrl: 'https://www.google.com/search?q=',
         featured: false,
+        coverPaletteKey: 'auto',
+        coverImageKey: 'none',
+        coverImageUrl: '',
       });
       return;
     }
@@ -905,53 +975,86 @@ export default function AdminContentCrud({
 
       {section === 'books' && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredBooks.map((book) => (
-            <div
-              key={book.id}
-              className="flex items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs"
-            >
-              <div>
-                <span className="text-xs font-bold text-[#0A3634]">
-                  {book.category} ·{' '}
-                  <span className="text-[#6B7280]">{book.volumesOrPages}</span>
-                </span>
-                <h3 className="mt-1 text-base font-extrabold text-[#111827]">
-                  {book.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4B5563]">
-                  {book.synopsis}
-                </p>
+          {filteredBooks.map((book, idx) => {
+            const coverSrc = getBookCoverSrc(book);
+            return (
+              <div
+                key={book.id}
+                className="flex items-start justify-between gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div
+                    className="relative aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-lg border border-[#D4A338]/50 shadow-xs"
+                    style={{ backgroundColor: getBookSwatchColor(book, idx) }}
+                  >
+                    {coverSrc ? (
+                      <ArchivePicture
+                        src={coverSrc}
+                        alt={book.title}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col justify-between p-1.5 text-[8px] font-bold text-[#F8F4EC]">
+                        <span className="text-[#E2B974] tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="line-clamp-3 leading-tight">
+                          {book.title}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-[#0A3634]">
+                      {book.category} ·{' '}
+                      <span className="text-[#6B7280]">{book.volumesOrPages}</span>
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-[#111827]">
+                      {book.title}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4B5563]">
+                      {book.synopsis}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNewRecord(false);
+                      setListTextBuffer(book.topics.join('\n'));
+                      setEditBook({
+                        coverPaletteKey: 'auto',
+                        coverImageKey: 'none',
+                        coverImageUrl: '',
+                        ...book,
+                      });
+                    }}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#0A3634]"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  {renderDeleteControl(book.id, async () => {
+                    setConfirmDeleteId(null);
+                    await onSaveState(
+                      {
+                        ...cms,
+                        books: cms.books.filter((b) => b.id !== book.id),
+                      },
+                      {
+                        action: 'حذف كتاب من الخزانة',
+                        section: 'الكتب والمؤلفات',
+                        details: book.title,
+                        kind: 'delete',
+                      }
+                    );
+                  })}
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsNewRecord(false);
-                    setListTextBuffer(book.topics.join('\n'));
-                    setEditBook(book);
-                  }}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#0A3634]"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-                {renderDeleteControl(book.id, async () => {
-                  setConfirmDeleteId(null);
-                  await onSaveState(
-                    {
-                      ...cms,
-                      books: cms.books.filter((b) => b.id !== book.id),
-                    },
-                    {
-                      action: 'حذف كتاب من الخزانة',
-                      section: 'الكتب والمؤلفات',
-                      details: book.title,
-                      kind: 'delete',
-                    }
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -1483,6 +1586,139 @@ export default function AdminContentCrud({
             <Field label="الطبعة / السنة" value={editBook.yearOrEdition} onChange={(v) => setEditBook({ ...editBook, yearOrEdition: v })} required />
           </div>
           <Field label="رابط البحث والتحميل" value={editBook.searchUrl} onChange={(v) => setEditBook({ ...editBook, searchUrl: v })} required dir="ltr" />
+
+          {/* Book Cover & Image Manager */}
+          <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
+            <div className="flex items-start gap-3.5">
+              <div
+                className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-lg border-2 border-[#C89B54]/60 shadow-sm"
+                style={{ backgroundColor: getBookSwatchColor(editBook) }}
+              >
+                {getBookCoverSrc(editBook) ? (
+                  <ArchivePicture
+                    src={getBookCoverSrc(editBook)!}
+                    alt={editBook.title || 'غلاف الكتاب'}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col justify-between p-2 text-[9px] font-bold text-[#F8F4EC]">
+                    <span className="text-[#E2B974]">غلاف</span>
+                    <span className="line-clamp-3 leading-snug">
+                      {editBook.title || 'عنوان الكتاب'}
+                    </span>
+                    <span className="text-[7px] text-[#D5CEC0]">المهتدي</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex-1 space-y-2.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#374151]">
+                    لون الغلاف الجلدي
+                  </label>
+                  <select
+                    value={editBook.coverPaletteKey ?? 'auto'}
+                    onChange={(e) =>
+                      setEditBook({
+                        ...editBook,
+                        coverPaletteKey: e.target.value as BookCoverPalette,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs focus:border-[#0A3634] focus:outline-none"
+                  >
+                    {BOOK_PALETTE_LABELS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#374151]">
+                    اختيار صورة غلاف من الأرشيف
+                  </label>
+                  <select
+                    value={editBook.coverImageKey ?? 'none'}
+                    onChange={(e) =>
+                      setEditBook({
+                        ...editBook,
+                        coverImageKey: e.target.value,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs focus:border-[#0A3634] focus:outline-none"
+                  >
+                    <option value="none">بدون صورة (غلاف جلدي نصي)</option>
+                    {IMAGE_ASSET_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#0A3634]/25 bg-white px-3 py-1.5 text-xs font-bold text-[#0A3634] transition-colors hover:bg-[#0A3634]/5">
+                <Upload className="h-3.5 w-3.5" />
+                <span>رفع صورة غلاف من الجهاز</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await compressBookCoverImage(file);
+                      setEditBook((prev) =>
+                        prev ? { ...prev, coverImageUrl: compressed } : prev
+                      );
+                    } catch {
+                      // Ignore unsupported files
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+
+              {editBook.coverImageUrl?.trim() && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditBook({
+                      ...editBook,
+                      coverImageUrl: '',
+                      coverImageKey: 'none',
+                    })
+                  }
+                  className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  إزالة الصورة
+                </button>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[#6B7280]">
+                أو رابط صورة غلاف خارجي مخصص (URL)
+              </label>
+              <input
+                type="text"
+                dir="ltr"
+                value={editBook.coverImageUrl ?? ''}
+                onChange={(e) =>
+                  setEditBook({ ...editBook, coverImageUrl: e.target.value })
+                }
+                placeholder="https://... أو ارفع صورة من الزر أعلاه"
+                className="mt-1 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs focus:border-[#0A3634] focus:outline-none"
+              />
+            </div>
+          </div>
+
           <TextArea label="التعريف بالكتاب" value={editBook.synopsis} onChange={(v) => setEditBook({ ...editBook, synopsis: v })} rows={3} required />
           <TextArea label="أبرز المحاور (كل محور في سطر)" value={listTextBuffer} onChange={setListTextBuffer} rows={3} />
         </ModalFrame>

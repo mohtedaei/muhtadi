@@ -27,6 +27,14 @@ export type BookCategory =
   | 'التاريخ والتراجم'
   | 'الفقه والشباب';
 
+export type BookCoverPalette =
+  | 'auto'
+  | 'lapis'
+  | 'emerald'
+  | 'crimson'
+  | 'amber'
+  | 'obsidian';
+
 export type GalleryCategory =
   | 'الكل'
   | 'بورتريه'
@@ -133,6 +141,9 @@ export interface ScholarBookItem {
   topics: string[];
   searchUrl: string;
   featured?: boolean;
+  coverPaletteKey?: BookCoverPalette;
+  coverImageKey?: string;
+  coverImageUrl?: string;
 }
 
 export interface GalleryPlateItem {

@@ -448,6 +448,29 @@
         return assetPrefix + found.path;
       }
 
+      var BOOK_PALETTE_OPTIONS = [
+        ['auto', 'تلقائي (متدرج حسب الترتيب)', '#142D46'],
+        ['lapis', 'كحلي لازوردي', '#142D46'],
+        ['emerald', 'أخضر زمردي', '#13342C'],
+        ['crimson', 'عنابي تراثي', '#4C1C24'],
+        ['amber', 'بني جلدي دافئ', '#4A321F'],
+        ['obsidian', 'أسود فاخر', '#222831']
+      ];
+
+      function resolveBookCoverSrc(b) {
+        if (b && b.coverImageUrl && String(b.coverImageUrl).trim()) return String(b.coverImageUrl).trim();
+        if (b && b.coverImageKey && b.coverImageKey !== 'none') return resolveImg(b.coverImageKey, '');
+        return '';
+      }
+
+      function resolveBookColor(b, idx) {
+        var key = b && b.coverPaletteKey;
+        var found = BOOK_PALETTE_OPTIONS.find(function (p) { return p[0] === key && p[0] !== 'auto'; });
+        if (found) return found[2];
+        var defaults = ['#142D46', '#13342C', '#4C1C24', '#4A321F', '#222831'];
+        return defaults[(idx || 0) % defaults.length];
+      }
+
       function nowLabel() {
         try {
           return new Date().toLocaleString('ar-BH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -1070,8 +1093,14 @@
           }).join('') + '</div>';
         } else if (tab === 'books') {
           var bList = cms.books.filter(function (b) { return !q || b.title.includes(q) || b.category.includes(q); });
-          body = '<div class="cards-grid-2">' + bList.map(function (b) {
-            return '<div class="item-card"><div><div style="font-size:0.72rem;font-weight:800;color:#0A3634;">' + esc(b.category) + ' · <span style="color:#6B7280;">' + esc(b.volumesOrPages) + '</span></div><h3 style="margin:0.2rem 0;font-size:0.95rem;">' + esc(b.title) + '</h3><p style="margin:0;font-size:0.76rem;color:#4B5563;">' + esc(b.synopsis) + '</p></div>' +
+          body = '<div class="cards-grid-2">' + bList.map(function (b, idx) {
+            var cov = resolveBookCoverSrc(b);
+            var bg = resolveBookColor(b, idx);
+            var thumb = '<div style="width:52px;aspect-ratio:3/4;border-radius:8px;border:1px solid rgba(200,155,84,0.5);background:' + bg + ';flex-shrink:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;">' +
+              (cov ? '<img src="' + esc(cov) + '" alt="' + esc(b.title) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />'
+                   : '<span style="font-size:8px;line-height:1.25;color:#F8F4EC;font-weight:700;">' + esc((b.title || '').slice(0, 22)) + '</span>') +
+              '</div>';
+            return '<div class="item-card"><div style="display:flex;gap:0.85rem;align-items:flex-start;min-width:0;">' + thumb + '<div style="min-width:0;"><div style="font-size:0.72rem;font-weight:800;color:#0A3634;">' + esc(b.category) + ' · <span style="color:#6B7280;">' + esc(b.volumesOrPages) + '</span></div><h3 style="margin:0.2rem 0;font-size:0.95rem;">' + esc(b.title) + '</h3><p style="margin:0;font-size:0.76rem;color:#4B5563;">' + esc(b.synopsis) + '</p></div></div>' +
               '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('books','" + b.id + "')") + delControls(b.id, "adminApp.delSectionItem('books','" + b.id + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (tab === 'gallery') {
@@ -1202,10 +1231,65 @@
         return fSel(idKey, 'اختيار صورة من الأرشيف', keyVal || 'scholarPortrait', IMAGE_OPTIONS.map(function (o) { return [o.key, o.label]; })) +
           fText(idUrl, 'أو رابط صورة خارجي مخصص (اختياري)', urlVal || '', false, 'ltr');
       }
+      function updateBookCoverPreview() {
+        var box = document.getElementById('bCoverPreview');
+        if (!box) return;
+        var pal = val('bPal') || 'auto';
+        var imgKey = val('bImgKey') || 'none';
+        var imgUrl = val('bImgUrl').trim();
+        var titleTxt = val('bTit').trim() || 'غلاف الكتاب';
+        var cov = resolveBookCoverSrc({ coverImageKey: imgKey, coverImageUrl: imgUrl });
+        box.style.backgroundColor = resolveBookColor({ coverPaletteKey: pal }, 0);
+        if (cov) {
+          box.innerHTML = '<img src="' + esc(cov) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;" />';
+        } else {
+          box.innerHTML = '<span style="font-size:9px;line-height:1.3;color:#F8F4EC;font-weight:700;padding:6px;text-align:center;">' + esc(titleTxt.slice(0, 32)) + '</span>';
+        }
+      }
+      function handleBookFileUpload(input) {
+        var file = input && input.files && input.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 480, maxH = 640;
+            var scale = Math.min(1, maxW / img.width, maxH / img.height);
+            var w = Math.max(1, Math.round(img.width * scale));
+            var h = Math.max(1, Math.round(img.height * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.fillStyle = '#0A1622';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var urlEl = document.getElementById('bImgUrl');
+              if (urlEl) urlEl.value = canvas.toDataURL('image/jpeg', 0.8);
+              updateBookCoverPreview();
+              showToast('تم تجهيز صورة الغلاف بنجاح — اضغط حفظ لاعتمادها');
+            }
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      }
+      function clearBookCoverImage() {
+        var kEl = document.getElementById('bImgKey');
+        var uEl = document.getElementById('bImgUrl');
+        if (kEl) kEl.value = 'none';
+        if (uEl) uEl.value = '';
+        updateBookCoverPreview();
+      }
       function val(id) { return (document.getElementById(id) || {}).value || ''; }
       function lines(str) { return str.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 
       window.adminApp = {
+        updateBookCoverPreview: updateBookCoverPreview,
+        handleBookFileUpload: handleBookFileUpload,
+        clearBookCoverImage: clearBookCoverImage,
         goTab: function (t) { ui.tab = t; ui.search = ''; ui.confirmDeleteId = null; sidebarEl.classList.remove('open'); renderAll(); },
         setBioTab: function (t) { ui.bioTab = t; ui.confirmDeleteId = null; renderAll(); },
         setMenuZone: function (z) { ui.menuZone = z; ui.confirmDeleteId = null; renderAll(); },
@@ -1419,13 +1503,33 @@
               persistState(next, { action: id ? 'تحديث خطبة جمعة' : 'إضافة خطبة جمعة', section: 'خطب الجمعة', details: item.title, kind: id ? 'update' : 'create' });
             });
           } else if (tab === 'books') {
-            var b = id ? cms.books.find(function (x) { return x.id === id; }) : { id: 'b-' + Date.now(), title: '', category: 'الفكر والعقيدة', volumesOrPages: 'مجلد واحد', yearOrEdition: 'طبعة محققة', synopsis: '', topics: [], searchUrl: 'https://www.google.com/' };
-            openModal(id ? 'تعديل كتاب' : 'إضافة كتاب', fText('bTit', 'عنوان الكتاب', b.title, true) + fSel('bCat', 'التصنيف', b.category, ['الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب']) + fText('bVol', 'المجلدات / الصفحات', b.volumesOrPages, true) + fText('bUrl', 'رابط البحث', b.searchUrl, true, 'ltr') + fArea('bSyn', 'التعريف', b.synopsis, 3, true) + fArea('bTop', 'المحاور (كل سطر محور)', (b.topics || []).join('\n'), 3), function () {
+            var b = id ? cms.books.find(function (x) { return x.id === id; }) : { id: 'b-' + Date.now(), title: '', category: 'الفكر والعقيدة', volumesOrPages: 'مجلد واحد', yearOrEdition: 'طبعة محققة', synopsis: '', topics: [], searchUrl: 'https://www.google.com/', coverPaletteKey: 'auto', coverImageKey: 'none', coverImageUrl: '' };
+            var coverBlock = '<div style="border:1px solid #E5E7EB;background:#F9FAFB;border-radius:12px;padding:0.85rem;display:grid;gap:0.7rem;">' +
+              '<div style="display:flex;gap:0.85rem;align-items:flex-start;">' +
+                '<div id="bCoverPreview" style="width:74px;aspect-ratio:3/4;border-radius:8px;border:2px solid rgba(200,155,84,0.65);position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>' +
+                '<div style="flex:1;display:grid;gap:0.55rem;">' +
+                  '<div class="field"><label>لون الغلاف الجلدي</label><select id="bPal" onchange="adminApp.updateBookCoverPreview()">' +
+                    BOOK_PALETTE_OPTIONS.map(function (p) { return '<option value="' + p[0] + '" ' + ((b.coverPaletteKey || 'auto') === p[0] ? 'selected' : '') + '>' + p[1] + '</option>'; }).join('') +
+                  '</select></div>' +
+                  '<div class="field"><label>صورة من الأرشيف المحلي</label><select id="bImgKey" onchange="adminApp.updateBookCoverPreview()">' +
+                    '<option value="none" ' + ((!b.coverImageKey || b.coverImageKey === 'none') ? 'selected' : '') + '>بدون صورة (غلاف جلدي نصي)</option>' +
+                    IMAGE_OPTIONS.map(function (o) { return '<option value="' + esc(o.key) + '" ' + (b.coverImageKey === o.key ? 'selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') +
+                  '</select></div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">' +
+                '<label class="btn-outline" style="cursor:pointer;font-size:0.74rem;padding:0.42rem 0.75rem;">رفع صورة غلاف من الجهاز<input type="file" accept="image/*" style="display:none;" onchange="adminApp.handleBookFileUpload(this)" /></label>' +
+                '<button type="button" class="btn-outline" style="font-size:0.74rem;padding:0.42rem 0.75rem;color:#BE123C;border-color:#FECDD3;" onclick="adminApp.clearBookCoverImage()">إزالة الصورة</button>' +
+              '</div>' +
+              '<div class="field"><label>أو رابط صورة غلاف خارجي مخصص (URL)</label><input type="text" id="bImgUrl" dir="ltr" value="' + esc(b.coverImageUrl || '') + '" placeholder="https://... أو ارفع صورة من الزر أعلاه" oninput="adminApp.updateBookCoverPreview()" /></div>' +
+            '</div>';
+            openModal(id ? 'تعديل كتاب' : 'إضافة كتاب', fText('bTit', 'عنوان الكتاب', b.title, true) + fSel('bCat', 'التصنيف', b.category, ['الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب']) + fText('bVol', 'المجلدات / الصفحات', b.volumesOrPages, true) + fText('bUrl', 'رابط البحث', b.searchUrl, true, 'ltr') + coverBlock + fArea('bSyn', 'التعريف', b.synopsis, 3, true) + fArea('bTop', 'المحاور (كل سطر محور)', (b.topics || []).join('\n'), 3), function () {
               var next = clone(cms);
-              var item = Object.assign({}, b, { title: val('bTit'), category: val('bCat'), volumesOrPages: val('bVol'), searchUrl: val('bUrl'), synopsis: val('bSyn'), topics: lines(val('bTop')) });
+              var item = Object.assign({}, b, { title: val('bTit'), category: val('bCat'), volumesOrPages: val('bVol'), searchUrl: val('bUrl'), coverPaletteKey: val('bPal') || 'auto', coverImageKey: val('bImgKey') || 'none', coverImageUrl: val('bImgUrl').trim(), synopsis: val('bSyn'), topics: lines(val('bTop')) });
               if (id) next.books = next.books.map(function (x) { return x.id === id ? item : x; }); else next.books.unshift(item);
               persistState(next, { action: id ? 'تحديث بيانات كتاب' : 'إضافة كتاب جديد', section: 'الكتب والمؤلفات', details: item.title, kind: id ? 'update' : 'create' });
             });
+            updateBookCoverPreview();
           } else if (tab === 'gallery') {
             var g = id ? cms.gallery.find(function (x) { return x.id === id; }) : { id: 'g-' + Date.now(), figureNumber: 'لوحة جديدة', title: '', caption: '', location: 'البحرين', category: 'بورتريه', imageKey: 'scholarPortrait', customImageUrl: '', aspectClass: 'aspect-[4/3]', focusTop: true };
             openModal(id ? 'تعديل لوحة صور' : 'إضافة لوحة صور', fText('gFig', 'رقم اللوحة', g.figureNumber, true) + fSel('gCat', 'التصنيف', g.category, ['بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات']) + fText('gTit', 'العنوان', g.title, true) + fText('gLoc', 'الموقع', g.location, true) + fArea('gCap', 'التعليق', g.caption, 2, true) + fImg('gKey', 'gUrl', g.imageKey, g.customImageUrl), function () {
