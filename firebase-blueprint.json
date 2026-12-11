@@ -37,6 +37,10 @@
           "type": "array",
           "description": "Founded institutions list (max 50)"
         },
+        "agencies": {
+          "type": "array",
+          "description": "Maraji authorizations and religious agencies list (max 50)"
+        },
         "audioLectures": {
           "type": "array",
           "description": "Audio archive lectures (max 100)"

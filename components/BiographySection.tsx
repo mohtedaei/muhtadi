@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
 import { resolveArchiveImage } from '@/lib/image-registry';
 import ArchivePicture from './ArchivePicture';
 import { useScholar } from './ScholarProviders';
@@ -10,12 +11,15 @@ import { useScholar } from './ScholarProviders';
 export default function BiographySection() {
   const { cms } = useScholar();
   const [activeStationIdx, setActiveStationIdx] = useState(0);
-  const [marginTab, setMarginTab] = useState<'mentors' | 'institutions'>('mentors');
+  const [marginTab, setMarginTab] = useState<
+    'mentors' | 'institutions' | 'agencies'
+  >('mentors');
 
   const stations = cms.bioStations;
   const stages = cms.bioStages;
   const mentors = cms.mentors;
   const institutions = cms.institutions;
+  const agencies = cms.agencies ?? DEFAULT_CMS_STATE.agencies;
 
   const safeStationIdx = stations.length > 0 ? activeStationIdx % stations.length : 0;
   const activeStation = stations[safeStationIdx];
@@ -236,7 +240,7 @@ export default function BiographySection() {
                   <button
                     type="button"
                     onClick={() => setMarginTab('mentors')}
-                    className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3.5 ${
+                    className={`cursor-pointer rounded px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
                       marginTab === 'mentors'
                         ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
                         : 'text-[#D5CEC0] hover:text-white'
@@ -247,13 +251,24 @@ export default function BiographySection() {
                   <button
                     type="button"
                     onClick={() => setMarginTab('institutions')}
-                    className={`cursor-pointer rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3.5 ${
+                    className={`cursor-pointer rounded px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
                       marginTab === 'institutions'
                         ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
                         : 'text-[#D5CEC0] hover:text-white'
                     }`}
                   >
                     المؤسسات المؤسَّسة
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMarginTab('agencies')}
+                    className={`cursor-pointer rounded px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3 ${
+                      marginTab === 'agencies'
+                        ? 'bg-[#C89B54] text-[#0A1622] font-semibold'
+                        : 'text-[#D5CEC0] hover:text-white'
+                    }`}
+                  >
+                    وكالات المراجع
                   </button>
                 </div>
               </div>
@@ -283,7 +298,7 @@ export default function BiographySection() {
                       </div>
                     ))}
                   </motion.dl>
-                ) : (
+                ) : marginTab === 'institutions' ? (
                   <motion.dl
                     key="institutions"
                     initial={{ opacity: 0 }}
@@ -302,6 +317,29 @@ export default function BiographySection() {
                         </dd>
                         <dd className="mt-1.5 text-sm leading-relaxed text-[#D5CEC0]">
                           {inst.role}
+                        </dd>
+                      </div>
+                    ))}
+                  </motion.dl>
+                ) : (
+                  <motion.dl
+                    key="agencies"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="mt-4 divide-y divide-[#C89B54]/15"
+                  >
+                    {agencies.map((agency) => (
+                      <div key={agency.id} className="py-4 first:pt-1 last:pb-1">
+                        <dt className="font-editorial text-lg font-bold text-[#F8F4EC]">
+                          {agency.marjaName}
+                        </dt>
+                        <dd className="mt-1 text-xs font-medium text-[#E2B974]">
+                          {agency.scope}
+                        </dd>
+                        <dd className="mt-1.5 text-sm leading-relaxed text-[#D5CEC0]">
+                          {agency.details}
                         </dd>
                       </div>
                     ))}

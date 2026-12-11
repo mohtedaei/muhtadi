@@ -1569,8 +1569,9 @@
             <div class="bio-aside-card">
               <div style="border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
                 <div class="tabs-bar" id="bioSideTabs" style="border:1px solid rgba(200,155,84,0.25);background:#0A1622;">
-                  <button type="button" class="tab-btn active" data-sidetab="mentors" style="background:#C89B54;color:#0A1622;font-weight:600;">المشايخ والأساتذة</button>
-                  <button type="button" class="tab-btn" data-sidetab="institutions" style="color:#D5CEC0;">المؤسسات المؤسَّسة</button>
+                  <button type="button" class="tab-btn active" data-sidetab="mentors" style="background:#C89B54;color:#0A1622;font-weight:600;padding:0.45rem 0.7rem;">المشايخ والأساتذة</button>
+                  <button type="button" class="tab-btn" data-sidetab="institutions" style="color:#D5CEC0;padding:0.45rem 0.7rem;">المؤسسات المؤسَّسة</button>
+                  <button type="button" class="tab-btn" data-sidetab="agencies" style="color:#D5CEC0;padding:0.45rem 0.7rem;">وكالات المراجع</button>
                 </div>
               </div>
               <div id="bioSideContent" style="margin-top:0.5rem;"></div>
@@ -1964,6 +1965,14 @@
       { name: 'مكتبة غريب الطف', loc: 'البحرين', role: 'مكتبة مرجعية تضم آلاف المصادر الإسلامية والتراثية والمنبرية.' }
     ];
 
+    let AGENCIES = [
+      {
+        marjaName: 'وكالة سماحة المرجع الديني السيد صادق الحسيني الشيرازي',
+        scope: 'وكالة شرعية في الأمور الحسبية والحقوق الشرعية وتوجيه المؤمنين',
+        details: 'وكالة شرعية معتمدة من مكتب سماحة المرجع الديني الأعلى آية الله العظمى السيد صادق الحسيني الشيرازي (دام ظله) للتصدي للأمور الحسبية وإرشاد المؤمنين.'
+      }
+    ];
+
     let AUDIO = [
       { id: 'sv-1', code: 'Kb52b', title: 'التعامل الشرعي في الموقف', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 1388, dur: '٢٣:٠٨', sum: 'محاضرة توجيهية في ضوابط الموقف الشرعي والأخلاقي للمؤمن عند الفتن والأزمات، وضرورة تحكيم البصيرة والعقل والورع في الحكم على الأحداث.', pts: ['معيار التكليف الشرعي في المواقف العامة والخاصة.', 'اجتناب التسرع والعاطفة غير المنضبطة بالشرع.', 'صيانة الدين وكرامة المؤمن عند الاختلاف.'], streamUrl: 'https://shiavoice.com/stream-Kb52b', playUrl: 'https://shiavoice.com/play-Kb52b' },
       { id: 'sv-2', code: 'KI2Vf', title: 'النقد بين الجائز منه والممنوع', cat: 'الأخلاق والسلوك', plat: 'صوت الشيعة · محاضرات متفرقة', durSec: 2518, dur: '٤١:٥٨', sum: 'دراسة معمقة في الفرق الجوهري بين النقد العلمي البنّاء الهادف إلى الإصلاح وبين التسقيط والغيبة والتشهير المحرّم شرعاً.', pts: ['ضوابط النصيحة والنقد الموضوعي للفكرة لا للشخص.', 'خطورة التسقيط المعنوي وتفكيك الثقة في المجتمع.', 'أدب الاختلاف وصيانة الأعراض في الكلمة والكتابة.'], streamUrl: 'https://shiavoice.com/stream-KI2Vf', playUrl: 'https://shiavoice.com/play-KI2Vf' },
@@ -2178,8 +2187,10 @@
       byId('bioStageCap').textContent = activeJ.cap;
 
       byId('bioSideContent').innerHTML = state.bioSideTab === 'mentors'
-        ? MENTORS.map(m => `<div style="padding:0.875rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${m.name}</div><div class="tabular-nums" style="margin-top:0.25rem;font-size:0.75rem;color:#D5CEC0;">${m.hawza} · ${m.subjects} · <span style="color:#E2B974;">${m.period}</span></div></div>`).join('')
-        : INSTITUTIONS.map(ins => `<div style="padding:1rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${ins.name}</div><div style="margin-top:0.25rem;font-size:0.75rem;font-weight:500;color:#E2B974;">${ins.loc}</div><div style="margin-top:0.375rem;font-size:0.875rem;color:#D5CEC0;">${ins.role}</div></div>`).join('');
+        ? MENTORS.map(m => `<div style="padding:0.875rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${escHtml(m.name)}</div><div class="tabular-nums" style="margin-top:0.25rem;font-size:0.75rem;color:#D5CEC0;">${escHtml(m.hawza)} · ${escHtml(m.subjects)} · <span style="color:#E2B974;">${escHtml(m.period)}</span></div></div>`).join('')
+        : state.bioSideTab === 'institutions'
+          ? INSTITUTIONS.map(ins => `<div style="padding:1rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${escHtml(ins.name)}</div><div style="margin-top:0.25rem;font-size:0.75rem;font-weight:500;color:#E2B974;">${escHtml(ins.loc)}</div><div style="margin-top:0.375rem;font-size:0.875rem;color:#D5CEC0;">${escHtml(ins.role)}</div></div>`).join('')
+          : AGENCIES.map(ag => `<div style="padding:1rem 0;border-bottom:1px solid rgba(200,155,84,0.15);"><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${escHtml(ag.marjaName)}</div><div style="margin-top:0.25rem;font-size:0.75rem;font-weight:500;color:#E2B974;">${escHtml(ag.scope)}</div><div style="margin-top:0.375rem;font-size:0.875rem;color:#D5CEC0;">${escHtml(ag.details)}</div></div>`).join('');
     }
     window.setJourney = (i) => { state.journeyIdx = i; renderBio(); };
     window.selectBioStage = (id) => { const idx = JOURNEY.findIndex(j => j.stage === id); if (idx !== -1) { state.journeyIdx = idx; renderBio(); } };
@@ -2869,6 +2880,9 @@
         }
         if (Array.isArray(cms.institutions) && cms.institutions.length) {
           INSTITUTIONS = cms.institutions.map(ins => ({ name: ins.name, loc: ins.location, role: ins.role }));
+        }
+        if (Array.isArray(cms.agencies)) {
+          AGENCIES = cms.agencies.map(ag => ({ marjaName: ag.marjaName, scope: ag.scope, details: ag.details }));
         }
         if (Array.isArray(cms.audioLectures) && cms.audioLectures.length) {
           AUDIO = cms.audioLectures.map(a => ({

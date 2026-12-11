@@ -80,6 +80,7 @@ export function extractPublicSitePayload(cms: CmsState) {
     bioStations: cms.bioStations,
     mentors: cms.mentors,
     institutions: cms.institutions,
+    agencies: cms.agencies ?? DEFAULT_CMS_STATE.agencies,
     audioLectures: cms.audioLectures,
     youtubeVideos: cms.youtubeVideos,
     fridaySermons: cms.fridaySermons,
@@ -98,6 +99,9 @@ function mergePublicDataIntoCms(
   return {
     ...DEFAULT_CMS_STATE,
     ...partial,
+    agencies: Array.isArray(partial.agencies)
+      ? partial.agencies
+      : DEFAULT_CMS_STATE.agencies,
     settings: {
       ...DEFAULT_CMS_STATE.settings,
       ...(partial.settings ?? {}),

@@ -49,7 +49,7 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'settings', 'menus', 'heroShowcases', 'heroQuotes', 'bioStages',
-        'bioStations', 'mentors', 'institutions', 'audioLectures',
+        'bioStations', 'mentors', 'institutions', 'agencies', 'audioLectures',
         'youtubeVideos', 'fridaySermons', 'books', 'gallery', 'qaItems',
         'updatedBy', 'updatedAt'
       ]) &&
@@ -64,6 +64,7 @@ service cloud.firestore {
       data.bioStations is list && data.bioStations.size() <= 30 &&
       data.mentors is list && data.mentors.size() <= 50 &&
       data.institutions is list && data.institutions.size() <= 50 &&
+      (!('agencies' in data) || (data.agencies is list && data.agencies.size() <= 50)) &&
       data.audioLectures is list && data.audioLectures.size() <= 100 &&
       data.youtubeVideos is list && data.youtubeVideos.size() <= 100 &&
       data.fridaySermons is list && data.fridaySermons.size() <= 100 &&
@@ -150,7 +151,7 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(docId) && docId == 'main' && isValidSiteContent(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'settings', 'menus', 'heroShowcases', 'heroQuotes', 'bioStages',
-          'bioStations', 'mentors', 'institutions', 'audioLectures',
+          'bioStations', 'mentors', 'institutions', 'agencies', 'audioLectures',
           'youtubeVideos', 'fridaySermons', 'books', 'gallery', 'qaItems',
           'updatedBy', 'updatedAt'
         ]);

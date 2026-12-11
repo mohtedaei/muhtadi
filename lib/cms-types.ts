@@ -74,6 +74,13 @@ export interface InstitutionItem {
   role: string;
 }
 
+export interface AgencyItem {
+  id: string;
+  marjaName: string;
+  scope: string;
+  details: string;
+}
+
 export interface AudioLectureItem {
   id: string;
   streamCode: string;
@@ -220,6 +227,7 @@ export interface CmsState {
   bioStations: JourneyStationItem[];
   mentors: MentorItem[];
   institutions: InstitutionItem[];
+  agencies: AgencyItem[];
   audioLectures: AudioLectureItem[];
   youtubeVideos: YouTubeVideoItem[];
   fridaySermons: FridaySermonItem[];

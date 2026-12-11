@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  AgencyItem,
   AudioLectureItem,
   BioStageItem,
   CmsState,
@@ -56,7 +57,7 @@ const SECTION_META: Record<
   bio: {
     title: 'إدارة السيرة الذاتية والمؤسسات',
     subtitle:
-      'تعديل المراحل التاريخية، المحطات الجغرافية وصورها، قائمة المشايخ والأساتذة، والمؤسسات المؤسَّسة.',
+      'تعديل المراحل التاريخية، المحطات الجغرافية وصورها، قائمة المشايخ والأساتذة، المؤسسات المؤسَّسة، ووكالات المراجع.',
     addLabel: 'إضافة سجل جديد',
   },
   audio: {
@@ -97,7 +98,7 @@ const SECTION_META: Record<
   },
 };
 
-type BioSubTab = 'stages' | 'stations' | 'mentors' | 'institutions';
+type BioSubTab = 'stages' | 'stations' | 'mentors' | 'institutions' | 'agencies';
 
 function linesToArray(val: string): string[] {
   return val
@@ -140,6 +141,7 @@ export default function AdminContentCrud({
   const [editStation, setEditStation] = useState<JourneyStationItem | null>(null);
   const [editMentor, setEditMentor] = useState<MentorItem | null>(null);
   const [editInstitution, setEditInstitution] = useState<InstitutionItem | null>(null);
+  const [editAgency, setEditAgency] = useState<AgencyItem | null>(null);
   const [editAudio, setEditAudio] = useState<AudioLectureItem | null>(null);
   const [editVideo, setEditVideo] = useState<YouTubeVideoItem | null>(null);
   const [videoChaptersText, setVideoChaptersText] = useState('');
@@ -184,12 +186,19 @@ export default function AdminContentCrud({
           subjects: '',
           period: '',
         });
-      } else {
+      } else if (bioTab === 'institutions') {
         setEditInstitution({
           id: `inst-${Date.now()}`,
           name: '',
           location: '',
           role: '',
+        });
+      } else {
+        setEditAgency({
+          id: `ag-${Date.now()}`,
+          marjaName: '',
+          scope: '',
+          details: '',
         });
       }
       return;
@@ -342,6 +351,7 @@ export default function AdminContentCrud({
     setEditStation(null);
     setEditMentor(null);
     setEditInstitution(null);
+    setEditAgency(null);
     setEditAudio(null);
     setEditVideo(null);
     setEditSermon(null);
@@ -409,6 +419,7 @@ export default function AdminContentCrud({
                 { key: 'stations', label: `المحطات الجغرافية (${cms.bioStations.length})` },
                 { key: 'mentors', label: `المشايخ والأساتذة (${cms.mentors.length})` },
                 { key: 'institutions', label: `المؤسسات (${cms.institutions.length})` },
+                { key: 'agencies', label: `وكالات المراجع (${(cms.agencies ?? []).length})` },
               ] as const
             ).map((tab) => (
               <button
@@ -653,6 +664,56 @@ export default function AdminContentCrud({
                       action: 'حذف مؤسسة',
                       section: 'المؤسسات',
                       details: inst.name,
+                      kind: 'delete',
+                    }
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {section === 'bio' && bioTab === 'agencies' && (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {(cms.agencies ?? []).map((agency) => (
+            <div
+              key={agency.id}
+              className="flex items-start justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs"
+            >
+              <div>
+                <h3 className="text-sm font-extrabold text-[#111827]">
+                  {agency.marjaName}
+                </h3>
+                <p className="mt-0.5 text-xs font-bold text-[#D4A338]">
+                  {agency.scope}
+                </p>
+                <p className="mt-1 text-xs text-[#4B5563]">{agency.details}</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNewRecord(false);
+                    setEditAgency(agency);
+                  }}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#0A3634]"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+                {renderDeleteControl(agency.id, async () => {
+                  setConfirmDeleteId(null);
+                  await onSaveState(
+                    {
+                      ...cms,
+                      agencies: (cms.agencies ?? []).filter(
+                        (a) => a.id !== agency.id
+                      ),
+                    },
+                    {
+                      action: 'حذف وكالة مرجعية',
+                      section: 'وكالات المراجع',
+                      details: agency.marjaName,
                       kind: 'delete',
                     }
                   );
@@ -1165,6 +1226,36 @@ export default function AdminContentCrud({
           <Field label="اسم المؤسسة أو المسجد" value={editInstitution.name} onChange={(v) => setEditInstitution({ ...editInstitution, name: v })} required />
           <Field label="الموقع" value={editInstitution.location} onChange={(v) => setEditInstitution({ ...editInstitution, location: v })} required />
           <TextArea label="الدور والمهام" value={editInstitution.role} onChange={(v) => setEditInstitution({ ...editInstitution, role: v })} rows={3} required />
+        </ModalFrame>
+      )}
+
+      {/* Agency Modal */}
+      {editAgency && (
+        <ModalFrame
+          title={isNewRecord ? 'إضافة وكالة مرجعية' : 'تعديل بيانات الوكالة المرجعية'}
+          onClose={closeAllModals}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const current = cms.agencies ?? [];
+            const next = isNewRecord
+              ? [...current, editAgency]
+              : current.map((a) => (a.id === editAgency.id ? editAgency : a));
+            closeAllModals();
+            await onSaveState(
+              { ...cms, agencies: next },
+              {
+                action: isNewRecord ? 'إضافة وكالة مرجعية' : 'تحديث وكالة مرجعية',
+                section: 'وكالات المراجع',
+                details: editAgency.marjaName,
+                kind: isNewRecord ? 'create' : 'update',
+              }
+            );
+          }}
+          saving={saving}
+        >
+          <Field label="اسم المرجع الديني والوكالة" value={editAgency.marjaName} onChange={(v) => setEditAgency({ ...editAgency, marjaName: v })} required />
+          <Field label="صفة ونطاق الوكالة" value={editAgency.scope} onChange={(v) => setEditAgency({ ...editAgency, scope: v })} required />
+          <TextArea label="تفاصيل الوكالة والمهام الشرعية" value={editAgency.details} onChange={(v) => setEditAgency({ ...editAgency, details: v })} rows={3} required />
         </ModalFrame>
       )}
 

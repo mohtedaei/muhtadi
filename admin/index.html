@@ -569,6 +569,9 @@
           { id: 'inst-5', name: 'مركز العترة لتحفيظ القرآن الكريم', location: 'المحرق — البحرين', role: 'تخريج حفظة كتاب الله وتدريس علوم التجويد والتفسير للناشئة.' },
           { id: 'inst-6', name: 'مكتبة غريب الطف', location: 'البحرين', role: 'مكتبة مرجعية تضم آلاف المصادر الإسلامية والتراثية والمنبرية.' }
         ],
+        agencies: [
+          { id: 'ag-01', marjaName: 'وكالة سماحة المرجع الديني السيد صادق الحسيني الشيرازي', scope: 'وكالة شرعية في الأمور الحسبية والحقوق الشرعية وتوجيه المؤمنين', details: 'وكالة شرعية معتمدة من مكتب سماحة المرجع الديني الأعلى آية الله العظمى السيد صادق الحسيني الشيرازي (دام ظله) للتصدي للأمور الحسبية وإرشاد المؤمنين.' }
+        ],
         audioLectures: [
           { id: 'sv-1', streamCode: 'Kb52b', title: 'التعامل الشرعي في الموقف', category: 'الأخلاق والسلوك', sourcePlatform: 'صوت الشيعة · محاضرات متفرقة', durationSec: 1388, durationLabel: '٢٣:٠٨', year: 'أرشيف صوت الشيعة', summary: 'محاضرة توجيهية في ضوابط الموقف الشرعي والأخلاقي للمؤمن عند الفتن والأزمات، وضرورة تحكيم البصيرة والعقل والورع في الحكم على الأحداث.', keyPoints: ['معيار التكليف الشرعي في المواقف العامة والخاصة.', 'اجتناب التسرع والعاطفة غير المنضبطة بالشرع.', 'صيانة الدين وكرامة المؤمن عند الاختلاف.'], streamUrl: 'https://shiavoice.com/stream-Kb52b', shiaVoiceUrl: 'https://shiavoice.com/play-Kb52b' },
           { id: 'sv-2', streamCode: 'KI2Vf', title: 'النقد بين الجائز منه والممنوع', category: 'الأخلاق والسلوك', sourcePlatform: 'صوت الشيعة · محاضرات متفرقة', durationSec: 2518, durationLabel: '٤١:٥٨', year: 'أرشيف صوت الشيعة', summary: 'دراسة معمقة في الفرق الجوهري بين النقد العلمي البنّاء الهادف إلى الإصلاح وبين التسقيط والغيبة والتشهير المحرّم شرعاً.', keyPoints: ['ضوابط النصيحة والنقد الموضوعي للفكرة لا للشخص.', 'خطورة التسقيط المعنوي وتفكيك الثقة في المجتمع.', 'أدب الاختلاف وصيانة الأعراض في الكلمة والكتابة.'], streamUrl: 'https://shiavoice.com/stream-KI2Vf', shiaVoiceUrl: 'https://shiavoice.com/play-KI2Vf' },
@@ -818,7 +821,7 @@
           { tab: 'books', label: 'الكتب والمؤلفات', num: cms.books.length, act: 'إدارة الكتب', bg: '#ECFDF5', fg: '#047857', icon: NAV_ICONS.books },
           { tab: 'videos', label: 'المرئيات والخطب', num: cms.youtubeVideos.length + cms.fridaySermons.length, act: 'إدارة الميديا', bg: '#F0F9FF', fg: '#0369A1', icon: NAV_ICONS.videos },
           { tab: 'gallery', label: 'ألبوم الصور والمعالم', num: cms.gallery.length, act: 'إدارة الصور', bg: '#FAF5FF', fg: '#7E22CE', icon: NAV_ICONS.gallery },
-          { tab: 'bio', label: 'السيرة والمؤسسات', num: cms.bioStages.length + cms.institutions.length, act: 'إدارة السيرة', bg: '#FFF7ED', fg: '#C2410C', icon: NAV_ICONS.bio },
+          { tab: 'bio', label: 'السيرة والمؤسسات', num: cms.bioStages.length + cms.institutions.length + (cms.agencies ? cms.agencies.length : 0), act: 'إدارة السيرة', bg: '#FFF7ED', fg: '#C2410C', icon: NAV_ICONS.bio },
           { tab: 'qa', label: 'الأسئلة والفتاوى', num: cms.qaItems.length, act: 'إدارة الأسئلة', bg: '#F0FDF4', fg: '#15803D', icon: NAV_ICONS.qa },
           { tab: 'menus', label: 'القوائم والروابط', num: cms.menus.length, act: 'إدارة القوائم', bg: '#F3F4F6', fg: '#374151', icon: NAV_ICONS.menus },
           { tab: 'inquiries', label: 'استفسارات جديدة', num: unread.length, act: 'معالجة الأسئلة', bg: '#FFFBEB', fg: '#D97706', icon: NAV_ICONS.inquiries, warn: unread.length > 0 }
@@ -989,10 +992,11 @@
       }
 
       function renderBio() {
-        var head = '<div class="section-head"><div><h1>إدارة السيرة الذاتية والمؤسسات</h1><p>تعديل المراحل التاريخية، المحطات الجغرافية، المشايخ والأساتذة، والمؤسسات المؤسَّسة.</p></div>' +
+        var agenciesList = Array.isArray(cms.agencies) ? cms.agencies : [];
+        var head = '<div class="section-head"><div><h1>إدارة السيرة الذاتية والمؤسسات</h1><p>تعديل المراحل التاريخية، المحطات الجغرافية، المشايخ والأساتذة، المؤسسات المؤسَّسة، ووكالات المراجع.</p></div>' +
           '<button type="button" class="btn-gold" onclick="adminApp.openBioModal(null)">+ إضافة سجل جديد</button></div>';
         var tabs = '<div class="toolbar"><div class="tabs-row">' +
-          [['stages', 'المراحل الزمنية (' + cms.bioStages.length + ')'], ['stations', 'المحطات الجغرافية (' + cms.bioStations.length + ')'], ['mentors', 'المشايخ والأساتذة (' + cms.mentors.length + ')'], ['institutions', 'المؤسسات (' + cms.institutions.length + ')']].map(function (t) {
+          [['stages', 'المراحل الزمنية (' + cms.bioStages.length + ')'], ['stations', 'المحطات الجغرافية (' + cms.bioStations.length + ')'], ['mentors', 'المشايخ والأساتذة (' + cms.mentors.length + ')'], ['institutions', 'المؤسسات (' + cms.institutions.length + ')'], ['agencies', 'وكالات المراجع (' + agenciesList.length + ')']].map(function (t) {
             return '<button type="button" class="tab-pill ' + (ui.bioTab === t[0] ? 'active' : '') + '" onclick="adminApp.setBioTab(\'' + t[0] + '\')">' + t[1] + '</button>';
           }).join('') + '</div></div>';
 
@@ -1012,10 +1016,15 @@
             return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(m.name) + '</div><div style="font-size:0.75rem;color:#4B5563;margin-top:0.2rem;">' + esc(m.hawza) + ' · ' + esc(m.subjects) + '</div><div class="tabular-nums" style="font-size:0.7rem;font-weight:700;color:#0A3634;margin-top:0.2rem;">' + esc(m.period) + '</div></div>' +
               '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + m.id + "')") + delControls(m.id, "adminApp.delBioItem('" + m.id + "')") + '</div></div>';
           }).join('') + '</div>';
-        } else {
+        } else if (ui.bioTab === 'institutions') {
           body = '<div class="cards-grid-2">' + cms.institutions.map(function (ins) {
             return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(ins.name) + '</div><div style="font-size:0.74rem;font-weight:700;color:#D4A338;">' + esc(ins.location) + '</div><div style="font-size:0.76rem;color:#4B5563;margin-top:0.25rem;">' + esc(ins.role) + '</div></div>' +
               '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + ins.id + "')") + delControls(ins.id, "adminApp.delBioItem('" + ins.id + "')") + '</div></div>';
+          }).join('') + '</div>';
+        } else {
+          body = '<div class="cards-grid-2">' + agenciesList.map(function (ag) {
+            return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(ag.marjaName) + '</div><div style="font-size:0.74rem;font-weight:700;color:#D4A338;">' + esc(ag.scope) + '</div><div style="font-size:0.76rem;color:#4B5563;margin-top:0.25rem;">' + esc(ag.details) + '</div></div>' +
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + ag.id + "')") + delControls(ag.id, "adminApp.delBioItem('" + ag.id + "')") + '</div></div>';
           }).join('') + '</div>';
         }
         return head + tabs + body;
@@ -1354,13 +1363,23 @@
               if (id) next.mentors = next.mentors.map(function (x) { return x.id === id ? item : x; }); else next.mentors.push(item);
               persistState(next, { action: id ? 'تحديث بيانات أستاذ' : 'إضافة أستاذ', section: 'المشايخ والأساتذة', details: item.name, kind: id ? 'update' : 'create' });
             });
-          } else {
+          } else if (bt === 'institutions') {
             var ins = id ? cms.institutions.find(function (x) { return x.id === id; }) : { id: 'inst-' + Date.now(), name: '', location: '', role: '' };
             openModal(id ? 'تعديل مؤسسة' : 'إضافة مؤسسة', fText('inName', 'الاسم', ins.name, true) + fText('inLoc', 'الموقع', ins.location, true) + fArea('inRole', 'الدور والمهام', ins.role, 3, true), function () {
               var next = clone(cms);
               var item = { id: ins.id, name: val('inName'), location: val('inLoc'), role: val('inRole') };
               if (id) next.institutions = next.institutions.map(function (x) { return x.id === id ? item : x; }); else next.institutions.push(item);
               persistState(next, { action: id ? 'تحديث مؤسسة' : 'إضافة مؤسسة', section: 'المؤسسات', details: item.name, kind: id ? 'update' : 'create' });
+            });
+          } else {
+            var listAg = Array.isArray(cms.agencies) ? cms.agencies : [];
+            var ag = id ? listAg.find(function (x) { return x.id === id; }) : { id: 'ag-' + Date.now(), marjaName: '', scope: '', details: '' };
+            openModal(id ? 'تعديل وكالة مرجعية' : 'إضافة وكالة مرجعية', fText('agMarja', 'اسم المرجع الديني والوكالة', ag.marjaName, true) + fText('agScope', 'صفة ونطاق الوكالة', ag.scope, true) + fArea('agDetails', 'تفاصيل الوكالة والمهام الشرعية', ag.details, 3, true), function () {
+              var next = clone(cms);
+              var curAg = Array.isArray(next.agencies) ? next.agencies : [];
+              var item = { id: ag.id, marjaName: val('agMarja'), scope: val('agScope'), details: val('agDetails') };
+              if (id) next.agencies = curAg.map(function (x) { return x.id === id ? item : x; }); else { curAg.push(item); next.agencies = curAg; }
+              persistState(next, { action: id ? 'تحديث وكالة مرجعية' : 'إضافة وكالة مرجعية', section: 'وكالات المراجع', details: item.marjaName, kind: id ? 'update' : 'create' });
             });
           }
         },
@@ -1370,7 +1389,8 @@
           if (ui.bioTab === 'stages') next.bioStages = next.bioStages.filter(function (x) { return x.id !== id; });
           else if (ui.bioTab === 'stations') next.bioStations = next.bioStations.filter(function (x) { return x.id !== id; });
           else if (ui.bioTab === 'mentors') next.mentors = next.mentors.filter(function (x) { return x.id !== id; });
-          else next.institutions = next.institutions.filter(function (x) { return x.id !== id; });
+          else if (ui.bioTab === 'institutions') next.institutions = next.institutions.filter(function (x) { return x.id !== id; });
+          else next.agencies = (Array.isArray(next.agencies) ? next.agencies : []).filter(function (x) { return x.id !== id; });
           persistState(next, { action: 'حذف سجل من السيرة', section: 'السيرة الذاتية', details: id, kind: 'delete' });
         },
         openSectionModal: function (tab, id) {
@@ -1469,6 +1489,7 @@
         getDefaultState: function () { return clone(DEFAULT_STATE); },
         applyCloudSnapshot: function (cloudCms) {
           cms = Object.assign(clone(DEFAULT_STATE), cloudCms, {
+            agencies: Array.isArray(cloudCms.agencies) ? cloudCms.agencies : clone(DEFAULT_STATE.agencies),
             settings: Object.assign({}, DEFAULT_STATE.settings, cloudCms.settings || {})
           });
           try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms)); } catch (e) {}
@@ -1550,6 +1571,7 @@
         bioStations: cmsObj.bioStations,
         mentors: cmsObj.mentors,
         institutions: cmsObj.institutions,
+        agencies: Array.isArray(cmsObj.agencies) ? cmsObj.agencies : DEFAULT_STATE.agencies,
         audioLectures: cmsObj.audioLectures,
         youtubeVideos: cmsObj.youtubeVideos,
         fridaySermons: cmsObj.fridaySermons,

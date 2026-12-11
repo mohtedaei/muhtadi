@@ -83,7 +83,10 @@ export default function AdminOverview({
     {
       key: 'bio',
       label: 'السيرة والمؤسسات',
-      value: cms.bioStages.length + cms.institutions.length,
+      value:
+        cms.bioStages.length +
+        cms.institutions.length +
+        (cms.agencies?.length ?? 0),
       actionLabel: 'إدارة السيرة',
       icon: Landmark,
       iconBg: 'bg-[#FFF7ED]',
