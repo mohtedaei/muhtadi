@@ -1753,9 +1753,9 @@
           persistState(next, { action: 'مراجعة استفسار زائر', section: 'الاستفسارات الواردة', details: id, kind: 'inquiry' });
         },
         publishInquiry: function (id) {
-          var reply = val('reply-' + id).trim();
+          var reply = val('reply-' + id).trim().slice(0, 4000);
           if (!reply) { showToast('يرجى كتابة الإجابة أولاً قبل النشر في الواجهة'); return; }
-          var ref = val('ref-' + id).trim() || 'إجابة محررة من مكتب سماحة العلامة المهتدي البحراني';
+          var ref = (val('ref-' + id).trim() || 'إجابة محررة من مكتب سماحة العلامة المهتدي البحراني').slice(0, 240);
           var next = clone(cms);
           var iq = next.inquiries.find(function (x) { return x.id === id; });
           if (!iq) return;
@@ -1763,6 +1763,7 @@
             window.__adminCloudHooks.updateInquiry(id, 'منشور', reply);
           }
           next.qaItems.unshift({ id: 'qa-' + Date.now(), question: iq.question, category: iq.category, answer: reply, reference: ref });
+          next.qaItems = next.qaItems.slice(0, 100);
           next.inquiries = next.inquiries.map(function (x) { return x.id === id ? Object.assign({}, x, { status: 'منشور', adminReply: reply }) : x; });
           persistState(next, { action: 'اعتماد ونشر استفسار في الأسئلة والأجوبة', section: 'الأسئلة والفتاوى', details: iq.senderName, kind: 'create' });
         },
@@ -1788,6 +1789,29 @@
           broadcastUpdate();
           renderAll();
         },
+        updateInquiries: function (inquiriesList) {
+          var drafts = {};
+          if (ui.tab === 'inquiries') {
+            (cms.inquiries || []).forEach(function (iq) {
+              var sid = safeId(iq.id);
+              var rEl = document.getElementById('reply-' + sid);
+              var rfEl = document.getElementById('ref-' + sid);
+              if (rEl || rfEl) {
+                drafts[sid] = { reply: rEl ? rEl.value : '', ref: rfEl ? rfEl.value : '' };
+              }
+            });
+          }
+          cms.inquiries = Array.isArray(inquiriesList) ? inquiriesList : [];
+          renderAll();
+          if (ui.tab === 'inquiries') {
+            Object.keys(drafts).forEach(function (sid) {
+              var rEl = document.getElementById('reply-' + sid);
+              var rfEl = document.getElementById('ref-' + sid);
+              if (rEl && drafts[sid].reply) rEl.value = drafts[sid].reply;
+              if (rfEl && drafts[sid].ref) rfEl.value = drafts[sid].ref;
+            });
+          }
+        },
         clearSensitiveState: function () {
           cms = clone(DEFAULT_STATE);
           try { window.localStorage.removeItem(SNAPSHOT_KEY); } catch (e) {}
@@ -1805,7 +1829,7 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
       getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteDoc,
-      collection, getDocs, query, orderBy, limit, writeBatch, serverTimestamp
+      collection, getDocs, onSnapshot, query, orderBy, limit, writeBatch, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
     const isFileProto = window.location.protocol === 'file:';
@@ -1908,6 +1932,27 @@
         });
 
         let activeAdminUser = null;
+        let unsubInquiries = null;
+
+        function stopInquiriesListener() {
+          if (unsubInquiries) {
+            try { unsubInquiries(); } catch (_) {}
+            unsubInquiries = null;
+          }
+        }
+
+        function mapInquiryDoc(d) {
+          const x = d.data();
+          return {
+            id: x.id || d.id,
+            senderName: x.senderName || 'سائل كريم',
+            category: x.category || 'الشباب والأسرة',
+            question: x.question || '',
+            submittedAt: x.submittedAt || '',
+            status: x.status || 'جديد',
+            adminReply: x.adminReply || ''
+          };
+        }
 
         async function loadCloudDashboard(user) {
           const def = window.__adminBridge.getDefaultState();
@@ -1929,20 +1974,10 @@
           }
 
           let inquiries = [];
+          const inqQuery = query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(50));
           try {
-            const inqSnap = await getDocs(query(collection(db, 'inquiries'), orderBy('createdAt', 'desc'), limit(50)));
-            inquiries = inqSnap.docs.map((d) => {
-              const x = d.data();
-              return {
-                id: x.id || d.id,
-                senderName: x.senderName || 'سائل كريم',
-                category: x.category || 'الشباب والأسرة',
-                question: x.question || '',
-                submittedAt: x.submittedAt || '',
-                status: x.status || 'جديد',
-                adminReply: x.adminReply || ''
-              };
-            });
+            const inqSnap = await getDocs(inqQuery);
+            inquiries = inqSnap.docs.map(mapInquiryDoc);
           } catch (e) {
             handleFirestoreError(e, 'list', 'inquiries', auth);
           }
@@ -1971,6 +2006,20 @@
             inquiries,
             auditLogs
           });
+
+          stopInquiriesListener();
+          unsubInquiries = onSnapshot(
+            inqQuery,
+            (snap) => {
+              if (!activeAdminUser) return;
+              if (window.__adminBridge && window.__adminBridge.updateInquiries) {
+                window.__adminBridge.updateInquiries(snap.docs.map(mapInquiryDoc));
+              }
+            },
+            (err) => {
+              handleFirestoreError(err, 'list', 'inquiries', auth);
+            }
+          );
         }
 
         window.__adminCloudHooks = {
@@ -2004,7 +2053,7 @@
             try {
               await updateDoc(doc(db, 'inquiries', inquiryId), {
                 status,
-                adminReply: adminReply || '',
+                adminReply: String(adminReply || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 4000),
                 updatedAt: serverTimestamp()
               });
             } catch (e) {
@@ -2059,6 +2108,7 @@
           gateLoadingMsg.style.display = 'none';
           if (!user) {
             activeAdminUser = null;
+            stopInquiriesListener();
             clearIdleTimer();
             if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
               window.__adminBridge.clearSensitiveState();
@@ -2074,6 +2124,7 @@
           const ok = await verifyAdmin(db, user);
           if (!ok) {
             activeAdminUser = null;
+            stopInquiriesListener();
             clearIdleTimer();
             if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
               window.__adminBridge.clearSensitiveState();
@@ -2123,6 +2174,8 @@
         });
 
         async function doSignOut() {
+          activeAdminUser = null;
+          stopInquiriesListener();
           if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
             window.__adminBridge.clearSensitiveState();
           }

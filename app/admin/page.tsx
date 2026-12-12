@@ -26,6 +26,7 @@ import {
   saveSiteContentToFirestore,
   signInAdminWithGoogle,
   signOutAdmin,
+  subscribeAdminInquiries,
   updateInquiryInFirestore,
   verifyAdminAccess,
 } from '@/lib/cms-firestore';
@@ -106,11 +107,17 @@ export default function AdminDashboardPage() {
         setLoading(false);
       }
     });
+    const unsubInquiries = subscribeAdminInquiries((inquiries) => {
+      if (!cancelled) {
+        setCms((prev) => ({ ...prev, inquiries }));
+      }
+    });
     const unsub = subscribeCmsUpdates(() => {
       void loadLatest();
     });
     return () => {
       cancelled = true;
+      unsubInquiries();
       unsub();
     };
   }, [authReady, adminUser, isAuthorized, loadLatest]);
@@ -297,24 +304,25 @@ export default function AdminDashboardPage() {
       if (!adminUser) return;
       setSaving(true);
       try {
+        const cleanAnswer = answer.trim().slice(0, 4000);
         const newQA: QAEntryItem = {
           id: `qa-${Date.now()}`,
           question: inq.question,
           category: inq.category,
-          answer,
-          reference,
+          answer: cleanAnswer,
+          reference: reference.trim().slice(0, 240),
         };
         const nextState: CmsState = {
           ...cms,
-          qaItems: [newQA, ...cms.qaItems],
+          qaItems: [newQA, ...cms.qaItems].slice(0, 100),
           inquiries: cms.inquiries.map((item) =>
             item.id === inq.id
-              ? { ...item, status: 'منشور', adminReply: answer }
+              ? { ...item, status: 'منشور', adminReply: cleanAnswer }
               : item
           ),
         };
         await saveSiteContentToFirestore(nextState, adminUser);
-        await updateInquiryInFirestore(inq.id, 'منشور', answer);
+        await updateInquiryInFirestore(inq.id, 'منشور', cleanAnswer);
         const actorLabel = adminUser.displayName || 'المشرف العام';
         const logEntry = await createAuditLogInFirestore(
           {

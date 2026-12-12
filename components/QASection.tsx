@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Loader2,
   MessageSquarePlus,
   Search,
   Send,
@@ -60,6 +61,7 @@ export default function QASection() {
     useState<Exclude<QACategory, 'الكل'>>('الشباب والأسرة');
   const [questionText, setQuestionText] = useState('');
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const qaItems = cms.qaItems;
@@ -136,13 +138,17 @@ export default function QASection() {
       senderName: cleanSender,
       category: safeCategory,
       question: cleaned,
-      submittedAt: new Date().toLocaleDateString('ar-BH', {
+      submittedAt: new Date().toLocaleString('ar-BH', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
       }),
     };
 
+    setSubmitting(true);
+    setSubmittedNotice(false);
     try {
       await submitVisitorInquiryToFirestore(newItem);
       try {
@@ -157,7 +163,9 @@ export default function QASection() {
       setSubmittedNotice(true);
       window.setTimeout(() => setSubmittedNotice(false), 7000);
     } catch {
-      setFormError('تعذر إرسال السؤال إلى قاعدة البيانات، يرجى المحاولة مجدداً.');
+      setFormError('تعذر إرسال السؤال إلى قسم الاستفسارات، يرجى المحاولة مجدداً.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -420,10 +428,19 @@ export default function QASection() {
 
                 <button
                   type="submit"
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#C89B54] px-5 py-3 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D]"
+                  disabled={submitting}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#C89B54] px-5 py-3 text-sm font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4" />
-                  <span>إرسال السؤال للأرشيف</span>
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                  <span>
+                    {submitting
+                      ? 'جارٍ إرسال السؤال...'
+                      : 'إرسال السؤال لقسم الاستفسارات'}
+                  </span>
                 </button>
 
                 {submittedNotice && (

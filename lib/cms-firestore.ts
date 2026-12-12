@@ -441,16 +441,50 @@ export async function fetchAdminDashboardData(user: User): Promise<CmsState> {
   return combined;
 }
 
+export function subscribeAdminInquiries(
+  onData: (inquiries: IncomingInquiryItem[]) => void
+): () => void {
+  const inqQuery = query(
+    collection(db, INQUIRIES_COLLECTION),
+    orderBy('createdAt', 'desc'),
+    limit(50)
+  );
+  return onSnapshot(
+    inqQuery,
+    (snap) => {
+      const inquiries: IncomingInquiryItem[] = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: String(data.id ?? d.id),
+          senderName: String(data.senderName ?? 'سائل كريم'),
+          category:
+            (data.category as IncomingInquiryItem['category']) ??
+            'الشباب والأسرة',
+          question: String(data.question ?? ''),
+          submittedAt: String(data.submittedAt ?? ''),
+          status: (data.status as IncomingInquiryItem['status']) ?? 'جديد',
+          adminReply: data.adminReply ? String(data.adminReply) : undefined,
+        };
+      });
+      onData(inquiries);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, INQUIRIES_COLLECTION);
+    }
+  );
+}
+
 export async function updateInquiryInFirestore(
   inquiryId: string,
   status: IncomingInquiryItem['status'],
   adminReply: string
 ): Promise<void> {
   const path = `${INQUIRIES_COLLECTION}/${inquiryId}`;
+  const cleanReply = stripControlChars(adminReply).trim().slice(0, 4000);
   try {
     await updateDoc(doc(db, INQUIRIES_COLLECTION, inquiryId), {
       status,
-      adminReply,
+      adminReply: cleanReply,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

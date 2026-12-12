@@ -1775,9 +1775,9 @@
               </div>
               <div id="smartMatchesBox" style="display:none;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#152B40;padding:0.75rem;"></div>
               <div id="qaError" style="display:none;font-size:0.75rem;font-weight:500;color:#FCD34D;"></div>
-              <button type="submit" class="btn-gold btn-gold-lg" style="width:100%;">
+              <button type="submit" id="qaSubmitBtn" class="btn-gold btn-gold-lg" style="width:100%;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
-                <span>إرسال السؤال للأرشيف</span>
+                <span id="qaSubmitLabel">إرسال السؤال لقسم الاستفسارات</span>
               </button>
               <div id="qaSuccess" style="display:none;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(6,78,59,0.5);padding:0.625rem 0.875rem;font-size:0.75rem;font-weight:500;color:#A7F3D0;">
                 تم إرسال السؤال بنجاح، وسيظهر في قسم الأسئلة والأجوبة بعد الإجابة عليه.
@@ -2784,7 +2784,23 @@
 
     const ALLOWED_QA_CATEGORIES = ['الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
     const QA_COOLDOWN_MS = 15000;
-    byId('questionForm').addEventListener('submit', (e) => {
+    let __inquiryBridgeSettled = false;
+    const __inquiryBridgeReadyPromise = new Promise((resolve) => {
+      window.__resolveInquiryBridge = () => {
+        if (!__inquiryBridgeSettled) {
+          __inquiryBridgeSettled = true;
+          resolve();
+        }
+      };
+    });
+    window.__waitForInquiryBridge = () => {
+      if (window.__submitInquiryToFirestore || __inquiryBridgeSettled) return Promise.resolve();
+      return Promise.race([
+        __inquiryBridgeReadyPromise,
+        new Promise((resolve) => setTimeout(resolve, 4000))
+      ]);
+    };
+    byId('questionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = stripCtrl(byId('questionText').value).trim();
       if (text.length < 10) { byId('qaError').textContent = 'يرجى كتابة سؤال واضح لا يقل عن ١٠ أحرف.'; byId('qaError').style.display = 'block'; return; }
@@ -2798,33 +2814,56 @@
         }
       } catch (_) {}
       byId('qaError').style.display = 'none';
+      if (byId('qaSuccess')) byId('qaSuccess').style.display = 'none';
       const senderName = (stripCtrl(byId('senderName').value).trim() || 'سائل كريم').slice(0, 120);
       const rawCat = stripCtrl(byId('questionCat').value).trim();
       const qCat = ALLOWED_QA_CATEGORIES.includes(rawCat) ? rawCat : ALLOWED_QA_CATEGORIES[0];
-      try { localStorage.setItem('muhtadi_qa_cooldown_v1', String(Date.now())); } catch (_) {}
+      const submitBtn = byId('qaSubmitBtn');
+      const submitLbl = byId('qaSubmitLabel');
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLbl) submitLbl.textContent = 'جارٍ إرسال السؤال...';
       try {
-        localStorage.setItem('muhtadi_cms_ping_v1', String(Date.now()));
-        if ('BroadcastChannel' in window) {
-          const ch = new BroadcastChannel('muhtadi_cms_channel');
-          ch.postMessage({ updatedAt: Date.now() });
-          ch.close();
+        if (!window.__submitInquiryToFirestore && window.__waitForInquiryBridge) {
+          await window.__waitForInquiryBridge();
         }
-      } catch (_) {}
-      byId('senderName').value = '';
-      byId('questionText').value = '';
-      byId('smartMatchesBox').style.display = 'none';
-      byId('qaSuccess').style.display = 'flex';
-      setTimeout(() => { if (byId('qaSuccess')) byId('qaSuccess').style.display = 'none'; }, 7000);
-      if (window.__submitInquiryToFirestore) {
-        window.__submitInquiryToFirestore({
+        if (!window.__submitInquiryToFirestore) {
+          throw new Error('Inquiry bridge unavailable');
+        }
+        let formattedTime = '';
+        try {
+          formattedTime = new Date().toLocaleString('ar-BH', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (_) {
+          formattedTime = new Date().toISOString();
+        }
+        await window.__submitInquiryToFirestore({
           id: 'uq-' + Date.now(),
           senderName: senderName,
           category: qCat,
           question: text,
-          submittedAt: new Date().toLocaleDateString('ar-BH', { year: 'numeric', month: 'long', day: 'numeric' })
+          submittedAt: formattedTime
         });
+        try { localStorage.setItem('muhtadi_qa_cooldown_v1', String(Date.now())); } catch (_) {}
+        try {
+          localStorage.setItem('muhtadi_cms_ping_v1', String(Date.now()));
+          if ('BroadcastChannel' in window) {
+            const ch = new BroadcastChannel('muhtadi_cms_channel');
+            ch.postMessage({ updatedAt: Date.now() });
+            ch.close();
+          }
+        } catch (_) {}
+        byId('senderName').value = '';
+        byId('questionText').value = '';
+        byId('smartMatchesBox').style.display = 'none';
+        byId('qaSuccess').style.display = 'flex';
+        setTimeout(() => { if (byId('qaSuccess')) byId('qaSuccess').style.display = 'none'; }, 7000);
+        renderQA();
+      } catch (_) {
+        byId('qaError').textContent = 'تعذر إرسال السؤال إلى قسم الاستفسارات، يرجى التحقق من الاتصال والمحاولة مجدداً.';
+        byId('qaError').style.display = 'block';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLbl) submitLbl.textContent = 'إرسال السؤال لقسم الاستفسارات';
       }
-      renderQA();
     });
 
     // Global Search Modal
@@ -3141,7 +3180,9 @@
           const rawCat = String(inq.category || '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
           const cleanCat = ALLOWED_CATS.includes(rawCat) ? rawCat : ALLOWED_CATS[0];
           const cleanQ = String(inq.question || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 2000);
-          if (cleanQ.length < 10) return;
+          if (cleanQ.length < 10) {
+            throw new Error('Question too short');
+          }
           try {
             await setDoc(doc(db, 'inquiries', cleanId), {
               id: cleanId,
@@ -3158,9 +3199,17 @@
               operationType: 'create',
               path: 'inquiries/' + cleanId
             }));
+            throw error;
           }
         };
-      } catch (_) {}
+        if (typeof window.__resolveInquiryBridge === 'function') {
+          window.__resolveInquiryBridge();
+        }
+      } catch (err) {
+        if (typeof window.__resolveInquiryBridge === 'function') {
+          window.__resolveInquiryBridge();
+        }
+      }
     })();
   </script>
 </body>
