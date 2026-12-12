@@ -3,8 +3,6 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
-
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 // Always bind explicitly to the provisioned named Firestore database ID

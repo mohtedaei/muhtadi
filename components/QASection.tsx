@@ -15,6 +15,7 @@ import {
 import type { QACategory } from '@/lib/cms-types';
 import { broadcastCmsUpdate } from '@/lib/cms-client';
 import { submitVisitorInquiryToFirestore } from '@/lib/cms-firestore';
+import { safeJsonParse, stripControlChars } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
 
 const QA_CATEGORIES: QACategory[] = [
@@ -24,6 +25,13 @@ const QA_CATEGORIES: QACategory[] = [
   'العقيدة والفكر',
   'المنبر والشعائر',
 ];
+
+const ALLOWED_INQUIRY_CATEGORIES = new Set<Exclude<QACategory, 'الكل'>>([
+  'الشباب والأسرة',
+  'الأخلاق والآداب',
+  'العقيدة والفكر',
+  'المنبر والشعائر',
+]);
 
 interface UserQuestion {
   id: string;
@@ -35,6 +43,8 @@ interface UserQuestion {
 
 const STORAGE_KEY = 'muhtadi_submitted_questions_v1';
 const STORAGE_EVENT = 'muhtadi-qa-updated';
+const COOLDOWN_KEY = 'muhtadi_qa_cooldown_v1';
+const COOLDOWN_MS = 15_000;
 
 function subscribeQuestions(callback: () => void) {
   window.addEventListener('storage', callback);
@@ -84,12 +94,17 @@ export default function QASection() {
   );
 
   const userQuestions = useMemo<UserQuestion[]>(() => {
-    try {
-      const parsed = JSON.parse(rawQuestions);
-      return Array.isArray(parsed) ? (parsed as UserQuestion[]) : [];
-    } catch {
-      return [];
-    }
+    const parsed = safeJsonParse<unknown>(rawQuestions, []);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is UserQuestion =>
+          !!item &&
+          typeof item === 'object' &&
+          typeof (item as UserQuestion).id === 'string' &&
+          typeof (item as UserQuestion).question === 'string'
+      )
+      .slice(0, 20);
   }, [rawQuestions]);
 
   const filteredQA = useMemo(() => {
@@ -131,16 +146,38 @@ export default function QASection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = questionText.trim();
+
+    try {
+      const lastTs = Number(window.localStorage.getItem(COOLDOWN_KEY) ?? '0');
+      if (Number.isFinite(lastTs) && Date.now() - lastTs < COOLDOWN_MS) {
+        setFormError('يرجى الانتظار بضع ثوانٍ قبل إرسال سؤال آخر.');
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const cleaned = stripControlChars(questionText).trim();
     if (cleaned.length < 10) {
       setFormError('يرجى كتابة سؤال واضح لا يقل عن ١٠ أحرف.');
       return;
     }
+    if (cleaned.length > 2000) {
+      setFormError('يجب ألا يتجاوز نص السؤال ٢٠٠٠ حرف.');
+      return;
+    }
+
+    const cleanSender =
+      stripControlChars(senderName).trim().slice(0, 120) || 'سائل كريم';
+    const safeCategory: Exclude<QACategory, 'الكل'> =
+      ALLOWED_INQUIRY_CATEGORIES.has(formCategory)
+        ? formCategory
+        : 'الشباب والأسرة';
 
     const newItem: UserQuestion = {
       id: `uq-${Date.now()}`,
-      senderName: senderName.trim() || 'سائل كريم',
-      category: formCategory,
+      senderName: cleanSender,
+      category: safeCategory,
       question: cleaned,
       submittedAt: new Date().toLocaleDateString('ar-BH', {
         year: 'numeric',
@@ -151,9 +188,10 @@ export default function QASection() {
 
     try {
       await submitVisitorInquiryToFirestore(newItem);
-      const updated = [newItem, ...userQuestions];
+      const updated = [newItem, ...userQuestions].slice(0, 20);
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        window.localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
         window.dispatchEvent(new Event(STORAGE_EVENT));
       } catch {
         // Ignore storage errors
@@ -343,6 +381,7 @@ export default function QASection() {
                   <input
                     id="qa-sender"
                     type="text"
+                    maxLength={120}
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder="مثال: أبو محمد — المحرق"
@@ -384,6 +423,7 @@ export default function QASection() {
                   <textarea
                     id="qa-text"
                     rows={4}
+                    maxLength={2000}
                     value={questionText}
                     onChange={(e) => {
                       setQuestionText(e.target.value);

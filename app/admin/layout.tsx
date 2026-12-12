@@ -17,6 +17,12 @@ const tajawal = Tajawal({
 });
 
 export const metadata: Metadata = {
+  referrer: 'no-referrer',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
   title: 'لوحة الإدارة الذكية | موقع العلامة الشيخ عبدالعظيم المهتدي البحراني',
   description:
     'لوحة تحكم إدارية متكاملة لإدارة المحتوى العلمي والصوتيات والمرئيات والمؤلفات والاستفسارات الواردة.',

@@ -62,7 +62,7 @@ export default function AdminLoginPage() {
         router.replace('/admin');
       } else {
         setErrorMsg(
-          `الحساب المسجل (${user.email ?? 'بدون بريد'}) غير مصرح له بإدارة الموقع. يرجى استخدام حساب المشرف المصرح له.`
+          'الحساب المسجل غير مصرح له بإدارة الموقع. يرجى استخدام حساب المشرف المصرح له.'
         );
       }
     } catch (error) {
@@ -148,7 +148,7 @@ export default function AdminLoginPage() {
           ) : currentUser && isAuthorized ? (
             <div className="space-y-4 text-center">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-900">
-                تم التحقق من صلاحية الحساب: <span dir="ltr">{currentUser.email}</span>
+                تم التحقق من صلاحية حساب المشرف بنجاح.
               </div>
               <button
                 type="button"
@@ -174,8 +174,7 @@ export default function AdminLoginPage() {
                     <span>حساب غير مصرح له</span>
                   </div>
                   <p className="mt-1">
-                    الحساب الحالي (<span dir="ltr">{currentUser.email}</span>) لا يملك
-                    صلاحيات الإشراف على الموقع.
+                    الحساب المسجل حالياً لا يملك صلاحيات الإشراف على الموقع.
                   </p>
                   <button
                     type="button"

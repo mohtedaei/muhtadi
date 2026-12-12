@@ -115,6 +115,37 @@ export default function AdminDashboardPage() {
     };
   }, [authReady, adminUser, isAuthorized, loadLatest]);
 
+  // Automatic idle session protection (30 minutes inactivity sign-out)
+  useEffect(() => {
+    if (!adminUser || !isAuthorized) return;
+    let timerId: number | undefined;
+    const IDLE_MS = 30 * 60 * 1000;
+    const resetTimer = () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        void signOutAdmin().finally(() => {
+          setAdminUser(null);
+          setIsAuthorized(false);
+          setCms(DEFAULT_CMS_STATE);
+          setAuthError('تم إنهاء الجلسة تلقائياً بعد فترة خمول لحماية لوحة الإدارة.');
+        });
+      }, IDLE_MS);
+    };
+    const events: (keyof WindowEventMap)[] = [
+      'mousemove',
+      'keydown',
+      'click',
+      'scroll',
+      'touchstart',
+    ];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    resetTimer();
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [adminUser, isAuthorized]);
+
   const handleSaveWithAudit = useCallback(
     async (
       nextState: CmsState,
@@ -129,7 +160,7 @@ export default function AdminDashboardPage() {
       setSaving(true);
       try {
         await saveSiteContentToFirestore(nextState, adminUser);
-        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const actorLabel = adminUser.displayName || 'المشرف العام';
         const logEntry = await createAuditLogInFirestore(
           {
             action: audit.action,
@@ -170,7 +201,7 @@ export default function AdminDashboardPage() {
         },
       };
       await saveSiteContentToFirestore(nextState, adminUser);
-      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const actorLabel = adminUser.displayName || 'المشرف العام';
       const logEntry = await createAuditLogInFirestore(
         {
           action: 'تفريغ الكاش وتحديث الموقع',
@@ -203,7 +234,7 @@ export default function AdminDashboardPage() {
         auditLogs: cms.auditLogs,
       };
       await saveSiteContentToFirestore(resetState, adminUser);
-      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const actorLabel = adminUser.displayName || 'المشرف العام';
       const logEntry = await createAuditLogInFirestore(
         {
           action: 'استعادة البيانات الافتراضية',
@@ -232,7 +263,7 @@ export default function AdminDashboardPage() {
       setSaving(true);
       try {
         await updateInquiryInFirestore(inq.id, 'تمت المراجعة', reply);
-        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const actorLabel = adminUser.displayName || 'المشرف العام';
         const logEntry = await createAuditLogInFirestore(
           {
             action: 'مراجعة استفسار زائر',
@@ -284,7 +315,7 @@ export default function AdminDashboardPage() {
         };
         await saveSiteContentToFirestore(nextState, adminUser);
         await updateInquiryInFirestore(inq.id, 'منشور', answer);
-        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const actorLabel = adminUser.displayName || 'المشرف العام';
         const logEntry = await createAuditLogInFirestore(
           {
             action: 'اعتماد ونشر استفسار في الأسئلة والأجوبة',
@@ -315,7 +346,7 @@ export default function AdminDashboardPage() {
       setSaving(true);
       try {
         await deleteInquiryFromFirestore(inq.id);
-        const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+        const actorLabel = adminUser.displayName || 'المشرف العام';
         const logEntry = await createAuditLogInFirestore(
           {
             action: 'حذف استفسار وارد',
@@ -345,7 +376,7 @@ export default function AdminDashboardPage() {
     setSaving(true);
     try {
       await clearAuditLogsInFirestore(cms.auditLogs.map((l) => l.id));
-      const actorLabel = adminUser.displayName || adminUser.email || 'المشرف العام';
+      const actorLabel = adminUser.displayName || 'المشرف العام';
       const logEntry = await createAuditLogInFirestore(
         {
           action: 'تصفية سجل النشاطات القديم',
@@ -376,7 +407,7 @@ export default function AdminDashboardPage() {
       setIsAuthorized(ok);
       if (!ok) {
         setAuthError(
-          `الحساب (${user.email ?? ''}) غير مصرح له بالدخول إلى لوحة الإدارة.`
+          'هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة. يرجى استخدام حساب المشرف المعتمد.'
         );
       }
     } catch (error) {
@@ -405,6 +436,7 @@ export default function AdminDashboardPage() {
     await signOutAdmin();
     setAdminUser(null);
     setIsAuthorized(false);
+    setCms(DEFAULT_CMS_STATE);
   };
 
   if (!authReady) {
@@ -444,8 +476,8 @@ export default function AdminDashboardPage() {
                   <span>الحساب غير مصرح له بالإدارة</span>
                 </div>
                 <p className="mt-1">
-                  الحساب المسجل حالياً (<span dir="ltr">{adminUser.email}</span>) لا
-                  يملك صلاحية الإشراف. يرجى تسجيل الخروج والدخول بحساب المشرف المعتمد.
+                  الحساب المسجل حالياً لا يملك صلاحية الإشراف. يرجى تسجيل الخروج
+                  والدخول بحساب المشرف المعتمد.
                 </p>
                 <button
                   type="button"
@@ -516,7 +548,7 @@ export default function AdminDashboardPage() {
       unreadInquiriesCount={unreadInquiriesCount}
       purgingCache={purgingCache}
       onPurgeCache={handlePurgeCache}
-      adminEmail={adminUser.email}
+      adminDisplayName={adminUser.displayName || 'المشرف المعتمد'}
       onSignOut={handleSignOut}
     >
       {loading ? (

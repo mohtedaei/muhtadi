@@ -116,8 +116,7 @@
         },
         "category": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 80,
+          "enum": ["الشباب والأسرة", "الأخلاق والآداب", "العقيدة والفكر", "المنبر والشعائر"],
           "description": "Question category"
         },
         "question": {

@@ -16,6 +16,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { AudioCategory } from '@/lib/cms-types';
+import { sanitizeHref, sanitizeStreamCode } from '@/lib/url-safety';
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
 
@@ -86,6 +87,7 @@ export default function AudioArchiveSection() {
     100,
     Math.round((currentTime / effectiveDuration) * 100)
   );
+  const safeStreamCode = sanitizeStreamCode(activeTrack.streamCode);
 
   return (
     <section
@@ -250,7 +252,7 @@ export default function AudioArchiveSection() {
                 {isBuffering ? ' · جاري الاتصال بالبث الصوتي...' : ''}
               </span>
               <a
-                href={activeTrack.shiaVoiceUrl}
+                href={sanitizeHref(activeTrack.shiaVoiceUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-[#E2B974] hover:underline"
@@ -262,16 +264,18 @@ export default function AudioArchiveSection() {
           </div>
 
           {/* Embedded Fallback Player if direct MP3 stream is blocked by browser/network */}
-          {(audioError || useEmbedFallback) && (
+          {(audioError || useEmbedFallback) && safeStreamCode && (
             <div className="mt-4 overflow-hidden rounded-md border border-[#C89B54]/35 bg-[#0F1B24] p-2">
               <p className="mb-2 text-xs text-[#E2B974]">
                 تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:
               </p>
               <iframe
-                src={`https://shiavoice.com/embed-${activeTrack.streamCode}`}
+                src={`https://shiavoice.com/embed-${encodeURIComponent(safeStreamCode)}`}
                 title={activeTrack.title}
                 className="h-24 w-full rounded border-0"
                 allow="autoplay"
+                sandbox="allow-scripts allow-same-origin"
+                referrerPolicy="no-referrer"
               />
             </div>
           )}

@@ -22,6 +22,7 @@ import type {
   SiteAppearanceSettings,
 } from '@/lib/cms-types';
 import { IMAGE_ASSET_OPTIONS } from '@/lib/image-registry';
+import { sanitizeHref, sanitizeImageSrc, stripControlChars } from '@/lib/url-safety';
 
 interface AdminMenusAppearanceProps {
   mode: 'menus' | 'appearance';
@@ -72,6 +73,7 @@ export default function AdminMenusAppearance({
   const [isNewQuote, setIsNewQuote] = useState(false);
   const [editingShowcase, setEditingShowcase] = useState<HeroShowcaseEntry | null>(null);
   const [isNewShowcase, setIsNewShowcase] = useState(false);
+  const [modalError, setModalError] = useState('');
 
   // Appearance settings state (tracked via draft synced when cms changes)
   const [settingsDraft, setSettingsDraft] = useState<SiteAppearanceSettings>(
@@ -92,6 +94,7 @@ export default function AdminMenusAppearance({
 
   const handleOpenNewMenu = () => {
     if (menuZone === 'hero') return;
+    setModalError('');
     setIsNewMenu(true);
     setEditingMenu({
       id: `menu-${Date.now()}`,
@@ -105,21 +108,39 @@ export default function AdminMenusAppearance({
 
   const handleSaveMenu = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingMenu || !editingMenu.label.trim()) return;
+    if (!editingMenu) return;
+    const cleanLabel = stripControlChars(editingMenu.label).trim();
+    const cleanHref = sanitizeHref(editingMenu.href, '');
+    if (!cleanLabel) {
+      setModalError('يرجى إدخال النص الظاهر للزائر.');
+      return;
+    }
+    if (!cleanHref) {
+      setModalError('الرابط غير صالح. يُسمح فقط بالروابط الداخلية (# أو /) أو روابط http/https.');
+      return;
+    }
+
+    const sanitizedItem: NavMenuItem = {
+      ...editingMenu,
+      label: cleanLabel,
+      href: cleanHref,
+      sub: editingMenu.sub ? stripControlChars(editingMenu.sub).trim() : undefined,
+    };
 
     const updatedMenus = isNewMenu
-      ? [...cms.menus, editingMenu]
-      : cms.menus.map((m) => (m.id === editingMenu.id ? editingMenu : m));
+      ? [...cms.menus, sanitizedItem]
+      : cms.menus.map((m) => (m.id === sanitizedItem.id ? sanitizedItem : m));
 
     await onSaveState(
       { ...cms, menus: updatedMenus },
       {
         action: isNewMenu ? 'إضافة عنصر قائمة' : 'تحديث عنصر قائمة',
         section: 'إدارة القوائم',
-        details: `العنصر «${editingMenu.label}» (${editingMenu.href})`,
+        details: `العنصر «${sanitizedItem.label}» (${sanitizedItem.href})`,
         kind: isNewMenu ? 'create' : 'update',
       }
     );
+    setModalError('');
     setEditingMenu(null);
     setIsNewMenu(false);
   };
@@ -201,20 +222,37 @@ export default function AdminMenusAppearance({
   const handleSaveShowcase = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingShowcase || !editingShowcase.label.trim()) return;
+    const rawCustom = editingShowcase.customImageUrl?.trim() ?? '';
+    let safeCustom: string | undefined;
+    if (rawCustom) {
+      const checked = sanitizeImageSrc(rawCustom);
+      if (!checked) {
+        setModalError('رابط الصورة المخصص غير آمن. يُسمح فقط بروابط http/https أو مسارات نسبية صحيحة.');
+        return;
+      }
+      safeCustom = checked;
+    }
+    const sanitizedShowcase: HeroShowcaseEntry = {
+      ...editingShowcase,
+      label: stripControlChars(editingShowcase.label).trim(),
+      caption: stripControlChars(editingShowcase.caption).trim(),
+      customImageUrl: safeCustom,
+    };
     const nextShowcases = isNewShowcase
-      ? [...cms.heroShowcases, editingShowcase]
+      ? [...cms.heroShowcases, sanitizedShowcase]
       : cms.heroShowcases.map((s) =>
-          s.id === editingShowcase.id ? editingShowcase : s
+          s.id === sanitizedShowcase.id ? sanitizedShowcase : s
         );
     await onSaveState(
       { ...cms, heroShowcases: nextShowcases },
       {
         action: isNewShowcase ? 'إضافة لوحة صدارة' : 'تحديث لوحة صدارة',
         section: 'الواجهة الرئيسية',
-        details: editingShowcase.label,
+        details: sanitizedShowcase.label,
         kind: isNewShowcase ? 'create' : 'update',
       }
     );
+    setModalError('');
     setEditingShowcase(null);
     setIsNewShowcase(false);
   };
@@ -624,6 +662,7 @@ export default function AdminMenusAppearance({
               <button
                 type="button"
                 onClick={() => {
+                  setModalError('');
                   setIsNewShowcase(true);
                   setEditingShowcase({
                     id: `hs-${Date.now()}`,
@@ -657,6 +696,7 @@ export default function AdminMenusAppearance({
                     <button
                       type="button"
                       onClick={() => {
+                        setModalError('');
                         setIsNewShowcase(false);
                         setEditingShowcase(sc);
                       }}
@@ -802,6 +842,7 @@ export default function AdminMenusAppearance({
                         <button
                           type="button"
                           onClick={() => {
+                            setModalError('');
                             setIsNewMenu(false);
                             setEditingMenu(item);
                           }}
@@ -863,12 +904,17 @@ export default function AdminMenusAppearance({
               </h3>
               <button
                 type="button"
-                onClick={() => setEditingMenu(null)}
+                onClick={() => { setModalError(''); setEditingMenu(null); }}
                 className="cursor-pointer text-[#6B7280]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+            {modalError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                {modalError}
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-[#374151]">
@@ -1049,12 +1095,17 @@ export default function AdminMenusAppearance({
               </h3>
               <button
                 type="button"
-                onClick={() => setEditingShowcase(null)}
+                onClick={() => { setModalError(''); setEditingShowcase(null); }}
                 className="cursor-pointer text-[#6B7280]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+            {modalError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                {modalError}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-semibold text-[#374151]">
                 عنوان اللوحة

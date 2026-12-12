@@ -26,6 +26,11 @@ import type {
   YouTubeVideoItem,
 } from '@/lib/cms-types';
 import { IMAGE_ASSET_OPTIONS, resolveArchiveImage } from '@/lib/image-registry';
+import {
+  sanitizeHref,
+  sanitizeImageSrc,
+  sanitizeStreamCode,
+} from '@/lib/url-safety';
 import ArchivePicture from '../ArchivePicture';
 
 export type ContentSectionKey =
@@ -137,13 +142,21 @@ const BOOK_PALETTE_LABELS: { key: BookCoverPalette; label: string; bg: string }[
 ];
 
 function getBookCoverSrc(book: ScholarBookItem) {
-  const custom = book.coverImageUrl?.trim();
+  const custom = sanitizeImageSrc(book.coverImageUrl);
   if (custom) return custom;
   if (book.coverImageKey && book.coverImageKey !== 'none') {
     return resolveArchiveImage(book.coverImageKey);
   }
   return null;
 }
+
+const ALLOWED_IMAGE_MIMES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+]);
+const MAX_COVER_BYTES = 5 * 1024 * 1024;
 
 function getBookSwatchColor(book: ScholarBookItem, idx = 0) {
   const paletteMap: Record<Exclude<BookCoverPalette, 'auto'>, string> = {
@@ -162,11 +175,19 @@ function getBookSwatchColor(book: ScholarBookItem, idx = 0) {
 
 function compressBookCoverImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (!ALLOWED_IMAGE_MIMES.has(file.type)) {
+      reject(new Error('صيغة الصورة غير مدعومة. يُسمح فقط بـ PNG أو JPEG أو WebP أو GIF.'));
+      return;
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      reject(new Error('حجم الصورة يتجاوز الحد الأقصى المسموح به (٥ ميجابايت).'));
+      return;
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة'));
     reader.onload = () => {
       const img = new window.Image();
-      img.onerror = () => reject(new Error('صيغة الصورة غير مدعومة'));
+      img.onerror = () => reject(new Error('تعذر معالجة الصورة المختارة'));
       img.onload = () => {
         const maxW = 480;
         const maxH = 640;
@@ -217,6 +238,8 @@ export default function AdminContentCrud({
   const [editGallery, setEditGallery] = useState<GalleryPlateItem | null>(null);
   const [editQA, setEditQA] = useState<QAEntryItem | null>(null);
   const [listTextBuffer, setListTextBuffer] = useState('');
+  const [modalError, setModalError] = useState('');
+  const [uploadError, setUploadError] = useState('');
 
   const meta = SECTION_META[section];
   const q = searchQuery.trim();
@@ -224,6 +247,8 @@ export default function AdminContentCrud({
   const handleOpenAdd = () => {
     setIsNewRecord(true);
     setConfirmDeleteId(null);
+    setModalError('');
+    setUploadError('');
 
     if (section === 'bio') {
       if (bioTab === 'stages') {
@@ -428,6 +453,8 @@ export default function AdminContentCrud({
     setEditBook(null);
     setEditGallery(null);
     setEditQA(null);
+    setModalError('');
+    setUploadError('');
   };
 
   // Delete helper
@@ -1218,13 +1245,25 @@ export default function AdminContentCrud({
       {editStation && (
         <ModalFrame
           title={isNewRecord ? 'إضافة محطة جغرافية' : 'تعديل محطة جغرافية'}
+          error={modalError}
           onClose={closeAllModals}
           onSubmit={async (e) => {
             e.preventDefault();
+            const rawImg = editStation.customImageUrl?.trim() ?? '';
+            let safeImg: string | undefined;
+            if (rawImg) {
+              const checked = sanitizeImageSrc(rawImg);
+              if (!checked) {
+                setModalError('رابط الصورة المخصص غير آمن. يُسمح فقط بروابط http/https أو مسارات نسبية صحيحة.');
+                return;
+              }
+              safeImg = checked;
+            }
+            const payload = { ...editStation, customImageUrl: safeImg };
             const next = isNewRecord
-              ? [...cms.bioStations, editStation]
+              ? [...cms.bioStations, payload]
               : cms.bioStations.map((s) =>
-                  s.id === editStation.id ? editStation : s
+                  s.id === payload.id ? payload : s
                 );
             closeAllModals();
             await onSaveState(
@@ -1232,7 +1271,7 @@ export default function AdminContentCrud({
               {
                 action: isNewRecord ? 'إضافة محطة جغرافية' : 'تحديث محطة جغرافية',
                 section: 'السيرة الذاتية',
-                details: editStation.city,
+                details: payload.city,
                 kind: isNewRecord ? 'create' : 'update',
               }
             );
@@ -1366,11 +1405,26 @@ export default function AdminContentCrud({
       {editAudio && (
         <ModalFrame
           title={isNewRecord ? 'إضافة محاضرة صوتية' : 'تعديل المحاضرة الصوتية'}
+          error={modalError}
           onClose={closeAllModals}
           onSubmit={async (e) => {
             e.preventDefault();
+            const safeCode = sanitizeStreamCode(editAudio.streamCode);
+            const safeStreamUrl = sanitizeHref(editAudio.streamUrl, '');
+            const safeShiaVoiceUrl = sanitizeHref(editAudio.shiaVoiceUrl, '');
+            if (!safeCode) {
+              setModalError('رمز البث (Code) يجب أن يحتوي على حروف إنجليزية وأرقام فقط (من 3 إلى 24 خانة).');
+              return;
+            }
+            if (!safeStreamUrl || !safeShiaVoiceUrl) {
+              setModalError('روابط الصوت والمصدر يجب أن تكون روابط http/https صالحة.');
+              return;
+            }
             const payload: AudioLectureItem = {
               ...editAudio,
+              streamCode: safeCode,
+              streamUrl: safeStreamUrl,
+              shiaVoiceUrl: safeShiaVoiceUrl,
               keyPoints: linesToArray(listTextBuffer),
             };
             const next = isNewRecord
@@ -1421,11 +1475,29 @@ export default function AdminContentCrud({
       {editVideo && (
         <ModalFrame
           title={isNewRecord ? 'إضافة مادة مرئية' : 'تعديل المادة المرئية'}
+          error={modalError}
           onClose={closeAllModals}
           onSubmit={async (e) => {
             e.preventDefault();
+            const safeYt = sanitizeHref(editVideo.youtubeSearchUrl, '');
+            if (!safeYt) {
+              setModalError('رابط يوتيوب غير صالح. يُسمح فقط بروابط http/https.');
+              return;
+            }
+            const rawImg = editVideo.customImageUrl?.trim() ?? '';
+            let safeImg: string | undefined;
+            if (rawImg) {
+              const checked = sanitizeImageSrc(rawImg);
+              if (!checked) {
+                setModalError('رابط الصورة المخصص غير آمن. يُسمح فقط بروابط http/https أو مسارات نسبية صحيحة.');
+                return;
+              }
+              safeImg = checked;
+            }
             const payload: YouTubeVideoItem = {
               ...editVideo,
+              youtubeSearchUrl: safeYt,
+              customImageUrl: safeImg,
               chapters: textToChapters(videoChaptersText),
             };
             const next = isNewRecord
@@ -1540,11 +1612,29 @@ export default function AdminContentCrud({
       {editBook && (
         <ModalFrame
           title={isNewRecord ? 'إضافة كتاب جديد' : 'تعديل بيانات الكتاب'}
+          error={modalError}
           onClose={closeAllModals}
           onSubmit={async (e) => {
             e.preventDefault();
+            const safeSearch = sanitizeHref(editBook.searchUrl, '');
+            if (!safeSearch) {
+              setModalError('رابط البحث والتحميل غير صالح. يُسمح فقط بروابط http/https.');
+              return;
+            }
+            const rawCover = editBook.coverImageUrl?.trim() ?? '';
+            let safeCover: string | undefined;
+            if (rawCover) {
+              const checked = sanitizeImageSrc(rawCover);
+              if (!checked) {
+                setModalError('رابط غلاف الكتاب غير آمن. يُسمح فقط بروابط http/https أو الصور النقطية المرفوعة من الزر.');
+                return;
+              }
+              safeCover = checked;
+            }
             const payload: ScholarBookItem = {
               ...editBook,
+              searchUrl: safeSearch,
+              coverImageUrl: safeCover,
               topics: linesToArray(listTextBuffer),
             };
             const next = isNewRecord
@@ -1667,18 +1757,23 @@ export default function AdminContentCrud({
                 <span>رفع صورة غلاف من الجهاز</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   className="hidden"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setUploadError('');
                     try {
                       const compressed = await compressBookCoverImage(file);
                       setEditBook((prev) =>
                         prev ? { ...prev, coverImageUrl: compressed } : prev
                       );
-                    } catch {
-                      // Ignore unsupported files
+                    } catch (err) {
+                      setUploadError(
+                        err instanceof Error
+                          ? err.message
+                          : 'تعذر قبول الصورة المختارة.'
+                      );
                     }
                     e.target.value = '';
                   }}
@@ -1688,19 +1783,25 @@ export default function AdminContentCrud({
               {editBook.coverImageUrl?.trim() && (
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    setUploadError('');
                     setEditBook({
                       ...editBook,
                       coverImageUrl: '',
                       coverImageKey: 'none',
-                    })
-                  }
+                    });
+                  }}
                   className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                 >
                   إزالة الصورة
                 </button>
               )}
             </div>
+            {uploadError && (
+              <p className="text-[11px] font-semibold text-rose-600">
+                {uploadError}
+              </p>
+            )}
 
             <div>
               <label className="block text-[11px] font-semibold text-[#6B7280]">
@@ -1728,19 +1829,31 @@ export default function AdminContentCrud({
       {editGallery && (
         <ModalFrame
           title={isNewRecord ? 'إضافة لوحة صور' : 'تعديل لوحة الصور'}
+          error={modalError}
           onClose={closeAllModals}
           onSubmit={async (e) => {
             e.preventDefault();
+            const rawImg = editGallery.customImageUrl?.trim() ?? '';
+            let safeImg: string | undefined;
+            if (rawImg) {
+              const checked = sanitizeImageSrc(rawImg);
+              if (!checked) {
+                setModalError('رابط الصورة المخصص غير آمن. يُسمح فقط بروابط http/https أو مسارات نسبية صحيحة.');
+                return;
+              }
+              safeImg = checked;
+            }
+            const payload = { ...editGallery, customImageUrl: safeImg };
             const next = isNewRecord
-              ? [editGallery, ...cms.gallery]
-              : cms.gallery.map((g) => (g.id === editGallery.id ? editGallery : g));
+              ? [payload, ...cms.gallery]
+              : cms.gallery.map((g) => (g.id === payload.id ? payload : g));
             closeAllModals();
             await onSaveState(
               { ...cms, gallery: next },
               {
                 action: isNewRecord ? 'إضافة لوحة إلى المعرض' : 'تحديث لوحة في المعرض',
                 section: 'ألبوم الصور',
-                details: editGallery.title,
+                details: payload.title,
                 kind: isNewRecord ? 'create' : 'update',
               }
             );
@@ -1833,12 +1946,14 @@ export default function AdminContentCrud({
 /* ---------- Reusable Form Helpers ---------- */
 function ModalFrame({
   title,
+  error,
   onClose,
   onSubmit,
   saving,
   children,
 }: {
   title: string;
+  error?: string;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
   saving: boolean;
@@ -1864,6 +1979,12 @@ function ModalFrame({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {error && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+            {error}
+          </div>
+        )}
 
         <div className="space-y-3.5">{children}</div>
 

@@ -77,6 +77,10 @@ service cloud.firestore {
       data.updatedAt == request.time;
     }
 
+    function isValidInquiryCategory(cat) {
+      return cat is string && cat in ['الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
+    }
+
     function isValidInquiryCreate(data, inquiryId) {
       return data.keys().hasAll(['id', 'senderName', 'category', 'question', 'status', 'createdAt']) &&
       data.keys().hasOnly(['id', 'senderName', 'category', 'question', 'submittedAt', 'status', 'createdAt']) &&
@@ -87,9 +91,7 @@ service cloud.firestore {
       data.senderName is string &&
       data.senderName.size() >= 1 &&
       data.senderName.size() <= 120 &&
-      data.category is string &&
-      data.category.size() >= 1 &&
-      data.category.size() <= 80 &&
+      isValidInquiryCategory(data.category) &&
       data.question is string &&
       data.question.size() >= 10 &&
       data.question.size() <= 2000 &&
@@ -103,7 +105,7 @@ service cloud.firestore {
       data.keys().hasOnly(['id', 'senderName', 'category', 'question', 'submittedAt', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
       data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
       data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
-      data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+      isValidInquiryCategory(data.category) &&
       data.question is string && data.question.size() >= 10 && data.question.size() <= 2000 &&
       (!('submittedAt' in data) || (data.submittedAt is string && data.submittedAt.size() <= 100)) &&
       data.status in ['جديد', 'تمت المراجعة', 'منشور'] &&

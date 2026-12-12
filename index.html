@@ -1758,7 +1758,7 @@
             <form id="questionForm" style="margin-top:1.25rem;display:grid;gap:1rem;">
               <div>
                 <label for="senderName" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">الاسم (اختياري)</label>
-                <input id="senderName" type="text" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;color:#FFFFFF;outline:none;" placeholder="مثال: أبو محمد — المحرق" />
+                <input id="senderName" type="text" maxlength="120" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;color:#FFFFFF;outline:none;" placeholder="مثال: أبو محمد — المحرق" />
               </div>
               <div>
                 <label for="questionCat" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">مجال السؤال</label>
@@ -1771,7 +1771,7 @@
               </div>
               <div>
                 <label for="questionText" style="display:block;font-size:0.75rem;font-weight:500;color:#D5CEC0;">نص السؤال</label>
-                <textarea id="questionText" rows="4" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;line-height:1.65;color:#FFFFFF;outline:none;" placeholder="اكتب سؤالك هنا وسيقترح الأرشيف إجابات مشابهة فوراً..."></textarea>
+                <textarea id="questionText" rows="4" maxlength="2000" style="margin-top:0.375rem;width:100%;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0A1622;padding:0.625rem 0.875rem;font-size:0.875rem;line-height:1.65;color:#FFFFFF;outline:none;" placeholder="اكتب سؤالك هنا وسيقترح الأرشيف إجابات مشابهة فوراً..."></textarea>
               </div>
               <div id="smartMatchesBox" style="display:none;border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#152B40;padding:0.75rem;"></div>
               <div id="qaError" style="display:none;font-size:0.75rem;font-weight:500;color:#FCD34D;"></div>
@@ -2054,6 +2054,68 @@
       { id: 'q6', q: 'ما معنى أن يكون الانتماء إلى مدرسة أهل البيت (ع) تكليفاً لا مجرد عنوان؟', cat: 'العقيدة والفكر', a: 'الانتماء الحقيقي يُترجم في الصدق عند الحديث، وأداء الأمانة، والورع عن محارم الله، وحسن الجوار، وطلب العلم النافع عملاً بقولهم عليهم السلام: «كونوا لنا زيناً ولا تكونوا علينا شيناً».', ref: 'من مضامين كتاب: إن كنت شيعياً فهذه رسالتك' }
     ];
 
+    const SAFE_RASTER_DATA_URI = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i;
+    const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+    function stripCtrl(v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ''); }
+    function safeId(v, fallback = 'item') {
+      const c = String(v == null ? '' : v).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+      return c || fallback;
+    }
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function safeHref(raw, fallback = '#') {
+      if (typeof raw !== 'string') return fallback;
+      const cleaned = stripCtrl(raw).trim();
+      if (!cleaned) return fallback;
+      if (cleaned.startsWith('#')) return cleaned;
+      if (cleaned.startsWith('/') && !cleaned.startsWith('//')) return cleaned;
+      if (cleaned.startsWith('./') || cleaned.startsWith('../')) return cleaned;
+      try {
+        const parsed = new URL(cleaned);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+      } catch (_) {}
+      return fallback;
+    }
+    function safeImgSrc(raw, fallback = '') {
+      if (typeof raw !== 'string') return fallback;
+      const cleaned = stripCtrl(raw).trim();
+      if (!cleaned) return fallback;
+      if ((cleaned.startsWith('/') && !cleaned.startsWith('//')) || cleaned.startsWith('./') || cleaned.startsWith('../')) return cleaned;
+      if (SAFE_RASTER_DATA_URI.test(cleaned) && cleaned.length <= 750000) return cleaned;
+      try {
+        const parsed = new URL(cleaned);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+      } catch (_) {}
+      return fallback;
+    }
+    function safeStreamCode(raw) {
+      const c = String(raw == null ? '' : raw).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
+      return c;
+    }
+    function stripProto(value) {
+      if (Array.isArray(value)) return value.map(stripProto);
+      if (value && typeof value === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(value)) {
+          if (DANGEROUS_KEYS.has(k)) continue;
+          out[k] = stripProto(v);
+        }
+        return out;
+      }
+      return value;
+    }
+    window.stripProto = stripProto;
+    function safeJsonParse(raw, fallback) {
+      if (!raw || typeof raw !== 'string') return fallback;
+      try { return stripProto(JSON.parse(raw)); } catch (_) { return fallback; }
+    }
+
     const state = {
       activeCompass: 'biography',
       quoteIdx: 0,
@@ -2090,7 +2152,7 @@
       qaQuery: '',
       openQaIds: new Set(['q1']),
       helpfulQaIds: new Set(),
-      userQuestions: JSON.parse(localStorage.getItem('muhtadi_qa_v3') || '[]')
+      userQuestions: (() => { const q = safeJsonParse(localStorage.getItem('muhtadi_qa_v3') || '[]', []); return Array.isArray(q) ? q : []; })()
     };
 
     const byId = (id) => document.getElementById(id);
@@ -2101,9 +2163,9 @@
     byId('mobileMenuBtn').addEventListener('click', () => byId('mobileDrawer').classList.toggle('open'));
     function renderCompass() {
       byId('compassRail').innerHTML = COMPASS.map(c => `
-        <a href="#${c.id}" class="compass-link ${state.activeCompass === c.id ? 'active' : ''}">
-          <span class="tabular-nums" style="opacity:0.8;">${c.num}</span>
-          <span>${c.label}</span>
+        <a href="#${escHtml(safeId(c.id, 'biography'))}" class="compass-link ${state.activeCompass === c.id ? 'active' : ''}">
+          <span class="tabular-nums" style="opacity:0.8;">${escHtml(c.num)}</span>
+          <span>${escHtml(c.label)}</span>
         </a>
       `).join('');
     }
@@ -2129,23 +2191,24 @@
       byId('heroQuoteSrc').textContent = q.src;
 
       const sc = HERO_SHOWCASES[state.showcaseIdx] || HERO_SHOWCASES[0] || { label: '', caption: '', img: '', isPortrait: true };
+      const scImg = safeImgSrc(sc.img, '');
       const imgEl = byId('heroShowcaseImg');
-      imgEl.style.display = sc.img ? 'block' : 'none';
-      if (sc.img) imgEl.src = sc.img;
+      imgEl.style.display = scImg ? 'block' : 'none';
+      if (scImg) imgEl.src = scImg;
       imgEl.style.objectPosition = sc.isPortrait ? 'top' : 'center';
       byId('heroShowcaseTitle').textContent = sc.label;
       byId('heroShowcaseSub').textContent = sc.caption;
 
       byId('heroShowcaseTabs').innerHTML = HERO_SHOWCASES.map((s, i) => `
-        <button type="button" onclick="setHeroShowcase(${i})" class="switcher-btn ${state.showcaseIdx === i ? 'active' : ''}">${s.label}</button>
+        <button type="button" onclick="setHeroShowcase(${i})" class="switcher-btn ${state.showcaseIdx === i ? 'active' : ''}">${escHtml(s.label)}</button>
       `).join('');
 
       byId('portalDock').innerHTML = PORTALS.map(p => `
-        <a href="${p.href}" class="portal-tile">
+        <a href="${escHtml(safeHref(p.href, '#'))}" class="portal-tile">
           <div>${ICONS[p.icon] || ICONS.landmark}</div>
           <div class="portal-tile-text" style="margin-top:0.75rem;">
-            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#F8F4EC;">${p.title}</div>
-            <div class="tabular-nums" style="font-size:11px;color:#D5CEC0;">${p.sub}</div>
+            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#F8F4EC;">${escHtml(p.title)}</div>
+            <div class="tabular-nums" style="font-size:11px;color:#D5CEC0;">${escHtml(p.sub)}</div>
           </div>
         </a>
       `).join('');
@@ -2162,35 +2225,35 @@
 
     // 01 Biography
     function renderBio() {
-      const activeJ = JOURNEY[state.journeyIdx];
+      const activeJ = JOURNEY[state.journeyIdx] || JOURNEY[0];
       byId('journeyTabs').innerHTML = JOURNEY.map((j, i) => `
         <button type="button" class="journey-card ${state.journeyIdx === i ? 'active' : ''}" onclick="setJourney(${i})">
           <div style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:0.5rem;font-size:0.75rem;">
             <span style="color:${state.journeyIdx === i ? '#E2B974' : '#8C6239'};">${ICONS.pin}</span>
-            <span class="tabular-nums" style="font-weight:500;color:${state.journeyIdx === i ? '#E2B974' : '#8C6239'};">${j.year}</span>
+            <span class="tabular-nums" style="font-weight:500;color:${state.journeyIdx === i ? '#E2B974' : '#8C6239'};">${escHtml(j.year)}</span>
           </div>
-          <div class="font-editorial" style="margin-top:0.5rem;font-size:1.125rem;font-weight:700;">${j.city}</div>
+          <div class="font-editorial" style="margin-top:0.5rem;font-size:1.125rem;font-weight:700;">${escHtml(j.city)}</div>
         </button>
       `).join('');
 
       const st = BIO_STAGES.find(s => s.id === activeJ.stage) || BIO_STAGES[0];
       byId('bioTabs').innerHTML = BIO_STAGES.map(s => `
-        <button type="button" class="tab-btn tabular-nums ${s.id === st.id ? 'active' : ''}" onclick="selectBioStage('${s.id}')">${s.period}</button>
+        <button type="button" class="tab-btn tabular-nums ${s.id === st.id ? 'active' : ''}" onclick="selectBioStage('${safeId(s.id, 'early')}')">${escHtml(s.period)}</button>
       `).join('');
 
       byId('bioContent').innerHTML = `
-        <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">${st.period} · ${st.location}</div>
-        <h3 class="font-editorial" style="margin-top:0.5rem;font-size:1.75rem;font-weight:700;color:#1C1917;">${st.title}</h3>
-        <p style="margin-top:1rem;font-size:1rem;line-height:1.9;color:#292524;">${st.summary}</p>
+        <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">${escHtml(st.period)} · ${escHtml(st.location)}</div>
+        <h3 class="font-editorial" style="margin-top:0.5rem;font-size:1.75rem;font-weight:700;color:#1C1917;">${escHtml(st.title)}</h3>
+        <p style="margin-top:1rem;font-size:1rem;line-height:1.9;color:#292524;">${escHtml(st.summary)}</p>
         <div style="margin-top:1.5rem;border-top:1px solid #D6CBB4;padding-top:1.25rem;">
           <h4 style="font-size:0.875rem;font-weight:600;color:#1C1917;font-family:inherit;">أبرز المعالم والمنجزات</h4>
           <ul style="list-style:none;margin:0.75rem 0 0;padding:0;display:grid;gap:0.625rem;">
-            ${st.highlights.map((h, i) => `<li style="display:flex;align-items:flex-start;gap:0.75rem;font-size:0.875rem;color:#44403C;"><span class="font-editorial tabular-nums" style="font-size:1rem;font-weight:700;color:#8C6239;">${pad2(i + 1)}.</span><span>${h}</span></li>`).join('')}
+            ${st.highlights.map((h, i) => `<li style="display:flex;align-items:flex-start;gap:0.75rem;font-size:0.875rem;color:#44403C;"><span class="font-editorial tabular-nums" style="font-size:1rem;font-weight:700;color:#8C6239;">${pad2(i + 1)}.</span><span>${escHtml(h)}</span></li>`).join('')}
           </ul>
         </div>
       `;
 
-      byId('bioStageImg').src = activeJ.img;
+      byId('bioStageImg').src = safeImgSrc(activeJ.img, STATIC_IMAGE_MAP.heroLibrary);
       byId('bioStageCap').textContent = activeJ.cap;
 
       byId('bioSideContent').innerHTML = state.bioSideTab === 'mentors'
@@ -2248,12 +2311,14 @@
       const waveHeights = [38, 72, 54, 92, 64, 96, 44, 80, 86, 50, 94, 60, 46, 82, 88, 56, 72, 95, 62, 42];
       const bars = waveHeights.map((h, i) => `<span class="wave-bar ${state.isPlaying ? 'active' : ''}" style="height:${h}%;animation-delay:${(i % 5) * 0.11}s"></span>`).join('');
 
+      const embedCode = safeStreamCode(tr.code);
+      const safePlayUrl = safeHref(tr.playUrl, 'https://shiavoice.com');
       byId('audioPlayerBox').innerHTML = `
         <div class="audio-console-top">
           <div class="audio-console-info">
-            <div class="audio-console-meta">${tr.cat} · <span style="color:#D5CEC0;">${tr.plat}</span></div>
-            <h3 class="font-editorial audio-console-title">${tr.title}</h3>
-            <p class="audio-console-sum">${tr.sum}</p>
+            <div class="audio-console-meta">${escHtml(tr.cat)} · <span style="color:#D5CEC0;">${escHtml(tr.plat)}</span></div>
+            <h3 class="font-editorial audio-console-title">${escHtml(tr.title)}</h3>
+            <p class="audio-console-sum">${escHtml(tr.sum)}</p>
           </div>
           <div class="audio-console-controls">
             <div class="wave-bars">${bars}</div>
@@ -2278,15 +2343,15 @@
           </div>
           <div class="audio-scrub-footer">
             <span id="audioPctLabel" class="tabular-nums">نسبة التقدم: ${pct}%${state.isBuffering ? ' · جاري الاتصال بالبث الصوتي...' : ''}</span>
-            <a href="${tr.playUrl}" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
+            <a href="${escHtml(safePlayUrl)}" target="_blank" rel="noopener noreferrer" style="color:#E2B974;font-weight:500;">فتح التسجيل الكامل في موقع صوت الشيعة ↗</a>
           </div>
         </div>
-        ${state.audioError ? `<div style="margin-top:1rem;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#0F1B24;padding:0.5rem;"><p style="margin:0 0 0.5rem;font-size:0.75rem;color:#E2B974;">تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:</p><iframe src="https://shiavoice.com/embed-${tr.code}" title="${tr.title}" style="width:100%;height:96px;border:0;border-radius:4px;" allow="autoplay"></iframe></div>` : ''}
+        ${state.audioError && embedCode ? `<div style="margin-top:1rem;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.35);background:#0F1B24;padding:0.5rem;"><p style="margin:0 0 0.5rem;font-size:0.75rem;color:#E2B974;">تم تفعيل مشغل صوت الشيعة المدمج لتشغيل المحاضرة مباشرة:</p><iframe src="https://shiavoice.com/embed-${embedCode}" title="${escHtml(tr.title)}" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" style="width:100%;height:96px;border:0;border-radius:4px;" allow="autoplay"></iframe></div>` : ''}
       `;
 
       const baseAudioCats = ['الكل', 'الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب'];
       AUDIO.forEach(a => { if (a.cat && !baseAudioCats.includes(a.cat)) baseAudioCats.push(a.cat); });
-      byId('audioTabs').innerHTML = baseAudioCats.map(c => `<button type="button" class="tab-btn ${state.audioCat === c ? 'active' : ''}" onclick="setAudioCat('${c}')">${c}</button>`).join('');
+      byId('audioTabs').innerHTML = baseAudioCats.map(c => `<button type="button" class="tab-btn ${state.audioCat === c ? 'active' : ''}" data-cat="${escHtml(c)}" onclick="setAudioCat(this.dataset.cat)">${escHtml(c)}</button>`).join('');
       const favBtn = byId('audioFavFilterBtn');
       favBtn.innerHTML = `${state.favAudio.size ? ICONS.bookmarkFilled : ICONS.bookmark}<span class="tabular-nums">المحفوظة (${state.favAudio.size})</span>`;
       favBtn.style.background = state.audioFavOnly ? '#E2B974' : '#152431';
@@ -2297,22 +2362,23 @@
         const isSel = state.activeAudioId === a.id;
         const isExp = state.expandedAudioId === a.id;
         const isFav = state.favAudio.has(a.id);
+        const aid = safeId(a.id, 'sv-' + (idx + 1));
         return `
           <div class="audio-list-item" style="background:${isSel ? '#1A2D3D' : 'transparent'};">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.875rem;">
               <div style="display:flex;align-items:flex-start;gap:0.875rem;min-width:0;flex:1;">
-                <button type="button" onclick="selectAudio('${a.id}')" style="height:40px;width:40px;flex-shrink:0;border-radius:6px;border:1px solid ${isSel && state.isPlaying ? '#E2B974' : 'rgba(200,155,84,0.35)'};background:${isSel && state.isPlaying ? '#E2B974' : '#0F1B24'};color:${isSel && state.isPlaying ? '#0A1622' : '#E2B974'};cursor:pointer;">${isSel && state.isPlaying ? ICONS.pause : ICONS.play}</button>
+                <button type="button" onclick="selectAudio('${aid}')" style="height:40px;width:40px;flex-shrink:0;border-radius:6px;border:1px solid ${isSel && state.isPlaying ? '#E2B974' : 'rgba(200,155,84,0.35)'};background:${isSel && state.isPlaying ? '#E2B974' : '#0F1B24'};color:${isSel && state.isPlaying ? '#0A1622' : '#E2B974'};cursor:pointer;">${isSel && state.isPlaying ? ICONS.pause : ICONS.play}</button>
                 <div style="min-width:0;flex:1;">
-                  <div class="tabular-nums" style="font-size:0.75rem;color:#D5CEC0;"><span style="font-weight:600;color:#E2B974;">${pad2(idx + 1)}</span> · ${a.cat} · ${a.plat} · المدة: ${a.dur}</div>
-                  <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.15rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${a.title}</h3>
+                  <div class="tabular-nums" style="font-size:0.75rem;color:#D5CEC0;"><span style="font-weight:600;color:#E2B974;">${pad2(idx + 1)}</span> · ${escHtml(a.cat)} · ${escHtml(a.plat)} · المدة: ${escHtml(a.dur)}</div>
+                  <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.15rem;font-weight:700;line-height:1.35;color:#FFFFFF;">${escHtml(a.title)}</h3>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
-                <button type="button" onclick="toggleFavAudio('${a.id}')" style="height:32px;width:32px;border-radius:6px;border:1px solid ${isFav ? '#E2B974' : 'rgba(200,155,84,0.25)'};background:${isFav ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${isFav ? '#E2B974' : '#D5CEC0'};cursor:pointer;">${isFav ? ICONS.bookmarkFilled : ICONS.bookmark}</button>
-                <button type="button" onclick="toggleAudioExpand('${a.id}')" style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0F1B24;padding:0.375rem 0.75rem;font-size:0.75rem;color:#D5CEC0;cursor:pointer;">${ICONS.headphones}<span>المحاور</span></button>
+                <button type="button" onclick="toggleFavAudio('${aid}')" style="height:32px;width:32px;border-radius:6px;border:1px solid ${isFav ? '#E2B974' : 'rgba(200,155,84,0.25)'};background:${isFav ? 'rgba(226,185,116,0.2)' : '#0F1B24'};color:${isFav ? '#E2B974' : '#D5CEC0'};cursor:pointer;">${isFav ? ICONS.bookmarkFilled : ICONS.bookmark}</button>
+                <button type="button" onclick="toggleAudioExpand('${aid}')" style="display:inline-flex;align-items:center;gap:0.35rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0F1B24;padding:0.375rem 0.75rem;font-size:0.75rem;color:#D5CEC0;cursor:pointer;">${ICONS.headphones}<span>المحاور</span></button>
               </div>
             </div>
-            ${isExp ? `<div class="audio-list-expanded"><p style="margin:0;font-size:0.875rem;color:#D5CEC0;">${a.sum}</p><ul class="audio-list-points">${a.pts.map(p => `<li style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0F1B24;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;">${p}</li>`).join('')}</ul></div>` : ''}
+            ${isExp ? `<div class="audio-list-expanded"><p style="margin:0;font-size:0.875rem;color:#D5CEC0;">${escHtml(a.sum)}</p><ul class="audio-list-points">${a.pts.map(p => `<li style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0F1B24;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;">${escHtml(p)}</li>`).join('')}</ul></div>` : ''}
           </div>
         `;
       }).join('') : '<div style="padding:2.5rem;text-align:center;color:#D5CEC0;">لم يُعثر على محاضرات مطابقة لبحثك.</div>';
@@ -2326,9 +2392,14 @@
 
     let switchingAudioTrack = false;
     function playTrackOnAudioEl(tr, resetTime) {
-      if (audioEl.getAttribute('src') !== tr.streamUrl) {
+      const safeUrl = safeHref(tr.streamUrl, '');
+      if (!safeUrl) {
+        switchingAudioTrack = false; state.isPlaying = false; state.isBuffering = false; state.audioError = true; renderAudio();
+        return;
+      }
+      if (audioEl.getAttribute('src') !== safeUrl) {
         switchingAudioTrack = true;
-        audioEl.setAttribute('src', tr.streamUrl);
+        audioEl.setAttribute('src', safeUrl);
         audioEl.load();
       }
       if (resetTime) audioEl.currentTime = 0;
@@ -2433,47 +2504,51 @@
     function renderVideos() {
       const seriesList = ['الكل', 'شرح خطبة المتقين', 'دقيقة من وقتك', 'المجالس الحسينية', 'التدبر القرآني'];
       VIDEOS.forEach(v => { if (v.series && !seriesList.includes(v.series)) seriesList.push(v.series); });
-      byId('videoTabs').innerHTML = seriesList.map(s => `<button type="button" class="tab-btn ${state.videoCat === s ? 'active' : ''}" onclick="setVideoCat('${s}')">${s}</button>`).join('');
+      byId('videoTabs').innerHTML = seriesList.map(s => `<button type="button" class="tab-btn ${state.videoCat === s ? 'active' : ''}" data-cat="${escHtml(s)}" onclick="setVideoCat(this.dataset.cat)">${escHtml(s)}</button>`).join('');
       const list = VIDEOS.filter(v => state.videoCat === 'الكل' || v.series === state.videoCat);
       const cur = list.find(v => v.id === state.activeVideoId) || list[0] || VIDEOS[0];
       if (!cur) return;
 
+      const curVidImg = safeImgSrc(cur.img, '');
+      const curVidUrl = safeHref(cur.url, '#');
       byId('videoSpotlight').innerHTML = `
         <div class="video-spotlight-pane">
-          <img src="${cur.img}" alt="${cur.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
+          <img src="${escHtml(curVidImg)}" alt="${escHtml(cur.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" />
           <div style="position:absolute;inset:0;background:linear-gradient(to top,#0F1B24,rgba(0,0,0,0.45),rgba(0,0,0,0.2));"></div>
           <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.125rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="border-radius:4px;background:#C89B54;padding:0.25rem 0.625rem;font-size:11px;font-weight:600;color:#0A1622;">${cur.series}</span>
-              <span class="tabular-nums" style="border-radius:4px;background:rgba(0,0,0,0.65);padding:0.25rem 0.625rem;font-size:0.75rem;color:#FFFFFF;">${cur.dur}</span>
+              <span style="border-radius:4px;background:#C89B54;padding:0.25rem 0.625rem;font-size:11px;font-weight:600;color:#0A1622;">${escHtml(cur.series)}</span>
+              <span class="tabular-nums" style="border-radius:4px;background:rgba(0,0,0,0.65);padding:0.25rem 0.625rem;font-size:0.75rem;color:#FFFFFF;">${escHtml(cur.dur)}</span>
             </div>
             <div>
-              <p style="margin:0;font-size:0.75rem;color:#E2B974;">${cur.ep} · ${cur.ch}</p>
-              <h3 class="font-editorial video-spotlight-title">${cur.title}</h3>
-              <a href="${cur.url}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:0.875rem;padding:0.55rem 1.125rem;">تشغيل على يوتيوب ↗</a>
+              <p style="margin:0;font-size:0.75rem;color:#E2B974;">${escHtml(cur.ep)} · ${escHtml(cur.ch)}</p>
+              <h3 class="font-editorial video-spotlight-title">${escHtml(cur.title)}</h3>
+              <a href="${escHtml(curVidUrl)}" target="_blank" rel="noopener noreferrer" class="btn-gold" style="margin-top:0.875rem;padding:0.55rem 1.125rem;">تشغيل على يوتيوب ↗</a>
             </div>
           </div>
         </div>
         <div class="video-spotlight-chapters">
           <div>
             <h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">نبذة المحاضرة وفهرس الدقائق</h4>
-            <p style="margin-top:0.625rem;font-size:0.875rem;color:#D5CEC0;">${cur.desc}</p>
+            <p style="margin-top:0.625rem;font-size:0.875rem;color:#D5CEC0;">${escHtml(cur.desc)}</p>
             <div style="margin-top:1.25rem;display:grid;gap:0.5rem;">
-              ${cur.chapters.map((c, i) => `<button type="button" onclick="selectChapter(${i})" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border-radius:6px;border:1px solid ${state.activeChapterIdx === i ? '#C89B54' : 'rgba(200,155,84,0.2)'};background:${state.activeChapterIdx === i ? '#182C3D' : '#132230'};padding:0.625rem 0.875rem;font-size:0.75rem;color:${state.activeChapterIdx === i ? '#FFFFFF' : '#D5CEC0'};cursor:pointer;text-align:right;"><span>${c.l}</span><span class="tabular-nums" style="color:#E2B974;font-weight:600;flex-shrink:0;">${c.t}</span></button>`).join('')}
+              ${cur.chapters.map((c, i) => `<button type="button" onclick="selectChapter(${i})" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border-radius:6px;border:1px solid ${state.activeChapterIdx === i ? '#C89B54' : 'rgba(200,155,84,0.2)'};background:${state.activeChapterIdx === i ? '#182C3D' : '#132230'};padding:0.625rem 0.875rem;font-size:0.75rem;color:${state.activeChapterIdx === i ? '#FFFFFF' : '#D5CEC0'};cursor:pointer;text-align:right;"><span>${escHtml(c.l)}</span><span class="tabular-nums" style="color:#E2B974;font-weight:600;flex-shrink:0;">${escHtml(c.t)}</span></button>`).join('')}
             </div>
           </div>
           <div style="margin-top:1.25rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:0.75rem;font-size:11px;color:#D5CEC0;">اختر أي محاضرة من القائمة أدناه لعرضها في شاشة العرض الرئيسية.</div>
         </div>
       `;
 
-      byId('videoPlaylist').innerHTML = list.map(v => {
+      byId('videoPlaylist').innerHTML = list.map((v, vi) => {
         const isSp = v.id === cur.id;
+        const vid = safeId(v.id, 'v' + vi);
+        const vImg = safeImgSrc(v.img, '');
         return `
-          <button type="button" onclick="selectVideo('${v.id}')" style="display:flex;align-items:center;gap:0.875rem;border-radius:8px;border:1px solid ${isSp ? '#1B3B5A' : '#D6CBB4'};background:${isSp ? '#1B3B5A' : '#FAF6EE'};color:${isSp ? '#FFFFFF' : '#1C1917'};padding:0.75rem;text-align:right;cursor:pointer;">
-            <img src="${v.img}" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
+          <button type="button" onclick="selectVideo('${vid}')" style="display:flex;align-items:center;gap:0.875rem;border-radius:8px;border:1px solid ${isSp ? '#1B3B5A' : '#D6CBB4'};background:${isSp ? '#1B3B5A' : '#FAF6EE'};color:${isSp ? '#FFFFFF' : '#1C1917'};padding:0.75rem;text-align:right;cursor:pointer;">
+            <img src="${escHtml(vImg)}" alt="" style="width:96px;height:64px;object-fit:cover;border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
             <div style="min-width:0;">
-              <div class="tabular-nums" style="font-size:11px;color:${isSp ? '#E2B974' : '#8C6239'};">${v.series} · ${v.dur}</div>
-              <div class="font-editorial" style="margin-top:0.15rem;font-size:1rem;font-weight:700;line-height:1.35;">${v.title}</div>
+              <div class="tabular-nums" style="font-size:11px;color:${isSp ? '#E2B974' : '#8C6239'};">${escHtml(v.series)} · ${escHtml(v.dur)}</div>
+              <div class="font-editorial" style="margin-top:0.15rem;font-size:1rem;font-weight:700;line-height:1.35;">${escHtml(v.title)}</div>
             </div>
           </button>
         `;
@@ -2487,38 +2562,39 @@
     function renderSermons() {
       const topics = ['الكل', 'الأخلاق العامة', 'الوحدة والتعايش', 'الأسرة والمجتمع', 'المناسبات الإسلامية'];
       SERMONS.forEach(s => { if (s.topic && !topics.includes(s.topic)) topics.push(s.topic); });
-      byId('sermonTabs').innerHTML = topics.map(t => `<button type="button" class="tab-btn ${state.sermonCat === t ? 'active' : ''}" onclick="setSermonCat('${t}')">${t}</button>`).join('');
+      byId('sermonTabs').innerHTML = topics.map(t => `<button type="button" class="tab-btn ${state.sermonCat === t ? 'active' : ''}" data-cat="${escHtml(t)}" onclick="setSermonCat(this.dataset.cat)">${escHtml(t)}</button>`).join('');
       const list = SERMONS.filter(s => state.sermonCat === 'الكل' || s.topic === state.sermonCat);
       const cur = list.find(s => s.id === state.activeSermonId) || list[0] || SERMONS[0];
       if (!cur) return;
 
-      byId('sermonIndexList').innerHTML = list.map(s => `
-        <button type="button" onclick="selectSermon('${s.id}')" style="width:100%;border-radius:8px;border:1px solid ${s.id === cur.id ? '#E2B974' : 'rgba(200,155,84,0.2)'};background:${s.id === cur.id ? '#16362D' : '#112922'};padding:1rem;text-align:right;color:#FFFFFF;cursor:pointer;">
-          <div class="tabular-nums" style="display:flex;justify-content:space-between;font-size:0.75rem;"><span style="font-weight:600;color:#E2B974;">${s.num}</span><span style="color:#D5CEC0;">${s.date}</span></div>
-          <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${s.title}</h3>
-          <p style="margin:0.25rem 0 0;font-size:0.75rem;color:#D5CEC0;">${s.mosque} · ${s.topic}</p>
+      byId('sermonIndexList').innerHTML = list.map((s, si) => `
+        <button type="button" onclick="selectSermon('${safeId(s.id, 'fs' + si)}')" style="width:100%;border-radius:8px;border:1px solid ${s.id === cur.id ? '#E2B974' : 'rgba(200,155,84,0.2)'};background:${s.id === cur.id ? '#16362D' : '#112922'};padding:1rem;text-align:right;color:#FFFFFF;cursor:pointer;">
+          <div class="tabular-nums" style="display:flex;justify-content:space-between;font-size:0.75rem;"><span style="font-weight:600;color:#E2B974;">${escHtml(s.num)}</span><span style="color:#D5CEC0;">${escHtml(s.date)}</span></div>
+          <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${escHtml(s.title)}</h3>
+          <p style="margin:0.25rem 0 0;font-size:0.75rem;color:#D5CEC0;">${escHtml(s.mosque)} · ${escHtml(s.topic)}</p>
         </button>
       `).join('');
 
+      const curSid = safeId(cur.id, 'fs1');
       byId('sermonReader').innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:1rem;">
-          <div class="tabular-nums" style="font-size:0.75rem;color:#E2B974;">${cur.num} · ${cur.mosque} · ${cur.date}</div>
+          <div class="tabular-nums" style="font-size:0.75rem;color:#E2B974;">${escHtml(cur.num)} · ${escHtml(cur.mosque)} · ${escHtml(cur.date)}</div>
           <div style="display:flex;align-items:center;gap:0.5rem;">
             <div style="display:flex;gap:0.25rem;border-radius:6px;border:1px solid rgba(200,155,84,0.25);background:#0D211C;padding:0.25rem;">
               <button type="button" onclick="setSermonFont(16)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===16?'#C89B54':'transparent'};color:${state.sermonFont===16?'#0A1622':'#D5CEC0'};cursor:pointer;">عادي</button>
               <button type="button" onclick="setSermonFont(18)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===18?'#C89B54':'transparent'};color:${state.sermonFont===18?'#0A1622':'#D5CEC0'};cursor:pointer;">متوسط</button>
               <button type="button" onclick="setSermonFont(21)" style="border:none;border-radius:4px;padding:0.25rem 0.625rem;font-size:11px;background:${state.sermonFont===21?'#C89B54':'transparent'};color:${state.sermonFont===21?'#0A1622':'#D5CEC0'};cursor:pointer;">كبير</button>
             </div>
-            <button type="button" onclick="copySermonText('${cur.id}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0D211C;padding:0.375rem 0.75rem;font-size:0.75rem;color:#E2B974;cursor:pointer;">نسخ الخطبة</button>
+            <button type="button" onclick="copySermonText('${curSid}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0D211C;padding:0.375rem 0.75rem;font-size:0.75rem;color:#E2B974;cursor:pointer;">نسخ الخطبة</button>
           </div>
         </div>
-        <h3 class="font-editorial" style="margin-top:1.5rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
+        <h3 class="font-editorial" style="margin-top:1.5rem;font-size:1.75rem;font-weight:700;color:#FFFFFF;">${escHtml(cur.title)}</h3>
         <div style="margin-top:1.25rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0D211C;padding:1rem;">
-          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الأولى (الموعظة والتقوى)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.s1}</p></div>
-          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الثانية (الشأن المجتمعي)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.s2}</p></div>
+          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الأولى (الموعظة والتقوى)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${escHtml(cur.s1)}</p></div>
+          <div><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الخطبة الثانية (الشأن المجتمعي)</h4><p style="margin:0.375rem 0 0;font-size:0.875rem;color:#D5CEC0;">${escHtml(cur.s2)}</p></div>
         </div>
         <div style="margin-top:1.5rem;display:grid;gap:1rem;font-size:${state.sermonFont}px;line-height:1.95;color:#F8F4EC;">
-          ${cur.excerpts.map(p => `<p class="font-editorial" style="margin:0;">${p}</p>`).join('')}
+          ${cur.excerpts.map(p => `<p class="font-editorial" style="margin:0;">${escHtml(p)}</p>`).join('')}
         </div>
       `;
     }
@@ -2534,20 +2610,21 @@
     function renderBooks() {
       const cats = ['الكل', 'الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب'];
       BOOKS.forEach(b => { if (b.cat && !cats.includes(b.cat)) cats.push(b.cat); });
-      byId('bookTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn" style="background:${state.bookCat === c ? '#1B3B5A' : 'transparent'};color:${state.bookCat === c ? '#FFFFFF' : '#44403C'};" onclick="setBookCat('${c}')">${c}</button>`).join('');
+      byId('bookTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn" style="background:${state.bookCat === c ? '#1B3B5A' : 'transparent'};color:${state.bookCat === c ? '#FFFFFF' : '#44403C'};" data-cat="${escHtml(c)}" onclick="setBookCat(this.dataset.cat)">${escHtml(c)}</button>`).join('');
       const list = BOOKS.filter(b => (state.bookCat === 'الكل' || b.cat === state.bookCat) && (!state.bookQuery || b.title.includes(state.bookQuery) || b.syn.includes(state.bookQuery)));
       const cur = list.find(b => b.id === state.activeBookId) || list[0] || BOOKS[0];
       if (!cur) return;
 
       byId('bookShelf').innerHTML = list.map((b, i) => {
         const bgCol = (b.palette && b.palette !== 'auto' && BOOK_PALETTE_MAP[b.palette]) || BOOK_BINDINGS[i % BOOK_BINDINGS.length];
-        const hasCover = !!(b.coverUrl && String(b.coverUrl).trim());
-        const coverHtml = hasCover
-          ? `<img src="${escHtml(b.coverUrl)}" alt="${escHtml(b.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;" /><div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top, rgba(10,22,34,0.95) 0%, rgba(10,22,34,0.35) 55%, rgba(10,22,34,0.55) 100%);"></div>`
+        const safeCover = safeImgSrc(b.coverUrl, '');
+        const bid = safeId(b.id, 'b' + i);
+        const coverHtml = safeCover
+          ? `<img src="${escHtml(safeCover)}" alt="${escHtml(b.title)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;" /><div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top, rgba(10,22,34,0.95) 0%, rgba(10,22,34,0.35) 55%, rgba(10,22,34,0.55) 100%);"></div>`
           : '';
         return `
         <div class="perspective-book">
-          <button type="button" onclick="selectBook('${b.id}')" class="book-3d ${cur.id === b.id ? 'selected' : ''}" style="background:${bgCol};position:relative;overflow:hidden;">
+          <button type="button" onclick="selectBook('${bid}')" class="book-3d ${cur.id === b.id ? 'selected' : ''}" style="background:${bgCol};position:relative;overflow:hidden;">
             ${coverHtml}
             <div style="position:relative;z-index:2;display:flex;justify-content:space-between;width:100%;border-bottom:1px solid rgba(200,155,84,0.3);padding-bottom:0.5rem;font-size:10px;" class="tabular-nums">
               <span style="color:#E2B974;">${pad2(i + 1)}</span>
@@ -2563,15 +2640,17 @@
       }).join('');
 
       const isSaved = state.savedBooks.has(cur.id);
-      const curHasCover = !!(cur.coverUrl && String(cur.coverUrl).trim());
+      const curSafeCover = safeImgSrc(cur.coverUrl, '');
+      const curId = safeId(cur.id, 'b1');
+      const curBookUrl = safeHref(cur.url, '#');
       byId('bookInspector').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(200,155,84,0.2);padding-bottom:0.75rem;">
           <span style="font-size:0.75rem;font-weight:600;color:#E2B974;">البطاقة الببليوغرافية للكتاب المختار</span>
-          <button type="button" onclick="toggleSaveBook('${cur.id}')" style="display:inline-flex;align-items:center;gap:0.3rem;border-radius:4px;border:1px solid ${isSaved ? '#C89B54' : 'rgba(200,155,84,0.3)'};background:${isSaved ? '#C89B54' : 'transparent'};color:${isSaved ? '#0A1622' : '#D5CEC0'};padding:0.25rem 0.625rem;font-size:11px;font-weight:500;cursor:pointer;">${isSaved ? ICONS.bookmarkFilled + '<span>محفوظ للقراءة</span>' : ICONS.bookmark + '<span>حفظ</span>'}</button>
+          <button type="button" onclick="toggleSaveBook('${curId}')" style="display:inline-flex;align-items:center;gap:0.3rem;border-radius:4px;border:1px solid ${isSaved ? '#C89B54' : 'rgba(200,155,84,0.3)'};background:${isSaved ? '#C89B54' : 'transparent'};color:${isSaved ? '#0A1622' : '#D5CEC0'};padding:0.25rem 0.625rem;font-size:11px;font-weight:500;cursor:pointer;">${isSaved ? ICONS.bookmarkFilled + '<span>محفوظ للقراءة</span>' : ICONS.bookmark + '<span>حفظ</span>'}</button>
         </div>
         <div style="margin-top:1.25rem;">
           <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;">
-            ${curHasCover ? `<div style="width:7.5rem;aspect-ratio:3/4;flex-shrink:0;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.45);background:#0A1622;"><img src="${escHtml(cur.coverUrl)}" alt="${escHtml(cur.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>` : ''}
+            ${curSafeCover ? `<div style="width:7.5rem;aspect-ratio:3/4;flex-shrink:0;overflow:hidden;border-radius:6px;border:1px solid rgba(200,155,84,0.45);background:#0A1622;"><img src="${escHtml(curSafeCover)}" alt="${escHtml(cur.title)}" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>` : ''}
             <div style="min-width:0;flex:1 1 12rem;">
               <div style="font-size:0.75rem;color:#E2B974;">${escHtml(cur.cat)} · ${escHtml(cur.vol)}</div>
               <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.65rem;font-weight:700;color:#FFFFFF;">${escHtml(cur.title)}</h3>
@@ -2585,8 +2664,8 @@
             </ul>
           </div>
           <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;border-top:1px solid rgba(200,155,84,0.2);padding-top:1rem;">
-            <button type="button" onclick="copyCitation('${cur.id}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0A1622;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;cursor:pointer;">نسخ التوثيق</button>
-            <a href="${escHtml(cur.url)}" target="_blank" rel="noopener noreferrer" class="btn-gold">البحث والتحميل في قوقل ↗</a>
+            <button type="button" onclick="copyCitation('${curId}')" style="border-radius:6px;border:1px solid rgba(200,155,84,0.3);background:#0A1622;padding:0.5rem 0.75rem;font-size:0.75rem;color:#F8F4EC;cursor:pointer;">نسخ التوثيق</button>
+            <a href="${escHtml(curBookUrl)}" target="_blank" rel="noopener noreferrer" class="btn-gold">البحث والتحميل في قوقل ↗</a>
           </div>
         </div>
       `;
@@ -2601,45 +2680,53 @@
     function renderGallery() {
       const cats = ['الكل', 'بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات'];
       GALLERY.forEach(g => { if (g.cat && !cats.includes(g.cat)) cats.push(g.cat); });
-      byId('galleryTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.galleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>`).join('');
+      byId('galleryTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.galleryCat === c ? 'active' : ''}" data-cat="${escHtml(c)}" onclick="setGalleryCat(this.dataset.cat)">${escHtml(c)}</button>`).join('');
       const list = GALLERY.filter(g => state.galleryCat === 'الكل' || g.cat === state.galleryCat);
       const cur = list.find(g => g.id === state.activeGalleryId) || list[0] || GALLERY[0];
       if (!cur) return;
 
+      const curGalleryId = safeId(cur.id, 'g1');
+      const curGalleryImg = safeImgSrc(cur.img, '');
       byId('galleryStage').innerHTML = `
         <div style="position:relative;aspect-ratio:16/10;width:100%;overflow:hidden;border-radius:6px;background:#000;">
-          <img src="${cur.img}" alt="${cur.title}" style="width:100%;height:100%;object-fit:cover;object-position:${cur.isPortrait ? 'top' : 'center'};display:block;" onerror="this.style.display='none'" />
-          <button type="button" onclick="openLightbox('${cur.id}')" style="position:absolute;left:0.75rem;top:0.75rem;border:none;border-radius:6px;background:rgba(0,0,0,0.72);padding:0.45rem 0.75rem;font-size:0.75rem;color:#FFFFFF;cursor:pointer;">تكبير ومعاينة</button>
+          <img src="${escHtml(curGalleryImg)}" alt="${escHtml(cur.title)}" style="width:100%;height:100%;object-fit:cover;object-position:${cur.isPortrait ? 'top' : 'center'};display:block;" onerror="this.style.display='none'" />
+          <button type="button" onclick="openLightbox('${curGalleryId}')" style="position:absolute;left:0.75rem;top:0.75rem;border:none;border-radius:6px;background:rgba(0,0,0,0.72);padding:0.45rem 0.75rem;font-size:0.75rem;color:#FFFFFF;cursor:pointer;">تكبير ومعاينة</button>
         </div>
         <div style="margin-top:1rem;padding:0 0.5rem 0.25rem;">
-          <div style="font-size:0.75rem;font-weight:600;color:#E2B974;">${cur.fig} · ${cur.loc}</div>
-          <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.5rem;font-weight:700;color:#FFFFFF;">${cur.title}</h3>
-          <p style="margin:0.25rem 0 0;font-size:0.875rem;color:#D5CEC0;">${cur.cap}</p>
+          <div style="font-size:0.75rem;font-weight:600;color:#E2B974;">${escHtml(cur.fig)} · ${escHtml(cur.loc)}</div>
+          <h3 class="font-editorial" style="margin-top:0.25rem;font-size:1.5rem;font-weight:700;color:#FFFFFF;">${escHtml(cur.title)}</h3>
+          <p style="margin:0.25rem 0 0;font-size:0.875rem;color:#D5CEC0;">${escHtml(cur.cap)}</p>
         </div>
       `;
 
-      byId('galleryStrip').innerHTML = list.map(g => `
-        <button type="button" onclick="selectGallery('${g.id}')" style="display:flex;align-items:center;gap:0.75rem;border-radius:8px;border:1px solid ${g.id === cur.id ? '#C89B54' : 'rgba(255,255,255,0.1)'};background:${g.id === cur.id ? '#1F252F' : '#171B22'};padding:0.625rem;text-align:right;cursor:pointer;">
-          <img src="${g.img}" alt="${g.title}" style="width:80px;height:56px;object-fit:cover;object-position:${g.isPortrait ? 'top' : 'center'};border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
+      byId('galleryStrip').innerHTML = list.map((g, gi) => {
+        const gid = safeId(g.id, 'g' + gi);
+        const gImg = safeImgSrc(g.img, '');
+        return `
+        <button type="button" onclick="selectGallery('${gid}')" style="display:flex;align-items:center;gap:0.75rem;border-radius:8px;border:1px solid ${g.id === cur.id ? '#C89B54' : 'rgba(255,255,255,0.1)'};background:${g.id === cur.id ? '#1F252F' : '#171B22'};padding:0.625rem;text-align:right;cursor:pointer;">
+          <img src="${escHtml(gImg)}" alt="${escHtml(g.title)}" style="width:80px;height:56px;object-fit:cover;object-position:${g.isPortrait ? 'top' : 'center'};border-radius:4px;flex-shrink:0;" onerror="this.style.display='none'" />
           <div style="min-width:0;">
-            <div style="font-size:11px;font-weight:500;color:#E2B974;">${g.fig}</div>
-            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.title}</div>
-            <div style="font-size:11px;color:#D5CEC0;">${g.loc}</div>
+            <div style="font-size:11px;font-weight:500;color:#E2B974;">${escHtml(g.fig)}</div>
+            <div class="font-editorial" style="font-size:1rem;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(g.title)}</div>
+            <div style="font-size:11px;color:#D5CEC0;">${escHtml(g.loc)}</div>
           </div>
         </button>
-      `).join('');
+      `;
+      }).join('');
     }
     window.setGalleryCat = (c) => { state.galleryCat = c; renderGallery(); };
     window.selectGallery = (id) => { state.activeGalleryId = id; renderGallery(); };
     window.openLightbox = (id) => {
       const g = GALLERY.find(x => x.id === id);
+      if (!g) return;
+      const gImg = safeImgSrc(g.img, '');
       byId('sharedModalContent').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-          <strong class="font-editorial" style="font-size:1.35rem;">${g.fig} — ${g.title}</strong>
+          <strong class="font-editorial" style="font-size:1.35rem;">${escHtml(g.fig)} — ${escHtml(g.title)}</strong>
           <button type="button" onclick="closeModal()" class="mini-icon-btn">إغلاق ✕</button>
         </div>
-        <img src="${g.img}" alt="${g.title}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000;" />
-        <p style="margin-top:0.75rem;color:#D5CEC0;font-size:0.875rem;">${g.cap} (${g.loc})</p>
+        <img src="${escHtml(gImg)}" alt="${escHtml(g.title)}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;background:#000;" />
+        <p style="margin-top:0.75rem;color:#D5CEC0;font-size:0.875rem;">${escHtml(g.cap)} (${escHtml(g.loc)})</p>
       `;
       byId('sharedModal').classList.add('open');
     };
@@ -2648,29 +2735,30 @@
     function renderQA() {
       const cats = ['الكل', 'الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
       QA_ITEMS.forEach(q => { if (q.cat && !cats.includes(q.cat)) cats.push(q.cat); });
-      byId('qaTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.qaCat === c ? 'active' : ''}" onclick="setQaCat('${c}')">${c}</button>`).join('');
+      byId('qaTabs').innerHTML = cats.map(c => `<button type="button" class="tab-btn ${state.qaCat === c ? 'active' : ''}" data-cat="${escHtml(c)}" onclick="setQaCat(this.dataset.cat)">${escHtml(c)}</button>`).join('');
       const list = QA_ITEMS.filter(item => (state.qaCat === 'الكل' || item.cat === state.qaCat) && (!state.qaQuery || item.q.includes(state.qaQuery) || item.a.includes(state.qaQuery)));
 
       byId('qaList').innerHTML = list.map((item, idx) => {
         const isOpen = state.openQaIds.has(item.id);
         const isHelp = state.helpfulQaIds.has(item.id);
+        const qid = safeId(item.id, 'q' + idx);
         return `
           <div style="overflow:hidden;border-radius:8px;border:1px solid #D6CBB4;background:#FAF6EE;">
-            <button type="button" onclick="toggleQa('${item.id}')" style="width:100%;border:none;background:transparent;padding:1.25rem;text-align:right;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;cursor:pointer;color:#1C1917;">
+            <button type="button" onclick="toggleQa('${qid}')" style="width:100%;border:none;background:transparent;padding:1.25rem;text-align:right;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;cursor:pointer;color:#1C1917;">
               <div>
-                <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">سؤال ${pad2(idx + 1)} · ${item.cat}</div>
-                <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${item.q}</h3>
+                <div class="tabular-nums" style="font-size:0.75rem;font-weight:500;color:#8C6239;">سؤال ${pad2(idx + 1)} · ${escHtml(item.cat)}</div>
+                <h3 class="font-editorial" style="margin-top:0.375rem;font-size:1.25rem;font-weight:700;">${escHtml(item.q)}</h3>
               </div>
               <span style="font-size:1.25rem;color:#57534E;">${isOpen ? '−' : '+'}</span>
             </button>
             ${isOpen ? `
               <div style="border-top:1px solid #D6CBB4;background:#FFFFFF;padding:1rem 1.25rem;">
-                <p style="margin:0;font-size:0.875rem;line-height:1.9;color:#292524;">${item.a}</p>
+                <p style="margin:0;font-size:0.875rem;line-height:1.9;color:#292524;">${escHtml(item.a)}</p>
                 <div style="margin-top:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-top:1px solid #E4DEC9;padding-top:0.75rem;">
-                  <span style="font-size:0.75rem;font-weight:500;color:#8C6239;">المرجع: ${item.ref}</span>
+                  <span style="font-size:0.75rem;font-weight:500;color:#8C6239;">المرجع: ${escHtml(item.ref)}</span>
                   <div style="display:flex;gap:0.5rem;">
-                    <button type="button" onclick="toggleQaHelp('${item.id}')" style="border-radius:4px;border:1px solid ${isHelp ? '#0F2336' : '#D6CBB4'};background:${isHelp ? '#0F2336' : '#FAF6EE'};color:${isHelp ? '#FFFFFF' : '#44403C'};padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">${isHelp ? 'أفادني (١)' : 'أفادني'}</button>
-                    <button type="button" onclick="copyQaAns('${item.id}')" style="border-radius:4px;border:1px solid #D6CBB4;background:#FAF6EE;color:#44403C;padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">نسخ</button>
+                    <button type="button" onclick="toggleQaHelp('${qid}')" style="border-radius:4px;border:1px solid ${isHelp ? '#0F2336' : '#D6CBB4'};background:${isHelp ? '#0F2336' : '#FAF6EE'};color:${isHelp ? '#FFFFFF' : '#44403C'};padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">${isHelp ? 'أفادني (١)' : 'أفادني'}</button>
+                    <button type="button" onclick="copyQaAns('${qid}')" style="border-radius:4px;border:1px solid #D6CBB4;background:#FAF6EE;color:#44403C;padding:0.25rem 0.625rem;font-size:11px;cursor:pointer;">نسخ</button>
                   </div>
                 </div>
               </div>
@@ -2680,7 +2768,7 @@
       }).join('');
 
       byId('userQuestionsBox').innerHTML = state.userQuestions.length
-        ? `<div style="border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;"><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الأسئلة المرسلة حديثاً (${state.userQuestions.length})</h4><div style="margin-top:0.75rem;display:grid;gap:0.625rem;">${state.userQuestions.slice(0, 4).map(u => `<div style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:0.75rem;font-size:0.75rem;"><div style="display:flex;justify-content:space-between;color:#E2B974;"><span>${u.name}</span><span>${u.cat}</span></div><p style="margin:0.375rem 0 0;color:#F8F4EC;">${u.text}</p></div>`).join('')}</div></div>`
+        ? `<div style="border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;"><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الأسئلة المرسلة حديثاً (${state.userQuestions.length})</h4><div style="margin-top:0.75rem;display:grid;gap:0.625rem;">${state.userQuestions.slice(0, 4).map(u => `<div style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:0.75rem;font-size:0.75rem;"><div style="display:flex;justify-content:space-between;color:#E2B974;"><span>${escHtml(u.name)}</span><span>${escHtml(u.cat)}</span></div><p style="margin:0.375rem 0 0;color:#F8F4EC;">${escHtml(u.text)}</p></div>`).join('')}</div></div>`
         : '';
     }
     window.setQaCat = (c) => { state.qaCat = c; renderQA(); };
@@ -2697,43 +2785,32 @@
       const matches = QA_ITEMS.filter(q => words.some(w => q.q.includes(w) || q.a.includes(w))).slice(0, 2);
       if (!matches.length) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      box.innerHTML = `<p style="margin:0;font-size:11px;font-weight:600;color:#E2B974;">إجابات من الأرشيف ذات صلة بسؤالك:</p><div style="margin-top:0.5rem;display:grid;gap:0.375rem;">${matches.map(m => `<button type="button" onclick="jumpToQa('${m.id}')" style="border:none;background:transparent;text-align:right;color:#F8F4EC;font-size:0.75rem;cursor:pointer;text-decoration:underline;">${m.q}</button>`).join('')}</div>`;
+      box.innerHTML = `<p style="margin:0;font-size:11px;font-weight:600;color:#E2B974;">إجابات من الأرشيف ذات صلة بسؤالك:</p><div style="margin-top:0.5rem;display:grid;gap:0.375rem;">${matches.map(m => `<button type="button" onclick="jumpToQa('${safeId(m.id, 'q1')}')" style="border:none;background:transparent;text-align:right;color:#F8F4EC;font-size:0.75rem;cursor:pointer;text-decoration:underline;">${escHtml(m.q)}</button>`).join('')}</div>`;
     });
 
+    const ALLOWED_QA_CATEGORIES = ['الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
+    const QA_COOLDOWN_MS = 15000;
     byId('questionForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const text = byId('questionText').value.trim();
+      const text = stripCtrl(byId('questionText').value).trim();
       if (text.length < 10) { byId('qaError').textContent = 'يرجى كتابة سؤال واضح لا يقل عن ١٠ أحرف.'; byId('qaError').style.display = 'block'; return; }
-      byId('qaError').style.display = 'none';
-      const senderName = byId('senderName').value.trim() || 'سائل كريم';
-      const qCat = byId('questionCat').value;
-      state.userQuestions.unshift({ name: senderName, cat: qCat, text });
-      localStorage.setItem('muhtadi_qa_v3', JSON.stringify(state.userQuestions));
+      if (text.length > 2000) { byId('qaError').textContent = 'الحد الأقصى لنص السؤال هو ٢٠٠٠ حرف.'; byId('qaError').style.display = 'block'; return; }
       try {
-        const rawCms = localStorage.getItem('muhtadi_cms_snapshot_v1');
-        const snap = rawCms ? JSON.parse(rawCms) : {};
-        let ts = '';
-        try { ts = new Date().toLocaleString('ar-BH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (_) { ts = new Date().toISOString(); }
-        const inqEntry = {
-          id: 'inq-' + Date.now(),
-          senderName: senderName,
-          category: qCat,
-          question: text,
-          submittedAt: ts,
-          status: 'جديد'
-        };
-        const audEntry = {
-          id: 'aud-inq-' + Date.now(),
-          action: 'وصول استفسار جديد من الواجهة',
-          section: 'الاستفسارات الواردة',
-          details: 'سؤال من: ' + senderName + ' (' + qCat + ')',
-          actor: senderName,
-          timestamp: ts,
-          kind: 'inquiry'
-        };
-        snap.inquiries = [inqEntry].concat(Array.isArray(snap.inquiries) ? snap.inquiries : []);
-        snap.auditLogs = [audEntry].concat(Array.isArray(snap.auditLogs) ? snap.auditLogs : []).slice(0, 60);
-        localStorage.setItem('muhtadi_cms_snapshot_v1', JSON.stringify(snap));
+        const lastTs = Number(localStorage.getItem('muhtadi_qa_cooldown_v1') || '0');
+        if (lastTs && Date.now() - lastTs < QA_COOLDOWN_MS) {
+          byId('qaError').textContent = 'يرجى الانتظار بضع ثوانٍ قبل إرسال سؤال آخر.';
+          byId('qaError').style.display = 'block';
+          return;
+        }
+      } catch (_) {}
+      byId('qaError').style.display = 'none';
+      const senderName = (stripCtrl(byId('senderName').value).trim() || 'سائل كريم').slice(0, 120);
+      const rawCat = stripCtrl(byId('questionCat').value).trim();
+      const qCat = ALLOWED_QA_CATEGORIES.includes(rawCat) ? rawCat : ALLOWED_QA_CATEGORIES[0];
+      state.userQuestions = [{ name: senderName, cat: qCat, text }].concat(state.userQuestions).slice(0, 20);
+      localStorage.setItem('muhtadi_qa_v3', JSON.stringify(state.userQuestions));
+      try { localStorage.setItem('muhtadi_qa_cooldown_v1', String(Date.now())); } catch (_) {}
+      try {
         localStorage.setItem('muhtadi_cms_ping_v1', String(Date.now()));
         if ('BroadcastChannel' in window) {
           const ch = new BroadcastChannel('muhtadi_cms_channel');
@@ -2778,7 +2855,7 @@
         SERMONS.forEach(s => { if (s.title.includes(q) || s.s1.includes(q)) res.push({ t: 'خطبة جمعة', l: s.title, h: '#friday-sermons' }); });
         QA_ITEMS.forEach(x => { if (x.q.includes(q) || x.a.includes(q)) res.push({ t: 'سؤال وجواب', l: x.q, h: '#qa' }); });
         byId('globalModalResults').innerHTML = res.length
-          ? res.map(r => `<a href="${r.h}" onclick="closeModal()" style="display:block;padding:0.75rem;border-bottom:1px solid #243B53;"><span style="color:#E2B974;font-size:0.75rem;">${r.t}</span><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${r.l}</div></a>`).join('')
+          ? res.map(r => `<a href="${escHtml(safeHref(r.h, '#'))}" onclick="closeModal()" style="display:block;padding:0.75rem;border-bottom:1px solid #243B53;"><span style="color:#E2B974;font-size:0.75rem;">${escHtml(r.t)}</span><div class="font-editorial" style="font-size:1.125rem;font-weight:700;color:#F8F4EC;">${escHtml(r.l)}</div></a>`).join('')
           : 'لا توجد نتائج مطابقة.';
       });
     });
@@ -2803,25 +2880,17 @@
     function resolveCmsImg(imageKey, customUrl) {
       if (customUrl && String(customUrl).trim()) {
         const u = String(customUrl).trim();
-        if (window.location.protocol === 'file:' && (u.startsWith('/src/') || u.startsWith('/public/'))) return '.' + u;
-        return u;
+        const candidate = (window.location.protocol === 'file:' && (u.startsWith('/src/') || u.startsWith('/public/'))) ? '.' + u : u;
+        return safeImgSrc(candidate, STATIC_IMAGE_MAP.heroLibrary);
       }
       return STATIC_IMAGE_MAP[imageKey] || STATIC_IMAGE_MAP.heroLibrary;
-    }
-
-    function escHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
     }
 
     function applyCmsFromStorage() {
       try {
         const raw = localStorage.getItem('muhtadi_cms_snapshot_v1');
         if (!raw) return false;
-        const cms = JSON.parse(raw);
+        const cms = stripProto(JSON.parse(raw));
         if (!cms || typeof cms !== 'object') return false;
 
         if (cms.settings) {
@@ -2844,18 +2913,18 @@
           const ftr = cms.menus.filter(m => m.placement === 'footer');
           const prt = cms.menus.filter(m => m.placement === 'portal');
           if (hdr.length && byId('desktopNavLinks')) {
-            byId('desktopNavLinks').innerHTML = hdr.map(m => `<a href="${escHtml(m.href)}">${escHtml(m.label)}</a>`).join('');
+            byId('desktopNavLinks').innerHTML = hdr.map(m => `<a href="${escHtml(safeHref(m.href, '#'))}">${escHtml(m.label)}</a>`).join('');
           }
           if (hdr.length && byId('mobileDrawer')) {
-            byId('mobileDrawer').innerHTML = hdr.map(m => `<a href="${escHtml(m.href)}">${escHtml(m.label)}</a>`).join('') +
+            byId('mobileDrawer').innerHTML = hdr.map(m => `<a href="${escHtml(safeHref(m.href, '#'))}">${escHtml(m.label)}</a>`).join('') +
               '<a href="#qa-form" class="btn-gold" style="margin-top:0.5rem;width:100%;padding:0.65rem;">اسأل سماحته</a>';
           }
           if (ftr.length && byId('footerMenuLinks')) {
-            byId('footerMenuLinks').innerHTML = ftr.map(m => `<li><a href="${escHtml(m.href)}">${escHtml(m.label)}</a></li>`).join('');
+            byId('footerMenuLinks').innerHTML = ftr.map(m => `<li><a href="${escHtml(safeHref(m.href, '#'))}">${escHtml(m.label)}</a></li>`).join('');
           }
           if (prt.length) {
             PORTALS = prt.map(m => ({
-              href: m.href,
+              href: safeHref(m.href, '#'),
               title: m.label,
               sub: m.sub || '',
               icon: ICONS[m.iconKey] ? m.iconKey : 'landmark'
@@ -3060,17 +3129,9 @@
           doc(db, 'site_content', 'main'),
           (snap) => {
             if (!snap.exists()) return;
-            const cloudData = snap.data();
+            const cloudData = stripProto(snap.data());
             try {
-              const prevRaw = localStorage.getItem('muhtadi_cms_snapshot_v1');
-              const prev = prevRaw ? JSON.parse(prevRaw) : {};
-              const merged = {
-                ...prev,
-                ...cloudData,
-                inquiries: Array.isArray(prev.inquiries) ? prev.inquiries : [],
-                auditLogs: Array.isArray(prev.auditLogs) ? prev.auditLogs : []
-              };
-              localStorage.setItem('muhtadi_cms_snapshot_v1', JSON.stringify(merged));
+              localStorage.setItem('muhtadi_cms_snapshot_v1', JSON.stringify(cloudData));
               if (window.syncFromAdmin) window.syncFromAdmin();
             } catch (_) {}
           },
@@ -3080,15 +3141,21 @@
         );
 
         // Submit visitor questions directly to inquiries collection
+        const ALLOWED_CATS = ['الشباب والأسرة', 'الأخلاق والآداب', 'العقيدة والفكر', 'المنبر والشعائر'];
         window.__submitInquiryToFirestore = async (inq) => {
-          const safeId = String(inq.id || ('uq-' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
+          const cleanId = String(inq.id || ('uq-' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128) || ('uq-' + Date.now());
+          const cleanName = String(inq.senderName || 'سائل كريم').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120) || 'سائل كريم';
+          const rawCat = String(inq.category || '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+          const cleanCat = ALLOWED_CATS.includes(rawCat) ? rawCat : ALLOWED_CATS[0];
+          const cleanQ = String(inq.question || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 2000);
+          if (cleanQ.length < 10) return;
           try {
-            await setDoc(doc(db, 'inquiries', safeId), {
-              id: safeId,
-              senderName: String(inq.senderName || 'سائل كريم').slice(0, 120),
-              category: String(inq.category || 'الشباب والأسرة').slice(0, 80),
-              question: String(inq.question || '').slice(0, 2000),
-              submittedAt: String(inq.submittedAt || '').slice(0, 100),
+            await setDoc(doc(db, 'inquiries', cleanId), {
+              id: cleanId,
+              senderName: cleanName,
+              category: cleanCat,
+              question: cleanQ,
+              submittedAt: String(inq.submittedAt || '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 100),
               status: 'جديد',
               createdAt: serverTimestamp()
             });
@@ -3096,7 +3163,7 @@
             console.error('Firestore Error: ', JSON.stringify({
               error: error && error.message ? error.message : String(error),
               operationType: 'create',
-              path: 'inquiries/' + safeId
+              path: 'inquiries/' + cleanId
             }));
           }
         };

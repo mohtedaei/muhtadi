@@ -37,7 +37,7 @@ export function handleFirestoreError(
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
       userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
+      email: auth.currentUser?.email ? '[redacted]' : null,
       emailVerified: auth.currentUser?.emailVerified,
       isAnonymous: auth.currentUser?.isAnonymous,
       tenantId: auth.currentUser?.tenantId,
@@ -45,13 +45,13 @@ export function handleFirestoreError(
         auth.currentUser?.providerData.map((provider) => ({
           providerId: provider.providerId,
           displayName: provider.displayName,
-          email: provider.email,
+          email: provider.email ? '[redacted]' : null,
           photoUrl: provider.photoURL,
         })) ?? [],
     },
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error('Firestore operation denied:', operationType, path);
   throw new Error(JSON.stringify(errInfo));
 }

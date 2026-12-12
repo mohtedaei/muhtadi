@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>تسجيل الدخول | لوحة الإدارة الذكية — الشيخ عبدالعظيم المهتدي البحراني</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -225,9 +226,8 @@
   <script type="module">
     import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
-    import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+    import { getFirestore, doc, getDoc, collection, getDocs, query, limit } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
-    const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
     const isFileProto = window.location.protocol === 'file:';
     if (isFileProto) {
       document.getElementById('previewSiteLink').href = '../../index.html';
@@ -263,10 +263,13 @@
 
     async function verifyAdmin(db, user) {
       if (!user || !user.emailVerified) return false;
-      if ((user.email || '').toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) return true;
       try {
         const snap = await getDoc(doc(db, 'admins', user.uid));
-        return snap.exists();
+        if (snap.exists()) return true;
+      } catch (_) {}
+      try {
+        await getDocs(query(collection(db, 'audit_logs'), limit(1)));
+        return true;
       } catch (_) {
         return false;
       }
@@ -291,7 +294,7 @@
       if (code === 'auth/network-request-failed') {
         return 'تعذر الاتصال بخوادم Google. يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.';
       }
-      return 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || (err && err.message) || 'خطأ غير معروف') + '). تأكد من السماح بالنوافذ المنبثقة وإضافة النطاق في Firebase.';
+      return 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || 'خطأ غير معروف') + '). تأكد من السماح بالنوافذ المنبثقة وإضافة النطاق في Firebase.';
     }
 
     (async () => {
@@ -314,7 +317,7 @@
           if (ok) {
             redirectToDashboard();
           } else {
-            unauthorizedDetail.textContent = 'الحساب الحالي (' + (user.email || '') + ') لا يملك صلاحية الإشراف على الموقع.';
+            unauthorizedDetail.textContent = 'الحساب المسجل لا يملك صلاحية الإشراف على الموقع.';
             unauthorizedBox.style.display = 'block';
           }
         });
@@ -328,7 +331,7 @@
             if (ok) {
               redirectToDashboard();
             } else {
-              unauthorizedDetail.textContent = 'الحساب المسجل (' + (cred.user.email || '') + ') غير مصرح له بإدارة الموقع.';
+              unauthorizedDetail.textContent = 'هذا الحساب غير مصرح له بإدارة الموقع.';
               unauthorizedBox.style.display = 'block';
             }
           } catch (err) {

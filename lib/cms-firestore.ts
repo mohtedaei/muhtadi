@@ -14,15 +14,17 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
-import {
-  auth,
-  BOOTSTRAPPED_ADMIN_EMAIL,
-  db,
-  googleProvider,
-  testFirestoreConnection,
-} from './firebase';
+import { auth, db, googleProvider, testFirestoreConnection } from './firebase';
 import { handleFirestoreError, OperationType } from './firestore-errors';
 import { DEFAULT_CMS_STATE } from './cms-defaults';
+import {
+  safeJsonParse,
+  sanitizeHref,
+  sanitizeImageSrc,
+  sanitizeStreamCode,
+  stripControlChars,
+  stripDangerousKeys,
+} from './url-safety';
 import type {
   AuditLogEntry,
   CmsState,
@@ -49,28 +51,121 @@ export async function signInAdminWithGoogle(): Promise<User> {
 }
 
 export async function signOutAdmin(): Promise<void> {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(SNAPSHOT_KEY);
+    } catch {
+      // Ignore storage cleanup errors
+    }
+  }
   await signOut(auth);
 }
 
+const ALLOWED_INQUIRY_CATEGORIES = new Set([
+  'الشباب والأسرة',
+  'الأخلاق والآداب',
+  'العقيدة والفكر',
+  'المنبر والشعائر',
+]);
+
 export async function verifyAdminAccess(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  if (user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) {
-    return true;
-  }
-  const path = `${ADMINS_COLLECTION}/${user.uid}`;
+  const adminPath = `${ADMINS_COLLECTION}/${user.uid}`;
   try {
     const snap = await getDoc(doc(db, ADMINS_COLLECTION, user.uid));
-    return snap.exists();
+    if (snap.exists()) return true;
   } catch (error) {
-    // Permission denied means user is not an authorized admin
-    if (error instanceof Error && error.message.toLowerCase().includes('permission')) {
+    if (
+      !(
+        error instanceof Error &&
+        error.message.toLowerCase().includes('permission')
+      )
+    ) {
+      handleFirestoreError(error, OperationType.GET, adminPath);
+    }
+  }
+
+  // Server-enforced admin verification probe (avoids exposing admin emails in client bundles)
+  try {
+    await getDocs(query(collection(db, AUDIT_LOGS_COLLECTION), limit(1)));
+    return true;
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.toLowerCase().includes('permission')
+    ) {
       return false;
     }
-    handleFirestoreError(error, OperationType.GET, path);
+    handleFirestoreError(error, OperationType.LIST, AUDIT_LOGS_COLLECTION);
   }
 }
 
-export function extractPublicSitePayload(cms: CmsState) {
+function sanitizeCmsPayload<T extends ReturnType<typeof rawExtractPublicSitePayload>>(
+  payload: T
+): T {
+  const clean = stripDangerousKeys(payload);
+  return {
+    ...clean,
+    menus: Array.isArray(clean.menus)
+      ? clean.menus.map((m) => ({
+          ...m,
+          href: sanitizeHref(m.href, '#'),
+        }))
+      : DEFAULT_CMS_STATE.menus,
+    heroShowcases: Array.isArray(clean.heroShowcases)
+      ? clean.heroShowcases.map((s) => ({
+          ...s,
+          customImageUrl: s.customImageUrl
+            ? sanitizeImageSrc(s.customImageUrl, '')
+            : undefined,
+        }))
+      : DEFAULT_CMS_STATE.heroShowcases,
+    bioStations: Array.isArray(clean.bioStations)
+      ? clean.bioStations.map((st) => ({
+          ...st,
+          customImageUrl: st.customImageUrl
+            ? sanitizeImageSrc(st.customImageUrl, '')
+            : undefined,
+        }))
+      : DEFAULT_CMS_STATE.bioStations,
+    audioLectures: Array.isArray(clean.audioLectures)
+      ? clean.audioLectures.map((a) => ({
+          ...a,
+          streamCode: sanitizeStreamCode(a.streamCode) || 'Kb52b',
+          streamUrl: sanitizeHref(a.streamUrl, ''),
+          shiaVoiceUrl: sanitizeHref(a.shiaVoiceUrl, 'https://shiavoice.com'),
+        }))
+      : DEFAULT_CMS_STATE.audioLectures,
+    youtubeVideos: Array.isArray(clean.youtubeVideos)
+      ? clean.youtubeVideos.map((v) => ({
+          ...v,
+          youtubeSearchUrl: sanitizeHref(v.youtubeSearchUrl, 'https://www.youtube.com'),
+          customImageUrl: v.customImageUrl
+            ? sanitizeImageSrc(v.customImageUrl, '')
+            : undefined,
+        }))
+      : DEFAULT_CMS_STATE.youtubeVideos,
+    books: Array.isArray(clean.books)
+      ? clean.books.map((b) => ({
+          ...b,
+          searchUrl: sanitizeHref(b.searchUrl, 'https://www.google.com'),
+          coverImageUrl: b.coverImageUrl
+            ? sanitizeImageSrc(b.coverImageUrl, '')
+            : undefined,
+        }))
+      : DEFAULT_CMS_STATE.books,
+    gallery: Array.isArray(clean.gallery)
+      ? clean.gallery.map((g) => ({
+          ...g,
+          customImageUrl: g.customImageUrl
+            ? sanitizeImageSrc(g.customImageUrl, '')
+            : undefined,
+        }))
+      : DEFAULT_CMS_STATE.gallery,
+  };
+}
+
+function rawExtractPublicSitePayload(cms: CmsState) {
   return {
     settings: cms.settings,
     menus: cms.menus,
@@ -90,13 +185,17 @@ export function extractPublicSitePayload(cms: CmsState) {
   };
 }
 
+export function extractPublicSitePayload(cms: CmsState) {
+  return sanitizeCmsPayload(rawExtractPublicSitePayload(cms));
+}
+
 function mergePublicDataIntoCms(
   raw: Record<string, unknown>,
   prevInquiries: IncomingInquiryItem[] = [],
   prevAuditLogs: AuditLogEntry[] = []
 ): CmsState {
-  const partial = raw as Partial<CmsState>;
-  return {
+  const partial = stripDangerousKeys(raw) as Partial<CmsState>;
+  const combined: CmsState = {
     ...DEFAULT_CMS_STATE,
     ...partial,
     agencies: Array.isArray(partial.agencies)
@@ -109,18 +208,24 @@ function mergePublicDataIntoCms(
     inquiries: prevInquiries,
     auditLogs: prevAuditLogs,
   };
+  return {
+    ...combined,
+    ...sanitizeCmsPayload(rawExtractPublicSitePayload(combined)),
+  };
 }
 
 export async function fetchPublicSiteContent(): Promise<CmsState> {
   await testFirestoreConnection();
-  const path = `${SITE_CONTENT_COLLECTION}/${SITE_CONTENT_DOC_ID}`;
   try {
     const snap = await getDoc(doc(db, SITE_CONTENT_COLLECTION, SITE_CONTENT_DOC_ID));
     if (snap.exists()) {
       const merged = mergePublicDataIntoCms(snap.data());
       if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(merged));
+          window.localStorage.setItem(
+            SNAPSHOT_KEY,
+            JSON.stringify(extractPublicSitePayload(merged))
+          );
         } catch {
           // Ignore storage quota issues
         }
@@ -128,14 +233,17 @@ export async function fetchPublicSiteContent(): Promise<CmsState> {
       return merged;
     }
   } catch (error) {
-    console.warn('Firestore public read fallback:', error);
+    console.warn('Firestore public read fallback:', error instanceof Error ? error.message : 'unavailable');
   }
 
   if (typeof window !== 'undefined') {
     try {
       const cached = window.localStorage.getItem(SNAPSHOT_KEY);
       if (cached) {
-        return JSON.parse(cached) as CmsState;
+        const parsed = safeJsonParse<Record<string, unknown> | null>(cached, null);
+        if (parsed) {
+          return mergePublicDataIntoCms(parsed);
+        }
       }
     } catch {
       // Ignore parse issues
@@ -156,15 +264,18 @@ export function subscribePublicSiteContent(
       const merged = mergePublicDataIntoCms(snap.data());
       if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(merged));
+          window.localStorage.setItem(
+            SNAPSHOT_KEY,
+            JSON.stringify(extractPublicSitePayload(merged))
+          );
         } catch {
           // Ignore
         }
       }
       onData(merged);
     },
-    (error) => {
-      console.warn('Firestore live listener warning:', error);
+    () => {
+      // Keep cached fallback on transient listener warning
     }
   );
 }
@@ -174,13 +285,25 @@ export async function submitVisitorInquiryToFirestore(
 ): Promise<void> {
   const safeId = inquiry.id.replace(/[^a-zA-Z0-9_-]/g, '') || `uq-${Date.now()}`;
   const path = `${INQUIRIES_COLLECTION}/${safeId}`;
+  const safeSender =
+    stripControlChars(inquiry.senderName).trim().slice(0, 120) || 'سائل كريم';
+  const safeQuestion = stripControlChars(inquiry.question).trim().slice(0, 2000);
+  const safeCategory = ALLOWED_INQUIRY_CATEGORIES.has(inquiry.category)
+    ? inquiry.category
+    : 'الشباب والأسرة';
+  const safeSubmittedAt = stripControlChars(inquiry.submittedAt).trim().slice(0, 100);
+
+  if (safeQuestion.length < 10) {
+    throw new Error('Question is shorter than the minimum length.');
+  }
+
   try {
     await setDoc(doc(db, INQUIRIES_COLLECTION, safeId), {
       id: safeId,
-      senderName: inquiry.senderName.trim().slice(0, 120) || 'سائل كريم',
-      category: inquiry.category,
-      question: inquiry.question.trim().slice(0, 2000),
-      submittedAt: inquiry.submittedAt.slice(0, 100),
+      senderName: safeSender,
+      category: safeCategory,
+      question: safeQuestion,
+      submittedAt: safeSubmittedAt,
       status: 'جديد',
       createdAt: serverTimestamp(),
     });
@@ -195,14 +318,15 @@ export async function saveSiteContentToFirestore(
 ): Promise<void> {
   const path = `${SITE_CONTENT_COLLECTION}/${SITE_CONTENT_DOC_ID}`;
   try {
+    const publicPayload = extractPublicSitePayload(cms);
     await setDoc(doc(db, SITE_CONTENT_COLLECTION, SITE_CONTENT_DOC_ID), {
-      ...extractPublicSitePayload(cms),
+      ...publicPayload,
       updatedBy: user.uid,
       updatedAt: serverTimestamp(),
     });
     if (typeof window !== 'undefined') {
       try {
-        window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms));
+        window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(publicPayload));
       } catch {
         // Ignore
       }
@@ -306,7 +430,10 @@ export async function fetchAdminDashboardData(user: User): Promise<CmsState> {
   };
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(combined));
+      window.localStorage.setItem(
+        SNAPSHOT_KEY,
+        JSON.stringify(extractPublicSitePayload(publicState))
+      );
     } catch {
       // Ignore
     }

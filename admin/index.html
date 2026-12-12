@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>لوحة الإدارة الذكية | موقع العلامة الشيخ عبدالعظيم المهتدي البحراني</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -442,8 +443,68 @@
         { key: 'najafSeminary', label: 'أروقة الحوزة العلمية', path: '/src/assets/images/najaf_qom_seminary_1796559520537.jpg' }
       ];
 
+      var SAFE_RASTER_DATA_URI = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+      var DANGEROUS_KEYS = { '__proto__': 1, 'constructor': 1, 'prototype': 1 };
+
+      function stripCtrl(str) {
+        return String(str == null ? '' : str).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+      }
+
+      function safeId(id) {
+        return String(id == null ? '' : id).replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      function safeHref(raw, fallback) {
+        var fb = fallback !== undefined ? fallback : '#';
+        var val = stripCtrl(raw).trim();
+        if (!val) return fb;
+        if (val.charAt(0) === '#') return /^#[a-zA-Z0-9_-]{1,64}$/.test(val) ? val : fb;
+        if (val.charAt(0) === '/' && val.charAt(1) !== '/') return val;
+        try {
+          var u = new URL(val);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.toString() : fb;
+        } catch (e) {
+          return fb;
+        }
+      }
+
+      function safeImgSrc(raw, fallback) {
+        var fb = fallback !== undefined ? fallback : '';
+        var val = stripCtrl(raw).trim();
+        if (!val) return fb;
+        if (SAFE_RASTER_DATA_URI.test(val)) return val.length <= 1400000 ? val : fb;
+        if (val.charAt(0) === '/' && val.charAt(1) !== '/') return val;
+        if (val.slice(0, 2) === './') return val;
+        try {
+          var u = new URL(val);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.toString() : fb;
+        } catch (e) {
+          return fb;
+        }
+      }
+
+      function safeStreamCode(code) {
+        var cleaned = String(code == null ? '' : code).trim();
+        return /^[a-zA-Z0-9_-]{2,32}$/.test(cleaned) ? cleaned : '';
+      }
+
+      function stripProto(value, depth) {
+        var d = depth || 0;
+        if (d > 20 || value === null || typeof value !== 'object') return value;
+        if (Array.isArray(value)) return value.map(function (v) { return stripProto(v, d + 1); });
+        var out = {};
+        Object.keys(value).forEach(function (k) {
+          if (DANGEROUS_KEYS[k]) return;
+          out[k] = stripProto(value[k], d + 1);
+        });
+        return out;
+      }
+
       function resolveImg(imageKey, customUrl) {
-        if (customUrl && String(customUrl).trim()) return String(customUrl).trim();
+        if (customUrl && String(customUrl).trim()) {
+          var cleanUrl = safeImgSrc(customUrl, '');
+          if (cleanUrl) return cleanUrl;
+        }
         var found = IMAGE_OPTIONS.find(function (o) { return o.key === imageKey; }) || IMAGE_OPTIONS[6];
         return assetPrefix + found.path;
       }
@@ -458,7 +519,10 @@
       ];
 
       function resolveBookCoverSrc(b) {
-        if (b && b.coverImageUrl && String(b.coverImageUrl).trim()) return String(b.coverImageUrl).trim();
+        if (b && b.coverImageUrl && String(b.coverImageUrl).trim()) {
+          var clean = safeImgSrc(b.coverImageUrl, '');
+          if (clean) return clean;
+        }
         if (b && b.coverImageKey && b.coverImageKey !== 'none') return resolveImg(b.coverImageKey, '');
         return '';
       }
@@ -484,7 +548,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       var DEFAULT_STATE = {
@@ -674,10 +739,12 @@
         try {
           var raw = window.localStorage.getItem(SNAPSHOT_KEY);
           if (raw) {
-            var parsed = JSON.parse(raw);
-            return Object.assign(clone(DEFAULT_STATE), parsed, {
-              settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {})
-            });
+            var parsed = stripProto(JSON.parse(raw));
+            if (parsed && typeof parsed === 'object') {
+              return Object.assign(clone(DEFAULT_STATE), parsed, {
+                settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {})
+              });
+            }
           }
         } catch (e) {}
         return clone(DEFAULT_STATE);
@@ -707,6 +774,27 @@
         } catch (e) {}
       }
 
+      function extractPublicLocalSnapshot(stateObj) {
+        var s = stateObj || DEFAULT_STATE;
+        return {
+          settings: s.settings,
+          menus: s.menus,
+          heroShowcases: s.heroShowcases,
+          heroQuotes: s.heroQuotes,
+          bioStages: s.bioStages,
+          bioStations: s.bioStations,
+          mentors: s.mentors,
+          institutions: s.institutions,
+          agencies: Array.isArray(s.agencies) ? s.agencies : DEFAULT_STATE.agencies,
+          audioLectures: s.audioLectures,
+          youtubeVideos: s.youtubeVideos,
+          fridaySermons: s.fridaySermons,
+          books: s.books,
+          gallery: s.gallery,
+          qaItems: s.qaItems
+        };
+      }
+
       function persistState(nextState, auditInfo) {
         if (auditInfo) {
           var entry = {
@@ -721,7 +809,7 @@
           nextState.auditLogs = [entry].concat(nextState.auditLogs || []).slice(0, 60);
         }
         cms = nextState;
-        try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms)); } catch (e) {}
+        try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(extractPublicLocalSnapshot(cms))); } catch (e) {}
         broadcastUpdate();
         if (window.__adminCloudHooks && window.__adminCloudHooks.saveCloudState) {
           window.__adminCloudHooks.saveCloudState(cms, auditInfo ? cms.auditLogs[0] : null);
@@ -820,13 +908,14 @@
       }
 
       function delControls(id, fnCall) {
-        if (ui.confirmDeleteId === id) {
+        var sid = safeId(id);
+        if (ui.confirmDeleteId === id || ui.confirmDeleteId === sid) {
           return '<div style="display:flex;gap:0.25rem;">' +
             '<button type="button" class="btn-danger" onclick="' + fnCall + '">تأكيد الحذف</button>' +
             '<button type="button" class="btn-outline" style="padding:0.25rem 0.5rem;font-size:0.7rem;" onclick="adminApp.cancelDel()">إلغاء</button>' +
           '</div>';
         }
-        return '<button type="button" class="icon-btn danger" aria-label="حذف" onclick="adminApp.askDel(\'' + id + '\')">' +
+        return '<button type="button" class="icon-btn danger" aria-label="حذف" onclick="adminApp.askDel(\'' + sid + '\')">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>' +
         '</button>';
       }
@@ -935,18 +1024,20 @@
             '<div class="panel">' +
               '<div class="panel-head"><h2 class="panel-title">لوحات إطار الصدارة (' + cms.heroShowcases.length + ')</h2><button type="button" class="btn-emerald" onclick="adminApp.openShowcaseModal(null)">+ إضافة لوحة</button></div>' +
               '<div style="margin-top:1rem;display:grid;gap:0.65rem;">' + cms.heroShowcases.map(function (sc) {
+                var sid = safeId(sc.id);
                 return '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border:1px solid #F3F4F6;background:#F9FAFB;border-radius:12px;padding:0.75rem;">' +
                   '<div style="min-width:0;"><div style="font-size:0.8rem;font-weight:800;">' + esc(sc.label) + '</div><div style="font-size:0.72rem;color:#6B7280;">' + esc(sc.caption) + '</div></div>' +
-                  '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openShowcaseModal('" + sc.id + "')") + delControls(sc.id, "adminApp.delShowcase('" + sc.id + "')") + '</div>' +
+                  '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openShowcaseModal('" + sid + "')") + delControls(sid, "adminApp.delShowcase('" + sid + "')") + '</div>' +
                 '</div>';
               }).join('') + '</div>' +
             '</div>' +
             '<div class="panel">' +
               '<div class="panel-head"><h2 class="panel-title">الإضاءات الفكرية المتقلبة (' + cms.heroQuotes.length + ')</h2><button type="button" class="btn-emerald" onclick="adminApp.openQuoteModal(null)">+ إضافة إضاءة</button></div>' +
               '<div style="margin-top:1rem;display:grid;gap:0.65rem;">' + cms.heroQuotes.map(function (qt) {
+                var sid = safeId(qt.id);
                 return '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;border:1px solid #F3F4F6;background:#F9FAFB;border-radius:12px;padding:0.75rem;">' +
                   '<div style="min-width:0;"><div style="font-size:0.78rem;font-weight:700;">' + esc(qt.text) + '</div><div style="font-size:0.7rem;color:#6B7280;margin-top:0.25rem;">' + esc(qt.source) + '</div></div>' +
-                  '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openQuoteModal('" + qt.id + "')") + delControls(qt.id, "adminApp.delQuote('" + qt.id + "')") + '</div>' +
+                  '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openQuoteModal('" + sid + "')") + delControls(sid, "adminApp.delQuote('" + sid + "')") + '</div>' +
                 '</div>';
               }).join('') + '</div>' +
             '</div>' +
@@ -956,15 +1047,16 @@
         return headerBlock + tabs + '<div class="panel" style="overflow-x:auto;">' +
           '<table class="data-table"><thead><tr><th>العنوان الظاهر</th><th>الرابط</th>' + (zone === 'portal' ? '<th>الوصف المختصر</th>' : '') + '<th style="text-align:left;">الإجراءات</th></tr></thead><tbody>' +
           list.map(function (m, idx) {
+            var sid = safeId(m.id);
             return '<tr>' +
               '<td style="font-weight:800;">' + esc(m.label) + '</td>' +
               '<td dir="ltr" style="font-family:monospace;color:#4B5563;">' + esc(m.href) + '</td>' +
               (zone === 'portal' ? '<td style="color:#6B7280;">' + esc(m.sub || '—') + '</td>' : '') +
               '<td><div style="display:flex;justify-content:flex-end;gap:0.35rem;">' +
-                '<button type="button" class="icon-btn" ' + (idx === 0 ? 'disabled' : '') + ' onclick="adminApp.moveMenu(\'' + m.id + '\',-1)">↑</button>' +
-                '<button type="button" class="icon-btn" ' + (idx === list.length - 1 ? 'disabled' : '') + ' onclick="adminApp.moveMenu(\'' + m.id + '\',1)">↓</button>' +
-                editIconBtn("adminApp.openMenuModal('" + m.id + "')") +
-                delControls(m.id, "adminApp.delMenu('" + m.id + "')") +
+                '<button type="button" class="icon-btn" ' + (idx === 0 ? 'disabled' : '') + ' onclick="adminApp.moveMenu(\'' + sid + '\',-1)">↑</button>' +
+                '<button type="button" class="icon-btn" ' + (idx === list.length - 1 ? 'disabled' : '') + ' onclick="adminApp.moveMenu(\'' + sid + '\',1)">↓</button>' +
+                editIconBtn("adminApp.openMenuModal('" + sid + "')") +
+                delControls(sid, "adminApp.delMenu('" + sid + "')") +
               '</div></td>' +
             '</tr>';
           }).join('') +
@@ -1026,28 +1118,33 @@
         var body = '';
         if (ui.bioTab === 'stages') {
           body = '<div style="display:grid;gap:0.85rem;">' + cms.bioStages.map(function (st) {
+            var sid = safeId(st.id);
             return '<div class="item-card"><div><div class="tabular-nums" style="font-size:0.75rem;font-weight:700;color:#D4A338;">' + esc(st.period) + ' · ' + esc(st.location) + '</div><h3 style="margin:0.25rem 0;font-size:1rem;">' + esc(st.title) + '</h3><p style="margin:0;font-size:0.78rem;color:#4B5563;">' + esc(st.summary) + '</p></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + st.id + "')") + delControls(st.id, "adminApp.delBioItem('" + st.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + sid + "')") + delControls(sid, "adminApp.delBioItem('" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (ui.bioTab === 'stations') {
           body = '<div class="cards-grid-2">' + cms.bioStations.map(function (s) {
+            var sid = safeId(s.id);
             return '<div class="item-card"><div style="display:flex;gap:0.85rem;align-items:center;min-width:0;"><img src="' + esc(resolveImg(s.imageKey, s.customImageUrl)) + '" alt="" style="width:76px;height:58px;object-fit:cover;object-position:top;border-radius:10px;flex-shrink:0;background:#0A3634;" /><div style="min-width:0;"><div class="tabular-nums" style="font-size:0.72rem;font-weight:700;color:#D4A338;">' + esc(s.year) + '</div><div style="font-size:0.9rem;font-weight:800;">' + esc(s.city) + '</div><div style="font-size:0.72rem;color:#6B7280;">' + esc(s.caption) + '</div></div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + s.id + "')") + delControls(s.id, "adminApp.delBioItem('" + s.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + sid + "')") + delControls(sid, "adminApp.delBioItem('" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (ui.bioTab === 'mentors') {
           body = '<div class="cards-grid-2">' + cms.mentors.map(function (m) {
+            var sid = safeId(m.id);
             return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(m.name) + '</div><div style="font-size:0.75rem;color:#4B5563;margin-top:0.2rem;">' + esc(m.hawza) + ' · ' + esc(m.subjects) + '</div><div class="tabular-nums" style="font-size:0.7rem;font-weight:700;color:#0A3634;margin-top:0.2rem;">' + esc(m.period) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + m.id + "')") + delControls(m.id, "adminApp.delBioItem('" + m.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + sid + "')") + delControls(sid, "adminApp.delBioItem('" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (ui.bioTab === 'institutions') {
           body = '<div class="cards-grid-2">' + cms.institutions.map(function (ins) {
+            var sid = safeId(ins.id);
             return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(ins.name) + '</div><div style="font-size:0.74rem;font-weight:700;color:#D4A338;">' + esc(ins.location) + '</div><div style="font-size:0.76rem;color:#4B5563;margin-top:0.25rem;">' + esc(ins.role) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + ins.id + "')") + delControls(ins.id, "adminApp.delBioItem('" + ins.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + sid + "')") + delControls(sid, "adminApp.delBioItem('" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else {
           body = '<div class="cards-grid-2">' + agenciesList.map(function (ag) {
+            var sid = safeId(ag.id);
             return '<div class="item-card"><div><div style="font-size:0.9rem;font-weight:800;">' + esc(ag.marjaName) + '</div><div style="font-size:0.74rem;font-weight:700;color:#D4A338;">' + esc(ag.scope) + '</div><div style="font-size:0.76rem;color:#4B5563;margin-top:0.25rem;">' + esc(ag.details) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + ag.id + "')") + delControls(ag.id, "adminApp.delBioItem('" + ag.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openBioModal('" + sid + "')") + delControls(sid, "adminApp.delBioItem('" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         }
         return head + tabs + body;
@@ -1076,24 +1173,28 @@
           var aList = cms.audioLectures.filter(function (a) { return !q || a.title.includes(q) || a.category.includes(q); });
           body = '<div class="panel" style="overflow-x:auto;"><table class="data-table"><thead><tr><th>عنوان المحاضرة</th><th>التصنيف</th><th>المدة</th><th>الرمز</th><th style="text-align:left;">الإجراءات</th></tr></thead><tbody>' +
             aList.map(function (a) {
+              var sid = safeId(a.id);
               return '<tr><td style="font-weight:800;">' + esc(a.title) + '</td><td>' + esc(a.category) + '</td><td class="tabular-nums">' + esc(a.durationLabel) + '</td><td dir="ltr" style="font-family:monospace;">' + esc(a.streamCode) + '</td><td><div style="display:flex;justify-content:flex-end;gap:0.35rem;">' +
-                editIconBtn("adminApp.openSectionModal('audio','" + a.id + "')") + delControls(a.id, "adminApp.delSectionItem('audio','" + a.id + "')") + '</div></td></tr>';
+                editIconBtn("adminApp.openSectionModal('audio','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('audio','" + sid + "')") + '</div></td></tr>';
             }).join('') + '</tbody></table></div>';
         } else if (tab === 'videos') {
           var vList = cms.youtubeVideos.filter(function (v) { return !q || v.title.includes(q) || v.series.includes(q); });
           body = '<div class="cards-grid-2">' + vList.map(function (v) {
+            var sid = safeId(v.id);
             return '<div class="item-card"><div style="display:flex;gap:0.85rem;align-items:center;min-width:0;"><img src="' + esc(resolveImg(v.imageKey, v.customImageUrl)) + '" alt="" style="width:88px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0;" /><div style="min-width:0;"><div class="tabular-nums" style="font-size:0.7rem;font-weight:700;color:#D4A338;">' + esc(v.series) + ' · ' + esc(v.duration) + '</div><div style="font-size:0.86rem;font-weight:800;">' + esc(v.title) + '</div><div style="font-size:0.72rem;color:#6B7280;">' + esc(v.channel) + '</div></div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('videos','" + v.id + "')") + delControls(v.id, "adminApp.delSectionItem('videos','" + v.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('videos','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('videos','" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (tab === 'sermons') {
           var sList = cms.fridaySermons.filter(function (s) { return !q || s.title.includes(q) || s.mosque.includes(q); });
           body = '<div style="display:grid;gap:0.85rem;">' + sList.map(function (s) {
+            var sid = safeId(s.id);
             return '<div class="item-card"><div><div class="tabular-nums" style="font-size:0.72rem;font-weight:700;color:#D4A338;">' + esc(s.number) + ' · ' + esc(s.hijriDate) + ' · ' + esc(s.topic) + '</div><h3 style="margin:0.2rem 0;font-size:1rem;">' + esc(s.title) + '</h3><div style="font-size:0.75rem;color:#6B7280;">' + esc(s.mosque) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('sermons','" + s.id + "')") + delControls(s.id, "adminApp.delSectionItem('sermons','" + s.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('sermons','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('sermons','" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (tab === 'books') {
           var bList = cms.books.filter(function (b) { return !q || b.title.includes(q) || b.category.includes(q); });
           body = '<div class="cards-grid-2">' + bList.map(function (b, idx) {
+            var sid = safeId(b.id);
             var cov = resolveBookCoverSrc(b);
             var bg = resolveBookColor(b, idx);
             var thumb = '<div style="width:52px;aspect-ratio:3/4;border-radius:8px;border:1px solid rgba(200,155,84,0.5);background:' + bg + ';flex-shrink:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;">' +
@@ -1101,20 +1202,22 @@
                    : '<span style="font-size:8px;line-height:1.25;color:#F8F4EC;font-weight:700;">' + esc((b.title || '').slice(0, 22)) + '</span>') +
               '</div>';
             return '<div class="item-card"><div style="display:flex;gap:0.85rem;align-items:flex-start;min-width:0;">' + thumb + '<div style="min-width:0;"><div style="font-size:0.72rem;font-weight:800;color:#0A3634;">' + esc(b.category) + ' · <span style="color:#6B7280;">' + esc(b.volumesOrPages) + '</span></div><h3 style="margin:0.2rem 0;font-size:0.95rem;">' + esc(b.title) + '</h3><p style="margin:0;font-size:0.76rem;color:#4B5563;">' + esc(b.synopsis) + '</p></div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('books','" + b.id + "')") + delControls(b.id, "adminApp.delSectionItem('books','" + b.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('books','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('books','" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         } else if (tab === 'gallery') {
           var gList = cms.gallery.filter(function (g) { return !q || g.title.includes(q) || g.location.includes(q); });
           body = '<div class="cards-grid-3">' + gList.map(function (g) {
+            var sid = safeId(g.id);
             return '<div class="panel" style="padding:0;overflow:hidden;"><div style="aspect-ratio:16/10;background:#0A3634;overflow:hidden;"><img src="' + esc(resolveImg(g.imageKey, g.customImageUrl)) + '" alt="' + esc(g.title) + '" style="width:100%;height:100%;object-fit:cover;object-position:' + (g.focusTop ? 'top' : 'center') + ';" /></div>' +
               '<div style="padding:1rem;"><div style="display:flex;justify-content:space-between;font-size:0.7rem;font-weight:800;color:#D4A338;"><span>' + esc(g.figureNumber) + '</span><span>' + esc(g.category) + '</span></div><div style="font-size:0.88rem;font-weight:800;margin-top:0.2rem;">' + esc(g.title) + '</div><div style="font-size:0.74rem;color:#6B7280;margin-top:0.2rem;">' + esc(g.caption) + '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6;margin-top:0.75rem;padding-top:0.65rem;"><span style="font-size:0.7rem;color:#6B7280;">' + esc(g.location) + '</span><div style="display:flex;gap:0.35rem;">' + editIconBtn("adminApp.openSectionModal('gallery','" + g.id + "')") + delControls(g.id, "adminApp.delSectionItem('gallery','" + g.id + "')") + '</div></div></div></div>';
+              '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F3F4F6;margin-top:0.75rem;padding-top:0.65rem;"><span style="font-size:0.7rem;color:#6B7280;">' + esc(g.location) + '</span><div style="display:flex;gap:0.35rem;">' + editIconBtn("adminApp.openSectionModal('gallery','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('gallery','" + sid + "')") + '</div></div></div></div>';
           }).join('') + '</div>';
         } else {
           var qList = cms.qaItems.filter(function (x) { return !q || x.question.includes(q) || x.category.includes(q); });
           body = '<div style="display:grid;gap:0.85rem;">' + qList.map(function (x) {
+            var sid = safeId(x.id);
             return '<div class="item-card"><div><span style="font-size:0.72rem;font-weight:800;color:#0A3634;">' + esc(x.category) + '</span><h3 style="margin:0.2rem 0;font-size:0.95rem;">' + esc(x.question) + '</h3><p style="margin:0;font-size:0.78rem;color:#4B5563;">' + esc(x.answer) + '</p><div style="font-size:0.7rem;font-weight:700;color:#92400E;margin-top:0.35rem;">المرجع: ' + esc(x.reference) + '</div></div>' +
-              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('qa','" + x.id + "')") + delControls(x.id, "adminApp.delSectionItem('qa','" + x.id + "')") + '</div></div>';
+              '<div style="display:flex;gap:0.35rem;flex-shrink:0;">' + editIconBtn("adminApp.openSectionModal('qa','" + sid + "')") + delControls(sid, "adminApp.delSectionItem('qa','" + sid + "')") + '</div></div>';
           }).join('') + '</div>';
         }
 
@@ -1137,18 +1240,19 @@
         var body = list.length === 0
           ? '<div class="panel" style="text-align:center;padding:3rem;color:#6B7280;">لا توجد استفسارات في هذا التصنيف حالياً.</div>'
           : '<div style="display:grid;gap:1rem;">' + list.map(function (iq) {
+              var sid = safeId(iq.id);
               return '<div class="panel">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F3F4F6;padding-bottom:0.75rem;">' +
                   '<div><strong>' + esc(iq.senderName) + '</strong> · <span style="font-size:0.75rem;color:#6B7280;">' + esc(iq.category) + '</span><div class="tabular-nums" style="font-size:0.7rem;color:#9CA3AF;">' + esc(iq.submittedAt) + '</div></div>' +
-                  '<div style="display:flex;align-items:center;gap:0.5rem;"><span style="border-radius:8px;padding:0.2rem 0.6rem;font-size:0.72rem;font-weight:800;background:#FFFBEB;color:#B45309;">' + esc(iq.status) + '</span>' + delControls(iq.id, "adminApp.delInquiry('" + iq.id + "')") + '</div>' +
+                  '<div style="display:flex;align-items:center;gap:0.5rem;"><span style="border-radius:8px;padding:0.2rem 0.6rem;font-size:0.72rem;font-weight:800;background:#FFFBEB;color:#B45309;">' + esc(iq.status) + '</span>' + delControls(sid, "adminApp.delInquiry('" + sid + "')") + '</div>' +
                 '</div>' +
                 '<p style="margin:0.85rem 0;border-radius:12px;background:#F9FAFB;padding:0.85rem;font-size:0.85rem;font-weight:700;">' + esc(iq.question) + '</p>' +
                 '<div class="form-grid">' +
-                  '<div class="field"><label>الإجابة العلمية أو التعليق الإداري</label><textarea id="reply-' + iq.id + '" rows="2" placeholder="اكتب الإجابة الشرعية أو التربوية...">' + esc(iq.adminReply || '') + '</textarea></div>' +
-                  '<div class="field"><label>المرجع (عند النشر)</label><input type="text" id="ref-' + iq.id + '" placeholder="مثال: مكتب سماحة العلامة المهتدي البحراني" /></div>' +
+                  '<div class="field"><label>الإجابة العلمية أو التعليق الإداري</label><textarea id="reply-' + sid + '" rows="2" placeholder="اكتب الإجابة الشرعية أو التربوية...">' + esc(iq.adminReply || '') + '</textarea></div>' +
+                  '<div class="field"><label>المرجع (عند النشر)</label><input type="text" id="ref-' + sid + '" placeholder="مثال: مكتب سماحة العلامة المهتدي البحراني" /></div>' +
                   '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;">' +
-                    '<button type="button" class="btn-outline" onclick="adminApp.markReviewed(\'' + iq.id + '\')">حفظ كـ «تمت المراجعة»</button>' +
-                    '<button type="button" class="btn-gold" ' + (iq.status === 'منشور' ? 'disabled' : '') + ' onclick="adminApp.publishInquiry(\'' + iq.id + '\')">' + (iq.status === 'منشور' ? 'تم النشر في الواجهة ✓' : 'اعتماد ونشر في «السؤال والجواب»') + '</button>' +
+                    '<button type="button" class="btn-outline" onclick="adminApp.markReviewed(\'' + sid + '\')">حفظ كـ «تمت المراجعة»</button>' +
+                    '<button type="button" class="btn-gold" ' + (iq.status === 'منشور' ? 'disabled' : '') + ' onclick="adminApp.publishInquiry(\'' + sid + '\')">' + (iq.status === 'منشور' ? 'تم النشر في الواجهة ✓' : 'اعتماد ونشر في «السؤال والجواب»') + '</button>' +
                   '</div>' +
                 '</div>' +
               '</div>';
@@ -1200,13 +1304,16 @@
         var box = document.getElementById('crudModalBox');
         box.innerHTML = '<form id="modalForm" class="form-grid">' +
           '<div class="modal-head"><h3>' + esc(title) + '</h3><button type="button" class="icon-btn" onclick="adminApp.closeModal()">✕</button></div>' +
+          '<div id="modalErrBox" style="display:none;border-radius:10px;border:1px solid #FECDD3;background:#FFF1F2;color:#9F1239;padding:0.65rem 0.85rem;font-size:0.78rem;font-weight:700;"></div>' +
           fieldsHtml +
           '<div class="modal-foot"><button type="button" class="btn-outline" onclick="adminApp.closeModal()">إلغاء</button><button type="submit" class="btn-gold">حفظ ونشر التعديل</button></div>' +
         '</form>';
         modal.classList.add('open');
         document.getElementById('modalForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          onSubmitFn();
+          var errEl = document.getElementById('modalErrBox');
+          if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+          if (onSubmitFn(errEl) === false) return;
           modal.classList.remove('open');
         });
       }
@@ -1246,9 +1353,21 @@
           box.innerHTML = '<span style="font-size:9px;line-height:1.3;color:#F8F4EC;font-weight:700;padding:6px;text-align:center;">' + esc(titleTxt.slice(0, 32)) + '</span>';
         }
       }
+      var ALLOWED_COVER_MIMES = { 'image/png': 1, 'image/jpeg': 1, 'image/webp': 1, 'image/gif': 1 };
+      var MAX_COVER_BYTES = 5 * 1024 * 1024;
       function handleBookFileUpload(input) {
         var file = input && input.files && input.files[0];
         if (!file) return;
+        if (!ALLOWED_COVER_MIMES[String(file.type || '').toLowerCase()]) {
+          showToast('صيغة الصورة غير مدعومة (يُسمح بـ PNG أو JPG أو WEBP أو GIF فقط)');
+          input.value = '';
+          return;
+        }
+        if (file.size > MAX_COVER_BYTES) {
+          showToast('حجم الصورة كبير جداً (الحد الأقصى ٥ ميجابايت)');
+          input.value = '';
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function () {
           var img = new Image();
@@ -1271,6 +1390,7 @@
               showToast('تم تجهيز صورة الغلاف بنجاح — اضغط حفظ لاعتمادها');
             }
           };
+          img.onerror = function () { showToast('تعذر قراءة ملف الصورة المحدد'); };
           img.src = String(reader.result || '');
         };
         reader.readAsDataURL(file);
@@ -1331,16 +1451,27 @@
         importJson: function (e) {
           var file = e.target.files && e.target.files[0];
           if (!file) return;
+          if (file.size > 2 * 1024 * 1024) {
+            showToast('حجم ملف النسخة الاحتياطية يتجاوز الحد المسموح (٢ ميجابايت)');
+            e.target.value = '';
+            return;
+          }
           var reader = new FileReader();
           reader.onload = function () {
             try {
-              var data = JSON.parse(reader.result);
-              if (data && data.settings && Array.isArray(data.books)) {
-                persistState(data, { action: 'استيراد نسخة احتياطية JSON', section: 'النظام العام', details: 'تم استيراد بيانات الموقع بنجاح.', kind: 'update' });
+              var data = stripProto(JSON.parse(reader.result));
+              if (data && typeof data === 'object' && data.settings && typeof data.settings === 'object' && Array.isArray(data.books) && Array.isArray(data.audioLectures) && Array.isArray(data.menus)) {
+                var merged = Object.assign(clone(DEFAULT_STATE), data, {
+                  settings: Object.assign({}, DEFAULT_STATE.settings, data.settings)
+                });
+                persistState(merged, { action: 'استيراد نسخة احتياطية JSON', section: 'النظام العام', details: 'تم استيراد بيانات الموقع بنجاح.', kind: 'update' });
+              } else {
+                showToast('بنية ملف JSON غير صالحة أو ناقصة');
               }
             } catch (err) { showToast('تعذر قراءة ملف JSON'); }
           };
           reader.readAsText(file);
+          e.target.value = '';
         },
         saveAppearance: function (e) {
           e.preventDefault();
@@ -1382,10 +1513,15 @@
           var cur = id ? cms.menus.find(function (m) { return m.id === id; }) : { id: 'menu-' + Date.now(), label: '', href: '#biography', placement: ui.menuZone, sub: '', iconKey: 'book' };
           var fields = fText('mLabel', 'النص الظاهر', cur.label, true) + fText('mHref', 'الرابط', cur.href, true, 'ltr') +
             (cur.placement === 'portal' ? fText('mSub', 'الوصف الفرعي', cur.sub, false) + fSel('mIcon', 'الأيقونة', cur.iconKey || 'book', [['landmark','معلم'],['headphones','صوتيات'],['video','مرئيات'],['mic','خطب'],['book','مؤلفات'],['image','معرض'],['help','أسئلة']]) : '');
-          openModal(id ? 'تعديل عنصر القائمة' : 'إضافة رابط جديد', fields, function () {
+          openModal(id ? 'تعديل عنصر القائمة' : 'إضافة رابط جديد', fields, function (errEl) {
+            var cleanedHref = safeHref(val('mHref'), '');
+            if (!cleanedHref) {
+              if (errEl) { errEl.textContent = 'الرابط غير صالح؛ يُسمح بالروابط الداخلية (# أو /) أو http/https فقط.'; errEl.style.display = 'block'; }
+              return false;
+            }
             var next = clone(cms);
-            var item = { id: cur.id, label: val('mLabel'), href: val('mHref'), placement: cur.placement };
-            if (cur.placement === 'portal') { item.sub = val('mSub'); item.iconKey = val('mIcon'); }
+            var item = { id: cur.id, label: stripCtrl(val('mLabel')).trim(), href: cleanedHref, placement: cur.placement };
+            if (cur.placement === 'portal') { item.sub = stripCtrl(val('mSub')).trim(); item.iconKey = val('mIcon'); }
             if (id) next.menus = next.menus.map(function (m) { return m.id === id ? item : m; });
             else next.menus.push(item);
             persistState(next, { action: id ? 'تعديل رابط قائمة' : 'إضافة رابط قائمة', section: 'إدارة القوائم', details: item.label, kind: id ? 'update' : 'create' });
@@ -1393,9 +1529,15 @@
         },
         openShowcaseModal: function (id) {
           var cur = id ? cms.heroShowcases.find(function (s) { return s.id === id; }) : { id: 'hs-' + Date.now(), label: '', caption: '', imageKey: 'scholarPortrait', customImageUrl: '', isPortrait: true };
-          openModal(id ? 'تعديل لوحة الصدارة' : 'إضافة لوحة صدارة', fText('hsLabel', 'العنوان', cur.label, true) + fText('hsCap', 'الوصف', cur.caption, true) + fImg('hsKey', 'hsUrl', cur.imageKey, cur.customImageUrl), function () {
+          openModal(id ? 'تعديل لوحة الصدارة' : 'إضافة لوحة صدارة', fText('hsLabel', 'العنوان', cur.label, true) + fText('hsCap', 'الوصف', cur.caption, true) + fImg('hsKey', 'hsUrl', cur.imageKey, cur.customImageUrl), function (errEl) {
+            var rawImg = val('hsUrl').trim();
+            var cleanedImg = rawImg ? safeImgSrc(rawImg, '') : '';
+            if (rawImg && !cleanedImg) {
+              if (errEl) { errEl.textContent = 'رابط الصورة غير صالح أو بصيغة غير مسموحة.'; errEl.style.display = 'block'; }
+              return false;
+            }
             var next = clone(cms);
-            var item = { id: cur.id, label: val('hsLabel'), caption: val('hsCap'), imageKey: val('hsKey'), customImageUrl: val('hsUrl'), isPortrait: cur.isPortrait };
+            var item = { id: cur.id, label: stripCtrl(val('hsLabel')).trim(), caption: stripCtrl(val('hsCap')).trim(), imageKey: val('hsKey'), customImageUrl: cleanedImg, isPortrait: cur.isPortrait };
             if (id) next.heroShowcases = next.heroShowcases.map(function (s) { return s.id === id ? item : s; });
             else next.heroShowcases.push(item);
             persistState(next, { action: id ? 'تحديث لوحة صدارة' : 'إضافة لوحة صدارة', section: 'الواجهة الرئيسية', details: item.label, kind: id ? 'update' : 'create' });
@@ -1433,9 +1575,15 @@
             });
           } else if (bt === 'stations') {
             var sn = id ? cms.bioStations.find(function (x) { return x.id === id; }) : { id: 'st-' + Date.now(), city: '', year: '', stageId: cms.bioStages[0].id, imageKey: 'scholarPortrait', customImageUrl: '', caption: '' };
-            openModal(id ? 'تعديل محطة' : 'إضافة محطة', fText('sCity', 'المدينة', sn.city, true) + fText('sYear', 'السنة', sn.year, true) + fSel('sStage', 'المرحلة', sn.stageId, cms.bioStages.map(function (s) { return [s.id, s.period + ' - ' + s.title]; })) + fImg('sKey', 'sUrl', sn.imageKey, sn.customImageUrl) + fText('sCap', 'التعليق', sn.caption, true), function () {
+            openModal(id ? 'تعديل محطة' : 'إضافة محطة', fText('sCity', 'المدينة', sn.city, true) + fText('sYear', 'السنة', sn.year, true) + fSel('sStage', 'المرحلة', sn.stageId, cms.bioStages.map(function (s) { return [s.id, s.period + ' - ' + s.title]; })) + fImg('sKey', 'sUrl', sn.imageKey, sn.customImageUrl) + fText('sCap', 'التعليق', sn.caption, true), function (errEl) {
+              var rawImg = val('sUrl').trim();
+              var cleanedImg = rawImg ? safeImgSrc(rawImg, '') : '';
+              if (rawImg && !cleanedImg) {
+                if (errEl) { errEl.textContent = 'رابط الصورة المخصصة غير صالح.'; errEl.style.display = 'block'; }
+                return false;
+              }
               var next = clone(cms);
-              var item = { id: sn.id, city: val('sCity'), year: val('sYear'), stageId: val('sStage'), imageKey: val('sKey'), customImageUrl: val('sUrl'), caption: val('sCap') };
+              var item = { id: sn.id, city: stripCtrl(val('sCity')).trim(), year: stripCtrl(val('sYear')).trim(), stageId: val('sStage'), imageKey: val('sKey'), customImageUrl: cleanedImg, caption: stripCtrl(val('sCap')).trim() };
               if (id) next.bioStations = next.bioStations.map(function (x) { return x.id === id ? item : x; }); else next.bioStations.push(item);
               persistState(next, { action: id ? 'تحديث محطة' : 'إضافة محطة', section: 'السيرة الذاتية', details: item.city, kind: id ? 'update' : 'create' });
             });
@@ -1480,17 +1628,39 @@
         openSectionModal: function (tab, id) {
           if (tab === 'audio') {
             var a = id ? cms.audioLectures.find(function (x) { return x.id === id; }) : { id: 'sv-' + Date.now(), streamCode: '00001', title: '', category: 'الأخلاق والسلوك', sourcePlatform: 'صوت الشيعة', durationSec: 1800, durationLabel: '٣٠:٠٠', year: 'أرشيف صوت الشيعة', summary: '', keyPoints: [], streamUrl: 'https://shiavoice.com/', shiaVoiceUrl: 'https://shiavoice.com/' };
-            openModal(id ? 'تعديل محاضرة صوتية' : 'إضافة محاضرة صوتية', fText('aTit', 'العنوان', a.title, true) + fSel('aCat', 'التصنيف', a.category, ['الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب']) + fText('aDur', 'المدة', a.durationLabel, true) + fText('aCode', 'رمز البث', a.streamCode, true, 'ltr') + fText('aUrl', 'رابط MP3', a.streamUrl, true, 'ltr') + fText('aPlay', 'رابط صوت الشيعة', a.shiaVoiceUrl, true, 'ltr') + fArea('aSum', 'الملخص', a.summary, 3, true) + fArea('aPts', 'المحاور (كل سطر محور)', (a.keyPoints || []).join('\n'), 3), function () {
+            openModal(id ? 'تعديل محاضرة صوتية' : 'إضافة محاضرة صوتية', fText('aTit', 'العنوان', a.title, true) + fSel('aCat', 'التصنيف', a.category, ['الأخلاق والسلوك', 'المجالس الحسينية', 'التفسير والقرآن', 'الأسرة والشباب']) + fText('aDur', 'المدة', a.durationLabel, true) + fText('aCode', 'رمز البث', a.streamCode, true, 'ltr') + fText('aUrl', 'رابط MP3', a.streamUrl, true, 'ltr') + fText('aPlay', 'رابط صوت الشيعة', a.shiaVoiceUrl, true, 'ltr') + fArea('aSum', 'الملخص', a.summary, 3, true) + fArea('aPts', 'المحاور (كل سطر محور)', (a.keyPoints || []).join('\n'), 3), function (errEl) {
+              var cleanedCode = safeStreamCode(val('aCode'));
+              var cleanedStream = safeHref(val('aUrl'), '');
+              var cleanedPlay = safeHref(val('aPlay'), '');
+              if (!cleanedCode) {
+                if (errEl) { errEl.textContent = 'رمز البث يجب أن يتكون من أحرف إنجليزية وأرقام فقط.'; errEl.style.display = 'block'; }
+                return false;
+              }
+              if (!cleanedStream || !cleanedPlay) {
+                if (errEl) { errEl.textContent = 'روابط الصوت يجب أن تبدأ بـ https:// أو http://.'; errEl.style.display = 'block'; }
+                return false;
+              }
               var next = clone(cms);
-              var item = Object.assign({}, a, { title: val('aTit'), category: val('aCat'), durationLabel: val('aDur'), streamCode: val('aCode'), streamUrl: val('aUrl'), shiaVoiceUrl: val('aPlay'), summary: val('aSum'), keyPoints: lines(val('aPts')) });
+              var item = Object.assign({}, a, { title: stripCtrl(val('aTit')).trim(), category: val('aCat'), durationLabel: stripCtrl(val('aDur')).trim(), streamCode: cleanedCode, streamUrl: cleanedStream, shiaVoiceUrl: cleanedPlay, summary: stripCtrl(val('aSum')).trim(), keyPoints: lines(val('aPts')) });
               if (id) next.audioLectures = next.audioLectures.map(function (x) { return x.id === id ? item : x; }); else next.audioLectures.unshift(item);
               persistState(next, { action: id ? 'تحديث صوتية' : 'إضافة صوتية جديدة', section: 'الصوتيات', details: item.title, kind: id ? 'update' : 'create' });
             });
           } else if (tab === 'videos') {
             var v = id ? cms.youtubeVideos.find(function (x) { return x.id === id; }) : { id: 'v-' + Date.now(), title: '', series: 'شرح خطبة المتقين', channel: 'يوتيوب', duration: '٣٠:٠٠', episodeLabel: 'حلقة', description: '', chapters: [{ time: '٠٠:٠٠', label: 'المقدمة' }], imageKey: 'minbarSermon', customImageUrl: '', youtubeSearchUrl: 'https://www.youtube.com/' };
-            openModal(id ? 'تعديل مرئية' : 'إضافة مرئية', fText('vTit', 'العنوان', v.title, true) + fSel('vSer', 'السلسلة', v.series, ['شرح خطبة المتقين', 'دقيقة من وقتك', 'المجالس الحسينية', 'التدبر القرآني']) + fText('vDur', 'المدة', v.duration, true) + fText('vEp', 'الحلقة', v.episodeLabel, true) + fText('vUrl', 'رابط يوتيوب', v.youtubeSearchUrl, true, 'ltr') + fImg('vKey', 'vImgUrl', v.imageKey, v.customImageUrl) + fArea('vDesc', 'الوصف', v.description, 3, true), function () {
+            openModal(id ? 'تعديل مرئية' : 'إضافة مرئية', fText('vTit', 'العنوان', v.title, true) + fSel('vSer', 'السلسلة', v.series, ['شرح خطبة المتقين', 'دقيقة من وقتك', 'المجالس الحسينية', 'التدبر القرآني']) + fText('vDur', 'المدة', v.duration, true) + fText('vEp', 'الحلقة', v.episodeLabel, true) + fText('vUrl', 'رابط يوتيوب', v.youtubeSearchUrl, true, 'ltr') + fImg('vKey', 'vImgUrl', v.imageKey, v.customImageUrl) + fArea('vDesc', 'الوصف', v.description, 3, true), function (errEl) {
+              var cleanedYt = safeHref(val('vUrl'), '');
+              var rawImg = val('vImgUrl').trim();
+              var cleanedImg = rawImg ? safeImgSrc(rawImg, '') : '';
+              if (!cleanedYt) {
+                if (errEl) { errEl.textContent = 'رابط يوتيوب غير صالح؛ يجب أن يبدأ بـ https:// أو http://.'; errEl.style.display = 'block'; }
+                return false;
+              }
+              if (rawImg && !cleanedImg) {
+                if (errEl) { errEl.textContent = 'رابط الصورة المخصصة غير صالح.'; errEl.style.display = 'block'; }
+                return false;
+              }
               var next = clone(cms);
-              var item = Object.assign({}, v, { title: val('vTit'), series: val('vSer'), duration: val('vDur'), episodeLabel: val('vEp'), youtubeSearchUrl: val('vUrl'), imageKey: val('vKey'), customImageUrl: val('vImgUrl'), description: val('vDesc') });
+              var item = Object.assign({}, v, { title: stripCtrl(val('vTit')).trim(), series: val('vSer'), duration: stripCtrl(val('vDur')).trim(), episodeLabel: stripCtrl(val('vEp')).trim(), youtubeSearchUrl: cleanedYt, imageKey: val('vKey'), customImageUrl: cleanedImg, description: stripCtrl(val('vDesc')).trim() });
               if (id) next.youtubeVideos = next.youtubeVideos.map(function (x) { return x.id === id ? item : x; }); else next.youtubeVideos.unshift(item);
               persistState(next, { action: id ? 'تحديث مرئية' : 'إضافة مرئية جديدة', section: 'المرئيات', details: item.title, kind: id ? 'update' : 'create' });
             });
@@ -1518,23 +1688,40 @@
                 '</div>' +
               '</div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">' +
-                '<label class="btn-outline" style="cursor:pointer;font-size:0.74rem;padding:0.42rem 0.75rem;">رفع صورة غلاف من الجهاز<input type="file" accept="image/*" style="display:none;" onchange="adminApp.handleBookFileUpload(this)" /></label>' +
+                '<label class="btn-outline" style="cursor:pointer;font-size:0.74rem;padding:0.42rem 0.75rem;">رفع صورة غلاف من الجهاز<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="adminApp.handleBookFileUpload(this)" /></label>' +
                 '<button type="button" class="btn-outline" style="font-size:0.74rem;padding:0.42rem 0.75rem;color:#BE123C;border-color:#FECDD3;" onclick="adminApp.clearBookCoverImage()">إزالة الصورة</button>' +
               '</div>' +
               '<div class="field"><label>أو رابط صورة غلاف خارجي مخصص (URL)</label><input type="text" id="bImgUrl" dir="ltr" value="' + esc(b.coverImageUrl || '') + '" placeholder="https://... أو ارفع صورة من الزر أعلاه" oninput="adminApp.updateBookCoverPreview()" /></div>' +
             '</div>';
-            openModal(id ? 'تعديل كتاب' : 'إضافة كتاب', fText('bTit', 'عنوان الكتاب', b.title, true) + fSel('bCat', 'التصنيف', b.category, ['الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب']) + fText('bVol', 'المجلدات / الصفحات', b.volumesOrPages, true) + fText('bUrl', 'رابط البحث', b.searchUrl, true, 'ltr') + coverBlock + fArea('bSyn', 'التعريف', b.synopsis, 3, true) + fArea('bTop', 'المحاور (كل سطر محور)', (b.topics || []).join('\n'), 3), function () {
+            openModal(id ? 'تعديل كتاب' : 'إضافة كتاب', fText('bTit', 'عنوان الكتاب', b.title, true) + fSel('bCat', 'التصنيف', b.category, ['الأخلاق والسير', 'الفكر والعقيدة', 'التفسير والقرآن', 'التاريخ والتراجم', 'الفقه والشباب']) + fText('bVol', 'المجلدات / الصفحات', b.volumesOrPages, true) + fText('bUrl', 'رابط البحث', b.searchUrl, true, 'ltr') + coverBlock + fArea('bSyn', 'التعريف', b.synopsis, 3, true) + fArea('bTop', 'المحاور (كل سطر محور)', (b.topics || []).join('\n'), 3), function (errEl) {
+              var cleanedSearch = safeHref(val('bUrl'), '');
+              var rawImg = val('bImgUrl').trim();
+              var cleanedCover = rawImg ? safeImgSrc(rawImg, '') : '';
+              if (!cleanedSearch) {
+                if (errEl) { errEl.textContent = 'رابط البحث غير صالح؛ يجب أن يبدأ بـ https:// أو http://.'; errEl.style.display = 'block'; }
+                return false;
+              }
+              if (rawImg && !cleanedCover) {
+                if (errEl) { errEl.textContent = 'رابط أو صيغة صورة الغلاف غير صالحة.'; errEl.style.display = 'block'; }
+                return false;
+              }
               var next = clone(cms);
-              var item = Object.assign({}, b, { title: val('bTit'), category: val('bCat'), volumesOrPages: val('bVol'), searchUrl: val('bUrl'), coverPaletteKey: val('bPal') || 'auto', coverImageKey: val('bImgKey') || 'none', coverImageUrl: val('bImgUrl').trim(), synopsis: val('bSyn'), topics: lines(val('bTop')) });
+              var item = Object.assign({}, b, { title: stripCtrl(val('bTit')).trim(), category: val('bCat'), volumesOrPages: stripCtrl(val('bVol')).trim(), searchUrl: cleanedSearch, coverPaletteKey: val('bPal') || 'auto', coverImageKey: val('bImgKey') || 'none', coverImageUrl: cleanedCover, synopsis: stripCtrl(val('bSyn')).trim(), topics: lines(val('bTop')) });
               if (id) next.books = next.books.map(function (x) { return x.id === id ? item : x; }); else next.books.unshift(item);
               persistState(next, { action: id ? 'تحديث بيانات كتاب' : 'إضافة كتاب جديد', section: 'الكتب والمؤلفات', details: item.title, kind: id ? 'update' : 'create' });
             });
             updateBookCoverPreview();
           } else if (tab === 'gallery') {
             var g = id ? cms.gallery.find(function (x) { return x.id === id; }) : { id: 'g-' + Date.now(), figureNumber: 'لوحة جديدة', title: '', caption: '', location: 'البحرين', category: 'بورتريه', imageKey: 'scholarPortrait', customImageUrl: '', aspectClass: 'aspect-[4/3]', focusTop: true };
-            openModal(id ? 'تعديل لوحة صور' : 'إضافة لوحة صور', fText('gFig', 'رقم اللوحة', g.figureNumber, true) + fSel('gCat', 'التصنيف', g.category, ['بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات']) + fText('gTit', 'العنوان', g.title, true) + fText('gLoc', 'الموقع', g.location, true) + fArea('gCap', 'التعليق', g.caption, 2, true) + fImg('gKey', 'gUrl', g.imageKey, g.customImageUrl), function () {
+            openModal(id ? 'تعديل لوحة صور' : 'إضافة لوحة صور', fText('gFig', 'رقم اللوحة', g.figureNumber, true) + fSel('gCat', 'التصنيف', g.category, ['بورتريه', 'العمارة والمساجد', 'المكتبة والمخطوطات']) + fText('gTit', 'العنوان', g.title, true) + fText('gLoc', 'الموقع', g.location, true) + fArea('gCap', 'التعليق', g.caption, 2, true) + fImg('gKey', 'gUrl', g.imageKey, g.customImageUrl), function (errEl) {
+              var rawImg = val('gUrl').trim();
+              var cleanedImg = rawImg ? safeImgSrc(rawImg, '') : '';
+              if (rawImg && !cleanedImg) {
+                if (errEl) { errEl.textContent = 'رابط الصورة المخصصة غير صالح أو بصيغة غير مسموحة.'; errEl.style.display = 'block'; }
+                return false;
+              }
               var next = clone(cms);
-              var item = Object.assign({}, g, { figureNumber: val('gFig'), category: val('gCat'), title: val('gTit'), location: val('gLoc'), caption: val('gCap'), imageKey: val('gKey'), customImageUrl: val('gUrl') });
+              var item = Object.assign({}, g, { figureNumber: stripCtrl(val('gFig')).trim(), category: val('gCat'), title: stripCtrl(val('gTit')).trim(), location: stripCtrl(val('gLoc')).trim(), caption: stripCtrl(val('gCap')).trim(), imageKey: val('gKey'), customImageUrl: cleanedImg });
               if (id) next.gallery = next.gallery.map(function (x) { return x.id === id ? item : x; }); else next.gallery.unshift(item);
               persistState(next, { action: id ? 'تحديث لوحة صور' : 'إضافة لوحة صور', section: 'ألبوم الصور', details: item.title, kind: id ? 'update' : 'create' });
             });
@@ -1592,12 +1779,18 @@
       window.__adminBridge = {
         getDefaultState: function () { return clone(DEFAULT_STATE); },
         applyCloudSnapshot: function (cloudCms) {
-          cms = Object.assign(clone(DEFAULT_STATE), cloudCms, {
-            agencies: Array.isArray(cloudCms.agencies) ? cloudCms.agencies : clone(DEFAULT_STATE.agencies),
-            settings: Object.assign({}, DEFAULT_STATE.settings, cloudCms.settings || {})
+          var safeCloud = stripProto(cloudCms || {});
+          cms = Object.assign(clone(DEFAULT_STATE), safeCloud, {
+            agencies: Array.isArray(safeCloud.agencies) ? safeCloud.agencies : clone(DEFAULT_STATE.agencies),
+            settings: Object.assign({}, DEFAULT_STATE.settings, safeCloud.settings || {})
           });
-          try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(cms)); } catch (e) {}
+          try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(extractPublicLocalSnapshot(cms))); } catch (e) {}
           broadcastUpdate();
+          renderAll();
+        },
+        clearSensitiveState: function () {
+          cms = clone(DEFAULT_STATE);
+          try { window.localStorage.removeItem(SNAPSHOT_KEY); } catch (e) {}
           renderAll();
         },
         showToast: showToast
@@ -1615,7 +1808,6 @@
       collection, getDocs, query, orderBy, limit, writeBatch, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
-    const BOOTSTRAPPED_ADMIN_EMAIL = 'mohtedaei@gmail.com';
     const isFileProto = window.location.protocol === 'file:';
     if (isFileProto) {
       document.getElementById('gateLoginPageLink').href = './login/index.html';
@@ -1644,7 +1836,6 @@
         path,
         authInfo: {
           userId: user ? user.uid : undefined,
-          email: user ? user.email : undefined,
           emailVerified: user ? user.emailVerified : undefined
         }
       };
@@ -1666,6 +1857,7 @@
     }
 
     function extractPublicPayload(cmsObj) {
+      const defState = window.__adminBridge && window.__adminBridge.getDefaultState ? window.__adminBridge.getDefaultState() : { agencies: [] };
       return {
         settings: cmsObj.settings,
         menus: cmsObj.menus,
@@ -1675,7 +1867,7 @@
         bioStations: cmsObj.bioStations,
         mentors: cmsObj.mentors,
         institutions: cmsObj.institutions,
-        agencies: Array.isArray(cmsObj.agencies) ? cmsObj.agencies : DEFAULT_STATE.agencies,
+        agencies: Array.isArray(cmsObj.agencies) ? cmsObj.agencies : defState.agencies,
         audioLectures: cmsObj.audioLectures,
         youtubeVideos: cmsObj.youtubeVideos,
         fridaySermons: cmsObj.fridaySermons,
@@ -1687,10 +1879,13 @@
 
     async function verifyAdmin(db, user) {
       if (!user || !user.emailVerified) return false;
-      if ((user.email || '').toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL) return true;
       try {
         const snap = await getDoc(doc(db, 'admins', user.uid));
-        return snap.exists();
+        if (snap.exists()) return true;
+      } catch (_) {}
+      try {
+        await getDocs(query(collection(db, 'audit_logs'), limit(1)));
+        return true;
       } catch (_) {
         return false;
       }
@@ -1836,10 +2031,38 @@
           }
         };
 
+        const IDLE_LIMIT_MS = 30 * 60 * 1000;
+        let idleTimer = null;
+
+        function clearIdleTimer() {
+          if (idleTimer) {
+            clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+        }
+
+        function resetIdleTimer() {
+          clearIdleTimer();
+          if (!activeAdminUser) return;
+          idleTimer = setTimeout(() => {
+            doSignOut().catch(() => {});
+          }, IDLE_LIMIT_MS);
+        }
+
+        ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach((evt) => {
+          window.addEventListener(evt, () => {
+            if (activeAdminUser) resetIdleTimer();
+          }, { passive: true });
+        });
+
         onAuthStateChanged(auth, async (user) => {
           gateLoadingMsg.style.display = 'none';
           if (!user) {
             activeAdminUser = null;
+            clearIdleTimer();
+            if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
+              window.__adminBridge.clearSensitiveState();
+            }
             layoutRoot.style.display = 'none';
             authGate.style.display = 'flex';
             gateControls.style.display = 'grid';
@@ -1851,18 +2074,23 @@
           const ok = await verifyAdmin(db, user);
           if (!ok) {
             activeAdminUser = null;
+            clearIdleTimer();
+            if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
+              window.__adminBridge.clearSensitiveState();
+            }
             layoutRoot.style.display = 'none';
             authGate.style.display = 'flex';
             gateControls.style.display = 'grid';
-            gateUnauthEmail.textContent = 'الحساب المسجل (' + (user.email || '') + ') لا يملك صلاحيات الإدارة.';
+            gateUnauthEmail.textContent = 'الحساب المسجل حالياً لا يملك صلاحيات الإدارة.';
             gateUnauthBox.style.display = 'block';
             gateSubText.textContent = 'الحساب المسجل غير مخول.';
             return;
           }
 
           activeAdminUser = user;
-          window.__adminActorName = user.displayName || user.email || 'المشرف العام';
-          adminUserEmailText.textContent = user.email || '';
+          resetIdleTimer();
+          window.__adminActorName = user.displayName || 'المشرف العام';
+          adminUserEmailText.textContent = user.displayName || 'المشرف المعتمد — جلسة محمية';
           adminUserBadge.style.display = 'block';
           authGate.style.display = 'none';
           layoutRoot.style.display = 'flex';
@@ -1878,7 +2106,7 @@
             const code = (err && err.code) || '';
             const host = window.location.hostname || 'هذا النطاق';
             if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-              let msg = 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || (err && err.message) || 'خطأ غير معروف') + ').';
+              let msg = 'تعذر إتمام تسجيل الدخول عبر Google (' + (code || 'خطأ غير معروف') + ').';
               if (code === 'auth/unauthorized-domain') {
                 msg = 'النطاق (' + host + ') غير مضاف في قائمة النطاقات المصرح بها (Authorized Domains) في Firebase Authentication. يرجى إضافة "' + host + '" في إعدادات Firebase Console → Authentication → Settings → Authorized domains.';
               } else if (code === 'auth/popup-blocked') {
@@ -1895,6 +2123,9 @@
         });
 
         async function doSignOut() {
+          if (window.__adminBridge && window.__adminBridge.clearSensitiveState) {
+            window.__adminBridge.clearSensitiveState();
+          }
           await signOut(auth);
         }
         gateSignOutBtn.addEventListener('click', doSignOut);

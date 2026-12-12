@@ -15,6 +15,7 @@ import {
   subscribePublicSiteContent,
 } from '@/lib/cms-firestore';
 import type { AudioLectureItem, CmsState } from '@/lib/cms-types';
+import { sanitizeHref, sanitizeStreamCode } from '@/lib/url-safety';
 
 interface ScholarContextValue {
   // Live CMS state synced with /admin
@@ -123,9 +124,12 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const resolvedAudioSrc = useProxySource
-    ? `/api/audio?code=${activeTrack.streamCode}`
-    : activeTrack.streamUrl;
+  const safeStreamCode = sanitizeStreamCode(activeTrack.streamCode);
+  const safeDirectStreamUrl = sanitizeHref(activeTrack.streamUrl, '');
+  const resolvedAudioSrc =
+    useProxySource && safeStreamCode
+      ? `/api/audio?code=${encodeURIComponent(safeStreamCode)}`
+      : safeDirectStreamUrl || undefined;
 
   // Keep playbackRate synced on the HTMLAudioElement
   useEffect(() => {
@@ -177,7 +181,20 @@ export function ScholarProvider({ children }: { children: React.ReactNode }) {
       const audio = audioRef.current;
       if (!audio) return;
       intendedPlayingRef.current = true;
-      const targetSrc = track.streamUrl;
+      const safeCode = sanitizeStreamCode(track.streamCode);
+      const safeDirect = sanitizeHref(track.streamUrl, '');
+      const targetSrc =
+        safeDirect ||
+        (safeCode ? `/api/audio?code=${encodeURIComponent(safeCode)}` : '');
+      if (!targetSrc) {
+        switchingTrackRef.current = false;
+        intendedPlayingRef.current = false;
+        setIsBuffering(false);
+        setIsPlaying(false);
+        setAudioError(true);
+        setUseEmbedFallback(true);
+        return;
+      }
       if (audio.getAttribute('src') !== targetSrc) {
         switchingTrackRef.current = true;
         audio.setAttribute('src', targetSrc);

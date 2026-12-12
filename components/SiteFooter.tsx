@@ -1,6 +1,7 @@
 'use client';
 
 import { ExternalLink } from 'lucide-react';
+import { sanitizeHref } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
 
 export default function SiteFooter() {
@@ -29,7 +30,7 @@ export default function SiteFooter() {
             <ul className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
               {footerLinks.map((link) => (
                 <li key={link.id}>
-                  <a href={link.href} className="transition-colors hover:text-[#E6BA73]">
+                  <a href={sanitizeHref(link.href)} className="transition-colors hover:text-[#E6BA73]">
                     {link.label}
                   </a>
                 </li>

@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image';
+import { sanitizeImageSrc } from './url-safety';
 import heroLibraryImg from '@/src/assets/images/hero_scholar_library_1796559518756.jpg';
 import scholarPortraitImg from '@/src/assets/images/scholar_portrait_library_1796741169610.jpg';
 import youthPortraitImg from '@/src/assets/images/scholar_youth_library_1796742521582.jpg';
@@ -36,7 +37,7 @@ export function resolveArchiveImage(
   imageKey: string,
   customImageUrl?: string
 ): StaticImageData | string {
-  const trimmed = customImageUrl?.trim();
-  if (trimmed) return trimmed;
+  const safeCustom = sanitizeImageSrc(customImageUrl);
+  if (safeCustom) return safeCustom;
   return ASSET_MAP[imageKey] ?? heroLibraryImg;
 }

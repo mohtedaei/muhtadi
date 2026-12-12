@@ -46,7 +46,7 @@ interface AdminShellProps {
   unreadInquiriesCount: number;
   purgingCache: boolean;
   onPurgeCache: () => void;
-  adminEmail?: string | null;
+  adminDisplayName?: string | null;
   onSignOut?: () => void;
   children: React.ReactNode;
 }
@@ -68,7 +68,7 @@ export default function AdminShell({
   unreadInquiriesCount,
   purgingCache,
   onPurgeCache,
-  adminEmail,
+  adminDisplayName,
   onSignOut,
   children,
 }: AdminShellProps) {
@@ -245,11 +245,11 @@ export default function AdminShell({
 
       {/* Bottom footer in sidebar */}
       <div className="space-y-2 border-t border-white/10 p-3">
-        {adminEmail && (
+        {adminDisplayName && (
           <div className="rounded-xl bg-[#072B29] px-3 py-2 text-[11px] text-[#CFE0DF]">
-            <div className="text-[10px] text-[#87B3AF]">المشرف المسجل:</div>
-            <div dir="ltr" className="truncate font-semibold text-white">
-              {adminEmail}
+            <div className="text-[10px] text-[#87B3AF]">جلسة محمية نشطة:</div>
+            <div className="truncate font-semibold text-white">
+              {adminDisplayName}
             </div>
           </div>
         )}

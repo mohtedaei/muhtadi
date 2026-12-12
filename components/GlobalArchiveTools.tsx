@@ -14,6 +14,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { sanitizeHref } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
 
 const COMPASS_SECTIONS = [
@@ -267,7 +268,7 @@ export default function GlobalArchiveTools() {
                     {searchResults.map((res) => (
                       <li key={`${res.kind}-${res.id}`}>
                         <a
-                          href={res.href}
+                          href={sanitizeHref(res.href)}
                           onClick={() => {
                             res.onAction?.();
                             setSearchOpen(false);

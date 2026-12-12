@@ -16,7 +16,7 @@ export const DIRTY_DOZEN_CASES = [
     name: '02. Unverified admin email cannot bypass email_verified gate',
     operation: 'set',
     path: 'site_content/main',
-    auth: { uid: 'spoof-1', email: 'mohtedaei@gmail.com', email_verified: false },
+    auth: { uid: 'spoof-1', email: 'primary-admin@example.com', email_verified: false },
     expected: 'PERMISSION_DENIED',
   },
   {
@@ -102,7 +102,7 @@ export const DIRTY_DOZEN_CASES = [
     name: '11. Audit log update is denied even for verified admins',
     operation: 'update',
     path: 'audit_logs/aud-1',
-    auth: { uid: 'admin-1', email: 'mohtedaei@gmail.com', email_verified: true },
+    auth: { uid: 'admin-1', email: 'primary-admin@example.com', email_verified: true },
     expected: 'PERMISSION_DENIED',
   },
   {

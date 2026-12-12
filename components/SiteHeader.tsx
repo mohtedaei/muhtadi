@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { sanitizeHref } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
 
 export default function SiteHeader() {
@@ -39,7 +40,7 @@ export default function SiteHeader() {
           {navLinks.map((link) => (
             <a
               key={link.id}
-              href={link.href}
+              href={sanitizeHref(link.href)}
               className="border-b border-transparent py-1 transition-colors duration-150 hover:border-[#C89B54] hover:text-[#F8F4EC] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54]"
             >
               {link.label}
@@ -76,7 +77,7 @@ export default function SiteHeader() {
             {navLinks.map((link) => (
               <a
                 key={link.id}
-                href={link.href}
+                href={sanitizeHref(link.href)}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-md px-3 py-2.5 text-sm font-medium text-[#F6F1E6] transition-colors hover:bg-[#13283D]"
               >

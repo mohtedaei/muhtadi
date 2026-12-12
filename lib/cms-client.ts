@@ -1,6 +1,3 @@
-import { DEFAULT_CMS_STATE } from './cms-defaults';
-import type { CmsState, IncomingInquiryItem } from './cms-types';
-
 const SNAPSHOT_KEY = 'muhtadi_cms_snapshot_v1';
 const PING_KEY = 'muhtadi_cms_ping_v1';
 const CHANNEL_NAME = 'muhtadi_cms_channel';
@@ -56,99 +53,6 @@ export function subscribeCmsUpdates(onUpdate: () => void): () => void {
     window.removeEventListener('focus', handleFocus);
     channel?.close();
   };
-}
-
-export async function fetchCmsState(): Promise<CmsState> {
-  try {
-    const res = await fetch('/api/cms', { cache: 'no-store' });
-    if (res.ok) {
-      const data = (await res.json()) as CmsState;
-      try {
-        window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(data));
-      } catch {
-        // Ignore storage errors
-      }
-      return data;
-    }
-  } catch {
-    // Fallback to local snapshot
-  }
-
-  try {
-    const raw = window.localStorage.getItem(SNAPSHOT_KEY);
-    if (raw) {
-      return JSON.parse(raw) as CmsState;
-    }
-  } catch {
-    // Ignore parse errors
-  }
-  return DEFAULT_CMS_STATE;
-}
-
-export async function saveCmsState(state: CmsState): Promise<CmsState> {
-  try {
-    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage errors
-  }
-  const res = await fetch('/api/cms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'save', state }),
-  });
-  const saved = res.ok ? ((await res.json()) as CmsState) : state;
-  broadcastCmsUpdate();
-  return saved;
-}
-
-export async function purgeCmsCache(): Promise<CmsState> {
-  const res = await fetch('/api/cms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'purgeCache' }),
-  });
-  const updated = res.ok ? ((await res.json()) as CmsState) : await fetchCmsState();
-  try {
-    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore
-  }
-  broadcastCmsUpdate();
-  return updated;
-}
-
-export async function resetCmsDefaults(): Promise<CmsState> {
-  const res = await fetch('/api/cms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'resetDefaults' }),
-  });
-  const updated = res.ok ? ((await res.json()) as CmsState) : DEFAULT_CMS_STATE;
-  try {
-    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore
-  }
-  broadcastCmsUpdate();
-  return updated;
-}
-
-export async function submitCmsInquiry(
-  inquiry: Omit<IncomingInquiryItem, 'status'>
-): Promise<CmsState> {
-  const res = await fetch('/api/cms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'addInquiry', inquiry }),
-  });
-  const updated = res.ok ? ((await res.json()) as CmsState) : await fetchCmsState();
-  try {
-    window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore
-  }
-  broadcastCmsUpdate();
-  return updated;
 }
 
 export function formatAuditTimestamp(): string {

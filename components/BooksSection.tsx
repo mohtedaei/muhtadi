@@ -15,6 +15,7 @@ import type {
   ScholarBookItem,
 } from '@/lib/cms-types';
 import { resolveArchiveImage } from '@/lib/image-registry';
+import { sanitizeHref, sanitizeImageSrc } from '@/lib/url-safety';
 import ArchivePicture from './ArchivePicture';
 import { useScholar } from './ScholarProviders';
 
@@ -47,7 +48,7 @@ const PALETTE_BY_KEY: Record<
 };
 
 function resolveBookCover(book: ScholarBookItem) {
-  const custom = book.coverImageUrl?.trim();
+  const custom = sanitizeImageSrc(book.coverImageUrl);
   if (custom) return custom;
   if (book.coverImageKey && book.coverImageKey !== 'none') {
     return resolveArchiveImage(book.coverImageKey);
@@ -358,7 +359,7 @@ export default function BooksSection() {
                     </button>
 
                     <a
-                      href={selectedBook.searchUrl}
+                      href={sanitizeHref(selectedBook.searchUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-md bg-[#C89B54] px-4 py-2 text-xs font-semibold text-[#0A1622] transition-colors hover:bg-[#D9B06D]"

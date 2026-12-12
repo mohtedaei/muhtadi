@@ -17,6 +17,7 @@ import {
   Video,
 } from 'lucide-react';
 import { resolveArchiveImage } from '@/lib/image-registry';
+import { sanitizeHref } from '@/lib/url-safety';
 import ArchivePicture from './ArchivePicture';
 import GeometricPattern from './GeometricPattern';
 import { useScholar } from './ScholarProviders';
@@ -276,7 +277,7 @@ export default function HeroSection() {
             return (
               <a
                 key={portal.id}
-                href={portal.href}
+                href={sanitizeHref(portal.href)}
                 className={`group flex rounded-lg border border-[#C89B54]/25 bg-[#12263A]/85 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-[#C89B54] hover:bg-[#18324B] ${
                   isLast
                     ? 'col-span-2 flex-row items-center justify-start gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-between lg:gap-0'
