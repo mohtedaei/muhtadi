@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -15,7 +15,7 @@ import {
 import type { QACategory } from '@/lib/cms-types';
 import { broadcastCmsUpdate } from '@/lib/cms-client';
 import { submitVisitorInquiryToFirestore } from '@/lib/cms-firestore';
-import { safeJsonParse, stripControlChars } from '@/lib/url-safety';
+import { stripControlChars } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
 
 const QA_CATEGORIES: QACategory[] = [
@@ -41,31 +41,8 @@ interface UserQuestion {
   submittedAt: string;
 }
 
-const STORAGE_KEY = 'muhtadi_submitted_questions_v1';
-const STORAGE_EVENT = 'muhtadi-qa-updated';
 const COOLDOWN_KEY = 'muhtadi_qa_cooldown_v1';
 const COOLDOWN_MS = 15_000;
-
-function subscribeQuestions(callback: () => void) {
-  window.addEventListener('storage', callback);
-  window.addEventListener(STORAGE_EVENT, callback);
-  return () => {
-    window.removeEventListener('storage', callback);
-    window.removeEventListener(STORAGE_EVENT, callback);
-  };
-}
-
-function getQuestionsSnapshot(): string {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? '[]';
-  } catch {
-    return '[]';
-  }
-}
-
-function getQuestionsServerSnapshot(): string {
-  return '[]';
-}
 
 export default function QASection() {
   const { cms } = useScholar();
@@ -86,26 +63,6 @@ export default function QASection() {
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const qaItems = cms.qaItems;
-
-  const rawQuestions = useSyncExternalStore(
-    subscribeQuestions,
-    getQuestionsSnapshot,
-    getQuestionsServerSnapshot
-  );
-
-  const userQuestions = useMemo<UserQuestion[]>(() => {
-    const parsed = safeJsonParse<unknown>(rawQuestions, []);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is UserQuestion =>
-          !!item &&
-          typeof item === 'object' &&
-          typeof (item as UserQuestion).id === 'string' &&
-          typeof (item as UserQuestion).question === 'string'
-      )
-      .slice(0, 20);
-  }, [rawQuestions]);
 
   const filteredQA = useMemo(() => {
     const q = searchQuery.trim();
@@ -188,11 +145,8 @@ export default function QASection() {
 
     try {
       await submitVisitorInquiryToFirestore(newItem);
-      const updated = [newItem, ...userQuestions].slice(0, 20);
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
         window.localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-        window.dispatchEvent(new Event(STORAGE_EVENT));
       } catch {
         // Ignore storage errors
       }
@@ -201,7 +155,7 @@ export default function QASection() {
       setSenderName('');
       setFormError('');
       setSubmittedNotice(true);
-      window.setTimeout(() => setSubmittedNotice(false), 5000);
+      window.setTimeout(() => setSubmittedNotice(false), 7000);
     } catch {
       setFormError('تعذر إرسال السؤال إلى قاعدة البيانات، يرجى المحاولة مجدداً.');
     }
@@ -475,37 +429,13 @@ export default function QASection() {
                 {submittedNotice && (
                   <div className="flex items-center gap-2 rounded-md border border-emerald-400/30 bg-emerald-950/50 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>تم استلام سؤالك وتسجيله بنجاح في قائمة المراجعة.</span>
+                    <span>
+                      تم إرسال السؤال بنجاح، وسيظهر في قسم الأسئلة والأجوبة بعد
+                      الإجابة عليه.
+                    </span>
                   </div>
                 )}
               </form>
-
-              {userQuestions.length > 0 && (
-                <div className="mt-6 border-t border-[#C89B54]/20 pt-5">
-                  <h4 className="text-xs font-semibold text-[#E2B974]">
-                    الأسئلة المرسلة حديثاً (قيد المراجعة)
-                  </h4>
-                  <ul className="mt-3 space-y-2.5">
-                    {userQuestions.slice(0, 4).map((uq) => (
-                      <li
-                        key={uq.id}
-                        className="rounded-md border border-[#C89B54]/20 bg-[#0A1622] p-3 text-xs"
-                      >
-                        <div className="flex items-center justify-between text-[#E2B974]">
-                          <span>{uq.senderName}</span>
-                          <span>{uq.category}</span>
-                        </div>
-                        <p className="mt-1.5 leading-relaxed text-[#F8F4EC]">
-                          {uq.question}
-                        </p>
-                        <span className="mt-1 block text-[11px] text-[#D5CEC0]">
-                          أُرسل في {uq.submittedAt}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
         </div>

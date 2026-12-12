@@ -1780,10 +1780,9 @@
                 <span>إرسال السؤال للأرشيف</span>
               </button>
               <div id="qaSuccess" style="display:none;align-items:center;gap:0.5rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(6,78,59,0.5);padding:0.625rem 0.875rem;font-size:0.75rem;font-weight:500;color:#A7F3D0;">
-                تم استلام سؤالك وتسجيله بنجاح في قائمة المراجعة.
+                تم إرسال السؤال بنجاح، وسيظهر في قسم الأسئلة والأجوبة بعد الإجابة عليه.
               </div>
             </form>
-            <div id="userQuestionsBox" style="margin-top:1.5rem;"></div>
           </div>
         </div>
       </div>
@@ -2151,8 +2150,7 @@
       qaCat: 'الكل',
       qaQuery: '',
       openQaIds: new Set(['q1']),
-      helpfulQaIds: new Set(),
-      userQuestions: (() => { const q = safeJsonParse(localStorage.getItem('muhtadi_qa_v3') || '[]', []); return Array.isArray(q) ? q : []; })()
+      helpfulQaIds: new Set()
     };
 
     const byId = (id) => document.getElementById(id);
@@ -2766,10 +2764,6 @@
           </div>
         `;
       }).join('');
-
-      byId('userQuestionsBox').innerHTML = state.userQuestions.length
-        ? `<div style="border-top:1px solid rgba(200,155,84,0.2);padding-top:1.25rem;"><h4 style="font-size:0.75rem;font-weight:600;color:#E2B974;font-family:inherit;">الأسئلة المرسلة حديثاً (${state.userQuestions.length})</h4><div style="margin-top:0.75rem;display:grid;gap:0.625rem;">${state.userQuestions.slice(0, 4).map(u => `<div style="border-radius:6px;border:1px solid rgba(200,155,84,0.2);background:#0A1622;padding:0.75rem;font-size:0.75rem;"><div style="display:flex;justify-content:space-between;color:#E2B974;"><span>${escHtml(u.name)}</span><span>${escHtml(u.cat)}</span></div><p style="margin:0.375rem 0 0;color:#F8F4EC;">${escHtml(u.text)}</p></div>`).join('')}</div></div>`
-        : '';
     }
     window.setQaCat = (c) => { state.qaCat = c; renderQA(); };
     window.toggleQa = (id) => { if (state.openQaIds.has(id)) state.openQaIds.delete(id); else state.openQaIds.add(id); renderQA(); };
@@ -2807,8 +2801,6 @@
       const senderName = (stripCtrl(byId('senderName').value).trim() || 'سائل كريم').slice(0, 120);
       const rawCat = stripCtrl(byId('questionCat').value).trim();
       const qCat = ALLOWED_QA_CATEGORIES.includes(rawCat) ? rawCat : ALLOWED_QA_CATEGORIES[0];
-      state.userQuestions = [{ name: senderName, cat: qCat, text }].concat(state.userQuestions).slice(0, 20);
-      localStorage.setItem('muhtadi_qa_v3', JSON.stringify(state.userQuestions));
       try { localStorage.setItem('muhtadi_qa_cooldown_v1', String(Date.now())); } catch (_) {}
       try {
         localStorage.setItem('muhtadi_cms_ping_v1', String(Date.now()));
@@ -2822,6 +2814,7 @@
       byId('questionText').value = '';
       byId('smartMatchesBox').style.display = 'none';
       byId('qaSuccess').style.display = 'flex';
+      setTimeout(() => { if (byId('qaSuccess')) byId('qaSuccess').style.display = 'none'; }, 7000);
       if (window.__submitInquiryToFirestore) {
         window.__submitInquiryToFirestore({
           id: 'uq-' + Date.now(),
