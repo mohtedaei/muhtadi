@@ -21,3 +21,7 @@
 10. **Denial-of-Wallet Oversized Question:** Visitor submitting a `question` string exceeding 2000 characters -> `PERMISSION_DENIED`.
 11. **Audit Log Tampering (Update):** Even an admin attempting `updateDoc` on `audit_logs/{logId}` to rewrite history -> `PERMISSION_DENIED`.
 12. **Site Content List Enumeration:** Unauthenticated `getDocs(collection(db, 'site_content'))` -> `PERMISSION_DENIED` (only `get` on `site_content/main` is permitted).
+13. **Settings Map Shadow Field Injection:** Attempting to store an unlisted key inside `site_content/main.settings` -> `PERMISSION_DENIED`.
+14. **Whitespace-Only Inquiry Spam:** Submitting whitespace-only `senderName` or `question` to `inquiries/{id}` -> `PERMISSION_DENIED`.
+15. **Array Element Type Poisoning:** Writing a non-map primitive inside `site_content/main` arrays (e.g., `books: ["invalid"]`) -> `PERMISSION_DENIED`.
+16. **Unverified User Admin Registry Probe:** Signed-in user with `email_verified: false` probing `admins/{theirUid}` -> `PERMISSION_DENIED`.

@@ -7,7 +7,7 @@
       "properties": {
         "settings": {
           "type": "object",
-          "description": "Site appearance, branding, and cache version configuration"
+          "description": "Site appearance, branding, and cache version configuration (restricted to the 15 defined SiteAppearanceSettings keys with bounded string lengths and numeric cacheVersion)"
         },
         "menus": {
           "type": "array",

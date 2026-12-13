@@ -112,4 +112,45 @@ export const DIRTY_DOZEN_CASES = [
     auth: null,
     expected: 'PERMISSION_DENIED',
   },
+  {
+    name: '13. Shadow field injected inside site_content/main.settings is denied',
+    operation: 'update',
+    path: 'site_content/main',
+    auth: { uid: 'admin-1', email: 'primary-admin@example.com', email_verified: true },
+    payload: {
+      settings: { siteBrandTitle: 'Valid', cacheVersion: 2, injectedSecret: true },
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '14. Whitespace-only inquiry question is rejected',
+    operation: 'create',
+    path: 'inquiries/inq-spaces',
+    auth: null,
+    payload: {
+      id: 'inq-spaces',
+      senderName: 'زائر',
+      category: 'العقيدة والفكر',
+      question: '               ',
+      status: 'جديد',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '15. Non-map element inside site_content/main array is denied',
+    operation: 'update',
+    path: 'site_content/main',
+    auth: { uid: 'admin-1', email: 'primary-admin@example.com', email_verified: true },
+    payload: {
+      books: ['malformed-string-element'],
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '16. Unverified user cannot probe admins/{uid}',
+    operation: 'get',
+    path: 'admins/unverified-1',
+    auth: { uid: 'unverified-1', email: 'user@example.com', email_verified: false },
+    expected: 'PERMISSION_DENIED',
+  },
 ];

@@ -100,12 +100,68 @@ export async function verifyAdminAccess(user: User | null): Promise<boolean> {
   }
 }
 
+function sanitizeSettingsPayload(
+  rawSettings: CmsState['settings'] | undefined
+): CmsState['settings'] {
+  const def = DEFAULT_CMS_STATE.settings;
+  const s = rawSettings ?? def;
+  const cacheVersion = Number(s.cacheVersion);
+  return {
+    siteBrandTitle:
+      stripControlChars(s.siteBrandTitle || def.siteBrandTitle)
+        .trim()
+        .slice(0, 200) || def.siteBrandTitle,
+    heroTopTagline: stripControlChars(
+      s.heroTopTagline ?? def.heroTopTagline
+    ).slice(0, 250),
+    heroLine1: stripControlChars(s.heroLine1 ?? def.heroLine1).slice(0, 160),
+    heroNameGold: stripControlChars(s.heroNameGold ?? def.heroNameGold).slice(
+      0,
+      160
+    ),
+    heroNameSuffix: stripControlChars(
+      s.heroNameSuffix ?? def.heroNameSuffix
+    ).slice(0, 160),
+    heroLead: stripControlChars(s.heroLead ?? def.heroLead).slice(0, 2000),
+    footerLine1: stripControlChars(s.footerLine1 ?? def.footerLine1).slice(
+      0,
+      160
+    ),
+    footerNameGold: stripControlChars(
+      s.footerNameGold ?? def.footerNameGold
+    ).slice(0, 160),
+    footerNameSuffix: stripControlChars(
+      s.footerNameSuffix ?? def.footerNameSuffix
+    ).slice(0, 160),
+    footerDescription: stripControlChars(
+      s.footerDescription ?? def.footerDescription
+    ).slice(0, 1000),
+    footerCopyright: stripControlChars(
+      s.footerCopyright ?? def.footerCopyright
+    ).slice(0, 300),
+    primaryColor: stripControlChars(s.primaryColor ?? def.primaryColor).slice(
+      0,
+      40
+    ),
+    accentGoldColor: stripControlChars(
+      s.accentGoldColor ?? def.accentGoldColor
+    ).slice(0, 40),
+    cacheVersion: Number.isFinite(cacheVersion)
+      ? Math.max(1, Math.min(1_000_000, Math.round(cacheVersion)))
+      : 1,
+    lastCachePurgeAt: stripControlChars(
+      s.lastCachePurgeAt ?? def.lastCachePurgeAt
+    ).slice(0, 100),
+  };
+}
+
 function sanitizeCmsPayload<T extends ReturnType<typeof rawExtractPublicSitePayload>>(
   payload: T
 ): T {
   const clean = stripDangerousKeys(payload);
   return {
     ...clean,
+    settings: sanitizeSettingsPayload(clean.settings),
     menus: Array.isArray(clean.menus)
       ? clean.menus.map((m) => ({
           ...m,

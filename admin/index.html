@@ -742,7 +742,7 @@
             var parsed = stripProto(JSON.parse(raw));
             if (parsed && typeof parsed === 'object') {
               return Object.assign(clone(DEFAULT_STATE), parsed, {
-                settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {})
+                settings: sanitizeSettings(parsed.settings)
               });
             }
           }
@@ -774,10 +774,32 @@
         } catch (e) {}
       }
 
+      function sanitizeSettings(rawSettings) {
+        var src = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
+        var def = DEFAULT_STATE.settings;
+        return {
+          siteBrandTitle: stripCtrl(src.siteBrandTitle || def.siteBrandTitle).trim().slice(0, 200) || def.siteBrandTitle,
+          heroTopTagline: stripCtrl(src.heroTopTagline != null ? src.heroTopTagline : def.heroTopTagline).slice(0, 250),
+          heroLine1: stripCtrl(src.heroLine1 != null ? src.heroLine1 : def.heroLine1).slice(0, 160),
+          heroNameGold: stripCtrl(src.heroNameGold != null ? src.heroNameGold : def.heroNameGold).slice(0, 160),
+          heroNameSuffix: stripCtrl(src.heroNameSuffix != null ? src.heroNameSuffix : def.heroNameSuffix).slice(0, 160),
+          heroLead: stripCtrl(src.heroLead != null ? src.heroLead : def.heroLead).slice(0, 2000),
+          footerLine1: stripCtrl(src.footerLine1 != null ? src.footerLine1 : def.footerLine1).slice(0, 160),
+          footerNameGold: stripCtrl(src.footerNameGold != null ? src.footerNameGold : def.footerNameGold).slice(0, 160),
+          footerNameSuffix: stripCtrl(src.footerNameSuffix != null ? src.footerNameSuffix : def.footerNameSuffix).slice(0, 160),
+          footerDescription: stripCtrl(src.footerDescription != null ? src.footerDescription : def.footerDescription).slice(0, 1000),
+          footerCopyright: stripCtrl(src.footerCopyright != null ? src.footerCopyright : def.footerCopyright).slice(0, 300),
+          primaryColor: stripCtrl(src.primaryColor != null ? src.primaryColor : def.primaryColor).slice(0, 40),
+          accentGoldColor: stripCtrl(src.accentGoldColor != null ? src.accentGoldColor : def.accentGoldColor).slice(0, 40),
+          cacheVersion: Math.max(1, Math.min(1000000, Number(src.cacheVersion) || 1)),
+          lastCachePurgeAt: stripCtrl(src.lastCachePurgeAt != null ? src.lastCachePurgeAt : def.lastCachePurgeAt).slice(0, 100)
+        };
+      }
+
       function extractPublicLocalSnapshot(stateObj) {
         var s = stateObj || DEFAULT_STATE;
         return {
-          settings: s.settings,
+          settings: sanitizeSettings(s.settings),
           menus: s.menus,
           heroShowcases: s.heroShowcases,
           heroQuotes: s.heroQuotes,
@@ -1462,7 +1484,7 @@
               var data = stripProto(JSON.parse(reader.result));
               if (data && typeof data === 'object' && data.settings && typeof data.settings === 'object' && Array.isArray(data.books) && Array.isArray(data.audioLectures) && Array.isArray(data.menus)) {
                 var merged = Object.assign(clone(DEFAULT_STATE), data, {
-                  settings: Object.assign({}, DEFAULT_STATE.settings, data.settings)
+                  settings: sanitizeSettings(data.settings)
                 });
                 persistState(merged, { action: 'استيراد نسخة احتياطية JSON', section: 'النظام العام', details: 'تم استيراد بيانات الموقع بنجاح.', kind: 'update' });
               } else {
@@ -1783,7 +1805,7 @@
           var safeCloud = stripProto(cloudCms || {});
           cms = Object.assign(clone(DEFAULT_STATE), safeCloud, {
             agencies: Array.isArray(safeCloud.agencies) ? safeCloud.agencies : clone(DEFAULT_STATE.agencies),
-            settings: Object.assign({}, DEFAULT_STATE.settings, safeCloud.settings || {})
+            settings: sanitizeSettings(safeCloud.settings)
           });
           try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(extractPublicLocalSnapshot(cms))); } catch (e) {}
           broadcastUpdate();
@@ -1817,6 +1839,7 @@
           try { window.localStorage.removeItem(SNAPSHOT_KEY); } catch (e) {}
           renderAll();
         },
+        sanitizeSettings: sanitizeSettings,
         showToast: showToast
       };
 
@@ -1881,9 +1904,11 @@
     }
 
     function extractPublicPayload(cmsObj) {
-      const defState = window.__adminBridge && window.__adminBridge.getDefaultState ? window.__adminBridge.getDefaultState() : { agencies: [] };
+      const bridge = window.__adminBridge;
+      const defState = bridge && bridge.getDefaultState ? bridge.getDefaultState() : { agencies: [] };
+      const safeSettings = bridge && bridge.sanitizeSettings ? bridge.sanitizeSettings(cmsObj.settings) : cmsObj.settings;
       return {
-        settings: cmsObj.settings,
+        settings: safeSettings,
         menus: cmsObj.menus,
         heroShowcases: cmsObj.heroShowcases,
         heroQuotes: cmsObj.heroQuotes,
