@@ -104,7 +104,7 @@ export default function AdminOverview({
     {
       key: 'menus',
       label: 'القوائم والروابط',
-      value: cms.menus.length,
+      value: cms.menus.filter((m) => m.placement !== 'portal').length,
       actionLabel: 'إدارة القوائم',
       icon: ListTree,
       iconBg: 'bg-[#F3F4F6]',

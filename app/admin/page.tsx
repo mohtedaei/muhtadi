@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
-import { DEFAULT_CMS_STATE } from '@/lib/cms-defaults';
+import { DEFAULT_CMS_STATE, DEFAULT_PORTAL_MENUS } from '@/lib/cms-defaults';
 import {
   broadcastCmsUpdate,
   formatAuditTimestamp,
@@ -101,9 +101,46 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!authReady || !adminUser || !isAuthorized) return;
     let cancelled = false;
-    fetchAdminDashboardData(adminUser).then((latest) => {
-      if (!cancelled) {
+    fetchAdminDashboardData(adminUser).then(async (latest) => {
+      if (cancelled) return;
+      const hasPortal = latest.menus.some((m) => m.placement === 'portal');
+      const alreadyRecovered =
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem('muhtadi_portal_restored_v1') === '1';
+      if (!hasPortal && !alreadyRecovered) {
+        const restoredState: CmsState = {
+          ...latest,
+          menus: [...latest.menus, ...DEFAULT_PORTAL_MENUS],
+        };
+        try {
+          await saveSiteContentToFirestore(restoredState, adminUser);
+          const logEntry = await createAuditLogInFirestore(
+            {
+              action: 'استعادة بطاقات الوصول السريع تلقائياً',
+              section: 'إدارة القوائم',
+              details: 'تم إرجاع بطاقات الوصول السريع الافتراضية (٧ بطاقات) تلقائياً.',
+              actor: adminUser.displayName || 'المشرف العام',
+              timestamp: formatAuditTimestamp(),
+              kind: 'create',
+            },
+            adminUser
+          );
+          if (!cancelled) {
+            setCms({
+              ...restoredState,
+              auditLogs: [logEntry, ...restoredState.auditLogs].slice(0, 60),
+            });
+            window.localStorage.setItem('muhtadi_portal_restored_v1', '1');
+            broadcastCmsUpdate();
+            showToast('تمت استعادة بطاقات الوصول السريع الافتراضية بنجاح');
+          }
+        } catch {
+          if (!cancelled) setCms(latest);
+        }
+      } else {
         setCms(latest);
+      }
+      if (!cancelled) {
         setLoading(false);
       }
     });
@@ -120,7 +157,7 @@ export default function AdminDashboardPage() {
       unsubInquiries();
       unsub();
     };
-  }, [authReady, adminUser, isAuthorized, loadLatest]);
+  }, [authReady, adminUser, isAuthorized, loadLatest, showToast]);
 
   // Automatic idle session protection (30 minutes inactivity sign-out)
   useEffect(() => {

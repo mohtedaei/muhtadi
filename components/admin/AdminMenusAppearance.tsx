@@ -21,6 +21,7 @@ import type {
   NavMenuItem,
   SiteAppearanceSettings,
 } from '@/lib/cms-types';
+import { DEFAULT_PORTAL_MENUS } from '@/lib/cms-defaults';
 import { IMAGE_ASSET_OPTIONS } from '@/lib/image-registry';
 import { sanitizeHref, sanitizeImageSrc, stripControlChars } from '@/lib/url-safety';
 
@@ -182,6 +183,29 @@ export default function AdminMenusAppearance({
         section: 'إدارة القوائم',
         details: `حذف الرابط «${item.label}»`,
         kind: 'delete',
+      }
+    );
+  };
+
+  const missingDefaultPortals = DEFAULT_PORTAL_MENUS.filter(
+    (defItem) =>
+      !cms.menus.some(
+        (m) =>
+          m.placement === 'portal' &&
+          (m.id === defItem.id || m.href === defItem.href)
+      )
+  );
+
+  const handleRestoreDefaultPortals = async () => {
+    if (missingDefaultPortals.length === 0) return;
+    const nextMenus = [...cms.menus, ...missingDefaultPortals];
+    await onSaveState(
+      { ...cms, menus: nextMenus },
+      {
+        action: 'استعادة بطاقات الوصول السريع الافتراضية',
+        section: 'إدارة القوائم',
+        details: `تمت استعادة ${missingDefaultPortals.length} بطاقة وصول سريع افتراضية.`,
+        kind: 'create',
       }
     );
   };
@@ -615,14 +639,27 @@ export default function AdminMenusAppearance({
         </div>
 
         {menuZone !== 'hero' && (
-          <button
-            type="button"
-            onClick={handleOpenNewMenu}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A338] px-4 py-2.5 text-xs font-extrabold text-[#0A3634] hover:bg-[#C6952B]"
-          >
-            <Plus className="h-4 w-4" />
-            <span>إضافة رابط جديد</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {menuZone === 'portal' && missingDefaultPortals.length > 0 && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleRestoreDefaultPortals}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0A3634]/20 bg-[#EDF5F3] px-3.5 py-2.5 text-xs font-extrabold text-[#0A3634] hover:bg-[#DFECE9] disabled:opacity-60"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>استعادة البطاقات الافتراضية ({missingDefaultPortals.length})</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleOpenNewMenu}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A338] px-4 py-2.5 text-xs font-extrabold text-[#0A3634] hover:bg-[#C6952B]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>إضافة رابط جديد</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -799,6 +836,25 @@ export default function AdminMenusAppearance({
         </div>
       ) : (
         <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs">
+          {menuZone === 'portal' && zoneMenus.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+              <p className="text-sm font-bold text-[#111827]">
+                لا توجد بطاقات وصول سريع محفوظة حالياً في قاعدة البيانات.
+              </p>
+              <p className="max-w-md text-xs text-[#6B7280]">
+                يمكنك استعادة بطاقات الوصول السريع السبع الافتراضية بنقرة واحدة دون التأثير على بقية أقسام الموقع.
+              </p>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleRestoreDefaultPortals}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A338] px-5 py-2.5 text-xs font-extrabold text-[#0A3634] hover:bg-[#C6952B] disabled:opacity-60"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>استعادة بطاقات الوصول السريع الافتراضية (٧ بطاقات)</span>
+              </button>
+            </div>
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right text-xs">
               <thead>
@@ -884,6 +940,7 @@ export default function AdminMenusAppearance({
               </tbody>
             </table>
           </div>
+          )}
         </div>
       )}
 

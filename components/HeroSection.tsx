@@ -16,6 +16,7 @@ import {
   Search,
   Video,
 } from 'lucide-react';
+import { DEFAULT_PORTAL_MENUS } from '@/lib/cms-defaults';
 import { resolveArchiveImage } from '@/lib/image-registry';
 import { sanitizeHref } from '@/lib/url-safety';
 import ArchivePicture from './ArchivePicture';
@@ -40,7 +41,8 @@ export default function HeroSection() {
 
   const heroShowcases = cms.heroShowcases;
   const curatedQuotes = cms.heroQuotes;
-  const portalDock = cms.menus.filter((m) => m.placement === 'portal');
+  const rawPortalDock = cms.menus.filter((m) => m.placement === 'portal');
+  const portalDock = rawPortalDock.length > 0 ? rawPortalDock : DEFAULT_PORTAL_MENUS;
 
   const safeShowcaseIdx = heroShowcases.length > 0 ? showcaseIdx % heroShowcases.length : 0;
   const safeQuoteIdx = curatedQuotes.length > 0 ? quoteIdx % curatedQuotes.length : 0;

@@ -1,4 +1,14 @@
-import type { CmsState } from './cms-types';
+import type { CmsState, NavMenuItem } from './cms-types';
+
+export const DEFAULT_PORTAL_MENUS: NavMenuItem[] = [
+  { id: 'p-bio', label: 'السيرة الذاتية', href: '#biography', placement: 'portal', sub: '١٩٦٠م — الحاضر', iconKey: 'landmark' },
+  { id: 'p-audio', label: 'صوت الشيعة', href: '#audio', placement: 'portal', sub: 'المكتبة الصوتية', iconKey: 'headphones' },
+  { id: 'p-media', label: 'المرئيات', href: '#media', placement: 'portal', sub: 'سلاسل يوتيوب', iconKey: 'video' },
+  { id: 'p-sermons', label: 'خطب الجمعة', href: '#friday-sermons', placement: 'portal', sub: 'منبر المحرق', iconKey: 'mic' },
+  { id: 'p-books', label: 'المؤلفات', href: '#books', placement: 'portal', sub: '+١٠٠ مصنّف', iconKey: 'book' },
+  { id: 'p-gallery', label: 'معرض الصور', href: '#gallery', placement: 'portal', sub: 'لوحات وثائقية', iconKey: 'image' },
+  { id: 'p-qa', label: 'سؤال وجواب', href: '#qa', placement: 'portal', sub: 'استفتاءات وحوارات', iconKey: 'help' },
+];
 
 export const DEFAULT_CMS_STATE: CmsState = {
   settings: {
@@ -35,13 +45,7 @@ export const DEFAULT_CMS_STATE: CmsState = {
     { id: 'f-gallery', label: 'معرض الصور', href: '#gallery', placement: 'footer' },
     { id: 'f-qa', label: 'السؤال والجواب', href: '#qa', placement: 'footer' },
 
-    { id: 'p-bio', label: 'السيرة الذاتية', href: '#biography', placement: 'portal', sub: '١٩٦٠م — الحاضر', iconKey: 'landmark' },
-    { id: 'p-audio', label: 'صوت الشيعة', href: '#audio', placement: 'portal', sub: 'المكتبة الصوتية', iconKey: 'headphones' },
-    { id: 'p-media', label: 'المرئيات', href: '#media', placement: 'portal', sub: 'سلاسل يوتيوب', iconKey: 'video' },
-    { id: 'p-sermons', label: 'خطب الجمعة', href: '#friday-sermons', placement: 'portal', sub: 'منبر المحرق', iconKey: 'mic' },
-    { id: 'p-books', label: 'المؤلفات', href: '#books', placement: 'portal', sub: '+١٠٠ مصنّف', iconKey: 'book' },
-    { id: 'p-gallery', label: 'معرض الصور', href: '#gallery', placement: 'portal', sub: 'لوحات وثائقية', iconKey: 'image' },
-    { id: 'p-qa', label: 'سؤال وجواب', href: '#qa', placement: 'portal', sub: 'استفتاءات وحوارات', iconKey: 'help' },
+    ...DEFAULT_PORTAL_MENUS,
   ],
   heroShowcases: [
     {

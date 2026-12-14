@@ -1096,9 +1096,20 @@
       function renderMenus() {
         var zone = ui.menuZone;
         var list = cms.menus.filter(function (m) { return m.placement === zone; });
+        var defaultPortals = DEFAULT_STATE.menus.filter(function (m) { return m.placement === 'portal'; });
+        var missingPortals = zone === 'portal'
+          ? defaultPortals.filter(function (d) { return !list.some(function (m) { return m.id === d.id || m.href === d.href; }); })
+          : [];
         var headerBlock = '<div class="section-head">' +
           '<div><h1>إدارة القوائم والروابط وعناصر الصدارة</h1><p>التحكم في القائمة الأفقية العلوية، روابط التذييل، بطاقات الوصول السريع، وشاشات الصدارة.</p></div>' +
-          (zone !== 'hero' ? '<button type="button" class="btn-gold" onclick="adminApp.openMenuModal(null)">+ إضافة رابط جديد</button>' : '') +
+          (zone !== 'hero'
+            ? '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;">' +
+                (zone === 'portal' && missingPortals.length > 0
+                  ? '<button type="button" class="btn-emerald" onclick="adminApp.restoreDefaultPortals()">استعادة البطاقات الافتراضية (' + missingPortals.length + ')</button>'
+                  : '') +
+                '<button type="button" class="btn-gold" onclick="adminApp.openMenuModal(null)">+ إضافة رابط جديد</button>' +
+              '</div>'
+            : '') +
         '</div>';
 
         var tabs = '<div class="toolbar"><div class="tabs-row">' +
@@ -1129,6 +1140,14 @@
                 '</div>';
               }).join('') + '</div>' +
             '</div>' +
+          '</div>';
+        }
+
+        if (zone === 'portal' && list.length === 0) {
+          return headerBlock + tabs + '<div class="panel" style="text-align:center;padding:2.25rem 1.25rem;">' +
+            '<p style="margin:0 0 0.4rem;font-size:0.95rem;font-weight:800;">لا توجد بطاقات وصول سريع محفوظة حالياً</p>' +
+            '<p style="margin:0 auto 1rem;max-width:30rem;font-size:0.78rem;color:#6B7280;">يمكنك استعادة بطاقات الوصول السريع السبع الافتراضية بنقرة واحدة دون التأثير على بقية أقسام الموقع.</p>' +
+            '<button type="button" class="btn-gold" onclick="adminApp.restoreDefaultPortals()">استعادة بطاقات الوصول السريع الافتراضية (٧ بطاقات)</button>' +
           '</div>';
         }
 
@@ -1596,6 +1615,22 @@
           var m = next.menus.find(function (x) { return x.id === id; });
           next.menus = next.menus.filter(function (x) { return x.id !== id; });
           persistState(next, { action: 'حذف عنصر من القائمة', section: 'إدارة القوائم', details: m ? m.label : id, kind: 'delete' });
+        },
+        restoreDefaultPortals: function () {
+          var defaults = DEFAULT_STATE.menus.filter(function (m) { return m.placement === 'portal'; });
+          var existingPortals = (cms.menus || []).filter(function (m) { return m.placement === 'portal'; });
+          var missing = defaults.filter(function (d) {
+            return !existingPortals.some(function (m) { return m.id === d.id || m.href === d.href; });
+          });
+          if (!missing.length) { showToast('جميع بطاقات الوصول السريع الافتراضية موجودة بالفعل'); return; }
+          var next = clone(cms);
+          next.menus = (next.menus || []).concat(clone(missing));
+          persistState(next, {
+            action: 'استعادة بطاقات الوصول السريع الافتراضية',
+            section: 'إدارة القوائم',
+            details: 'تمت استعادة ' + missing.length + ' بطاقة وصول سريع افتراضية.',
+            kind: 'create'
+          });
         },
         openMenuModal: function (id) {
           var cur = id ? cms.menus.find(function (m) { return m.id === id; }) : { id: 'menu-' + Date.now(), label: '', href: '#biography', placement: ui.menuZone, sub: '', iconKey: 'book' };
@@ -2092,11 +2127,51 @@
             handleFirestoreError(e, 'list', 'audit_logs', auth);
           }
 
+          let autoRestoredPortals = false;
+          if (Array.isArray(publicData.menus) && !publicData.menus.some((m) => m.placement === 'portal')) {
+            let alreadyRecovered = false;
+            try { alreadyRecovered = window.localStorage.getItem('muhtadi_portal_restored_v1') === '1'; } catch (_) {}
+            if (!alreadyRecovered) {
+              const defPortals = (def.menus || []).filter((m) => m.placement === 'portal');
+              if (defPortals.length) {
+                publicData = { ...publicData, menus: [...publicData.menus, ...defPortals] };
+                autoRestoredPortals = true;
+              }
+            }
+          }
+
           window.__adminBridge.applyCloudSnapshot({
             ...publicData,
             inquiries,
             auditLogs
           });
+
+          if (autoRestoredPortals) {
+            try {
+              const payload = extractPublicPayload({ ...def, ...publicData });
+              await setDoc(doc(db, 'site_content', 'main'), {
+                ...payload,
+                updatedBy: user.uid,
+                updatedAt: serverTimestamp()
+              });
+              const logId = 'aud-' + Date.now();
+              await setDoc(doc(db, 'audit_logs', logId), {
+                id: logId,
+                action: 'استعادة بطاقات الوصول السريع تلقائياً',
+                section: 'إدارة القوائم',
+                details: 'تم إرجاع بطاقات الوصول السريع الافتراضية (٧ بطاقات) تلقائياً.',
+                actor: String(user.displayName || 'المشرف العام').trim().slice(0, 120) || 'المشرف العام',
+                actorUid: user.uid,
+                timestamp: new Date().toLocaleString('ar-BH'),
+                kind: 'create',
+                createdAt: serverTimestamp()
+              });
+              window.localStorage.setItem('muhtadi_portal_restored_v1', '1');
+              window.__adminBridge.showToast('تمت استعادة بطاقات الوصول السريع الافتراضية تلقائياً');
+            } catch (e) {
+              handleFirestoreError(e, 'write', 'site_content/main', auth);
+            }
+          }
 
           stopInquiriesListener();
           unsubInquiries = onSnapshot(

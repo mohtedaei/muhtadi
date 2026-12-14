@@ -1876,7 +1876,7 @@
       { label: 'بواكير الطلب', caption: 'صورة أرشيفية نادرة من سنوات النشأة وبدايات طلب العلوم الدينية', img: './public/assets/aistudio/PHOTO-2026-05-09-16-12-40_2_dc8179fb.jpg', isPortrait: true }
     ];
 
-    let PORTALS = [
+    const DEFAULT_PORTALS = [
       { href: '#biography', title: 'السيرة الذاتية', sub: '١٩٦٠م — الحاضر', icon: 'landmark' },
       { href: '#audio', title: 'صوت الشيعة', sub: 'المكتبة الصوتية', icon: 'headphones' },
       { href: '#media', title: 'المرئيات', sub: 'سلاسل يوتيوب', icon: 'video' },
@@ -1885,6 +1885,7 @@
       { href: '#gallery', title: 'معرض الصور', sub: 'لوحات وثائقية', icon: 'image' },
       { href: '#qa', title: 'سؤال وجواب', sub: 'استفتاءات وحوارات', icon: 'help' }
     ];
+    let PORTALS = DEFAULT_PORTALS.slice();
 
     const COMPASS = [
       { id: 'biography', num: '٠١', label: 'السيرة' },
@@ -2954,14 +2955,14 @@
           if (ftr.length && byId('footerMenuLinks')) {
             byId('footerMenuLinks').innerHTML = ftr.map(m => `<li><a href="${escHtml(safeHref(m.href, '#'))}">${escHtml(m.label)}</a></li>`).join('');
           }
-          if (prt.length) {
-            PORTALS = prt.map(m => ({
-              href: safeHref(m.href, '#'),
-              title: m.label,
-              sub: m.sub || '',
-              icon: ICONS[m.iconKey] ? m.iconKey : 'landmark'
-            }));
-          }
+          PORTALS = prt.length
+            ? prt.map(m => ({
+                href: safeHref(m.href, '#'),
+                title: m.label,
+                sub: m.sub || '',
+                icon: ICONS[m.iconKey] ? m.iconKey : 'landmark'
+              }))
+            : DEFAULT_PORTALS.slice();
         }
 
         if (Array.isArray(cms.heroQuotes) && cms.heroQuotes.length) {
