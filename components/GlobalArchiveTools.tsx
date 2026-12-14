@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import {
   ArrowLeft,
@@ -16,16 +16,6 @@ import {
 } from 'lucide-react';
 import { sanitizeHref } from '@/lib/url-safety';
 import { useScholar } from './ScholarProviders';
-
-const COMPASS_SECTIONS = [
-  { id: 'biography', num: '٠١', label: 'السيرة' },
-  { id: 'audio', num: '٠٢', label: 'الصوتيات' },
-  { id: 'media', num: '٠٣', label: 'المرئيات' },
-  { id: 'friday-sermons', num: '٠٤', label: 'الجمعة' },
-  { id: 'books', num: '٠٥', label: 'المؤلفات' },
-  { id: 'gallery', num: '٠٦', label: 'المعرض' },
-  { id: 'qa', num: '٠٧', label: 'س وج' },
-];
 
 export default function GlobalArchiveTools() {
   const {
@@ -49,29 +39,7 @@ export default function GlobalArchiveTools() {
     restDelta: 0.001,
   });
 
-  const [activeSectionId, setActiveSectionId] = useState<string>('biography');
   const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    COMPASS_SECTIONS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveSectionId(id);
-            }
-          });
-        },
-        { rootMargin: '-35% 0px -50% 0px' }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach((obs) => obs.disconnect());
-  }, []);
 
   const searchResults = useMemo(() => {
     const q = query.trim();
@@ -168,30 +136,6 @@ export default function GlobalArchiveTools() {
         style={{ scaleX, transformOrigin: 'right' }}
         className="fixed inset-x-0 top-0 z-50 h-[2px] bg-[#C89B54]"
       />
-
-      {/* Desktop Floating Section Compass */}
-      <nav
-        aria-label="بوصلة الأقسام"
-        className="fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1 rounded-xl border border-[#243B53] bg-[#0A1622]/90 p-1.5 shadow-xl backdrop-blur-md 2xl:flex"
-      >
-        {COMPASS_SECTIONS.map((sec) => {
-          const active = activeSectionId === sec.id;
-          return (
-            <a
-              key={sec.id}
-              href={`#${sec.id}`}
-              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
-                active
-                  ? 'bg-[#C89B54] font-semibold text-[#0C1B2A]'
-                  : 'text-[#C2CFDC] hover:bg-[#162C42] hover:text-white'
-              }`}
-            >
-              <span className="tabular-nums opacity-80">{sec.num}</span>
-              <span>{sec.label}</span>
-            </a>
-          );
-        })}
-      </nav>
 
       {/* Global Archive Search Modal */}
       <AnimatePresence>
