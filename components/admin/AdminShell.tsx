@@ -165,13 +165,13 @@ export default function AdminShell({
   const SidebarContent = (
     <div className="flex h-full flex-col bg-[#0A3634] text-white">
       {/* Brand header */}
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D4A338] text-[#0A3634] shadow-xs">
-            <Feather className="h-5 w-5" />
+      <div className="flex items-center justify-between border-b border-white/10 px-3.5 py-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#D4A338] text-[#0A3634] shadow-xs">
+            <Feather className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-sm font-bold text-white">
+            <div className="truncate text-[13px] font-bold text-white">
               لوحة الإدارة الذكية
             </div>
             <div className="truncate text-[11px] text-[#9BC2BF]">
@@ -191,7 +191,10 @@ export default function AdminShell({
       </div>
 
       {/* Navigation groups */}
-      <nav aria-label="أقسام لوحة التحكم" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+      <nav
+        aria-label="أقسام لوحة التحكم"
+        className="flex-1 space-y-3.5 overflow-y-auto px-2.5 py-3.5 [scrollbar-width:thin] [scrollbar-color:rgba(212,163,56,0.35)_transparent]"
+      >
         {navGroups.map((group, gIdx) => (
           <div key={gIdx}>
             {group.groupLabel && (
@@ -208,7 +211,7 @@ export default function AdminShell({
                     <button
                       type="button"
                       onClick={() => handleSelect(item.key)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-right text-xs font-semibold transition-colors ${
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-right text-xs font-semibold transition-colors ${
                         active
                           ? 'bg-[#D4A338] text-[#0A3634] shadow-xs'
                           : 'text-[#E5F0EF] hover:bg-[#114845] hover:text-white'
@@ -276,9 +279,9 @@ export default function AdminShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F4F6F8]">
+    <div className="flex min-h-screen w-full overflow-x-clip bg-[#F4F6F8]">
       {/* Fixed Right Sidebar on Desktop */}
-      <aside className="hidden w-[270px] shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden w-[236px] shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen xl:w-[252px]">
         {SidebarContent}
       </aside>
 
@@ -289,7 +292,7 @@ export default function AdminShell({
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="h-full w-72 max-w-[85vw] shadow-2xl"
+            className="h-full w-64 max-w-[82vw] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {SidebarContent}
@@ -300,15 +303,15 @@ export default function AdminShell({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top White Utility Bar matching screenshot */}
-        <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 px-4 py-3 backdrop-blur-xs sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#E5E7EB] bg-white/95 px-4 py-2.5 backdrop-blur-xs sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             {/* Right cluster: Mobile menu + Preview site + Site badge */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="فتح قائمة لوحة التحكم"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#0A3634] hover:bg-[#EDF5F3] lg:hidden"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-[#0A3634] hover:bg-[#EDF5F3] lg:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
@@ -317,26 +320,26 @@ export default function AdminShell({
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#D1E3DF] bg-[#EDF5F3] px-3.5 py-2 text-xs font-bold text-[#0A3634] transition-colors hover:bg-[#DFECE9]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D1E3DF] bg-[#EDF5F3] px-3 py-1.5 text-xs font-bold text-[#0A3634] transition-colors hover:bg-[#DFECE9]"
               >
                 <Globe className="h-3.5 w-3.5" />
                 <span>معاينة الموقع الرئيسي</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </Link>
 
-              <div className="hidden items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 text-xs font-bold text-[#1F2937] sm:inline-flex">
-                <Feather className="h-3.5 w-3.5 text-[#D4A338]" />
-                <span>{siteBrandTitle}</span>
+              <div className="hidden max-w-[240px] items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-xs font-bold text-[#1F2937] sm:inline-flex">
+                <Feather className="h-3.5 w-3.5 shrink-0 text-[#D4A338]" />
+                <span className="truncate">{siteBrandTitle}</span>
               </div>
             </div>
 
             {/* Left cluster: Cache purge button */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={onPurgeCache}
                 disabled={purgingCache}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#D4A338] bg-[#FFFBEB] px-3.5 py-2 text-xs font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7] disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D4A338] bg-[#FFFBEB] px-3 py-1.5 text-xs font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7] disabled:opacity-60"
               >
                 <Zap className={`h-3.5 w-3.5 text-[#D4A338] ${purgingCache ? 'animate-spin' : ''}`} />
                 <span>{purgingCache ? 'جارٍ التحديث...' : 'تفريغ الكاش'}</span>
@@ -346,7 +349,9 @@ export default function AdminShell({
         </header>
 
         {/* Main Panel */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-5 lg:p-6">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+        </main>
       </div>
     </div>
   );

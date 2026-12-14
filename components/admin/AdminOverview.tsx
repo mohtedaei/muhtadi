@@ -138,18 +138,18 @@ export default function AdminOverview({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Dark Emerald Welcome Banner matching screenshot */}
-      <section className="rounded-2xl bg-[#0A3634] p-6 text-white shadow-sm sm:p-8">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div>
+    <div className="min-w-0 space-y-5">
+      {/* Dark Emerald Welcome Banner */}
+      <section className="rounded-2xl bg-[#0A3634] p-5 text-white shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="min-w-0">
             <p className="text-xs font-semibold text-[#D4A338]">
               أهلاً بك في لوحة الإدارة
             </p>
-            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h1 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
               إدارة {cms.settings.siteBrandTitle}
             </h1>
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#CFE0DF] sm:text-sm">
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#CFE0DF] sm:text-sm">
               منظومة إدارة المحتوى المباشر للموقع العلمي — جميع الأقسام مرتبطة
               فوراً بواجهة الزوار، وإصدار الكاش الحالي{' '}
               <span className="font-bold text-[#D4A338] tabular-nums">
@@ -163,7 +163,7 @@ export default function AdminOverview({
             type="button"
             onClick={onPurgeCache}
             disabled={purgingCache}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A338] px-5 py-3 text-xs font-extrabold text-[#0A3634] shadow-sm transition-colors hover:bg-[#C6952B] disabled:opacity-60 sm:text-sm"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#D4A338] px-4 py-2.5 text-xs font-extrabold text-[#0A3634] shadow-sm transition-colors hover:bg-[#C6952B] disabled:opacity-60 sm:text-sm"
           >
             <Zap className={`h-4 w-4 ${purgingCache ? 'animate-spin' : ''}`} />
             <span>
@@ -177,21 +177,21 @@ export default function AdminOverview({
 
       {/* Live Statistics Grid */}
       <section aria-label="إحصائيات أقسام الموقع">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {statCards.map((card) => {
             const Icon = card.icon;
             return (
               <div
                 key={card.key}
-                className="flex flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
+                className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs transition-shadow hover:shadow-md"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#6B7280]">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#6B7280]">
                       {card.label}
                     </p>
                     <p
-                      className={`mt-2 text-3xl font-extrabold tabular-nums ${
+                      className={`mt-1.5 text-2xl font-extrabold tabular-nums ${
                         card.highlightNumber ? 'text-[#D97706]' : 'text-[#111827]'
                       }`}
                     >
@@ -199,13 +199,13 @@ export default function AdminOverview({
                     </p>
                   </div>
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${card.iconBg} ${card.iconColor}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.iconBg} ${card.iconColor}`}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4.5 w-4.5" />
                   </div>
                 </div>
 
-                <div className="mt-4 border-t border-[#F3F4F6] pt-3">
+                <div className="mt-3.5 border-t border-[#F3F4F6] pt-2.5">
                   <button
                     type="button"
                     onClick={() => onNavigateTab(card.key)}
